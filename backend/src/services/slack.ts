@@ -1,0 +1,120 @@
+import crypto from 'node:crypto';
+import { config } from '../config.js';
+import type { AgentToolCallRequest, RiskLevel } from '../types/index.js';
+
+export interface SlackMessage {
+  channel: string;
+  text: string;
+  blocks: unknown[];
+}
+
+export function verifySlackSignature(
+  signature: string,
+  timestamp: string,
+  body: string
+): boolean {
+  const sigBasestring = `v0:${timestamp}:${body}`;
+  const expectedSignature = 'v0=' + crypto
+    .createHmac('sha256', config.SLACK_SIGNING_SECRET)
+    .update(sigBasestring)
+    .digest('hex');
+
+  return crypto.timingSafeEqual(
+    Buffer.from(signature),
+    Buffer.from(expectedSignature)
+  );
+}
+
+export function buildApprovalMessage(
+  request: AgentToolCallRequest,
+  risk_level: RiskLevel,
+  reason: string | undefined,
+  approval_id: string
+): SlackMessage {
+  const riskEmoji = risk_level === 'high' ? '🔴' : risk_level === 'medium' ? '🟡' : '🟢';
+
+  // Build diff-style fields if amount change is present
+  const diffFields: string[] = [];
+  if ('previous_amount' in request.payload && 'amount' in request.payload) {
+    diffFields.push(`- Amount: $${request.payload.previous_amount} → $${request.payload.amount}`);
+  }
+  if ('stage' in request.payload) {
+    diffFields.push(`- Stage: ${request.payload.stage}`);
+  }
+
+  const blocks = [
+    {
+      type: 'header',
+      text: {
+        type: 'plain_text',
+        text: `${riskEmoji} Approval Required`,
+      },
+    },
+    {
+      type: 'section',
+      fields: [
+        { type: 'mrkdwn', text: `*Agent:*\n${request.agent_id}` },
+        { type: 'mrkdwn', text: `*Instance:*\n${request.instance_id}` },
+        { type: 'mrkdwn', text: `*Action:*\n${request.action}` },
+        { type: 'mrkdwn', text: `*Resource:*\n${request.resource}` },
+      ],
+    },
+    {
+      type: 'section',
+      text: {
+        type: 'mrkdwn',
+        text: `*Risk Level:* ${risk_level.toUpperCase()}\n*Reason:* ${reason ?? 'Requires human approval'}`,
+      },
+    },
+  ];
+
+  if (diffFields.length > 0) {
+    blocks.push({
+      type: 'section',
+      text: {
+        type: 'mrkdwn',
+        text: `*Changes:*\n\`\`\`\n${diffFields.join('\n')}\n\`\`\``,
+      },
+    });
+  }
+
+  blocks.push({
+    type: 'actions',
+    // @ts-expect-error - Slack block kit types
+    elements: [
+      {
+        type: 'button',
+        text: { type: 'plain_text', text: 'Approve' },
+        style: 'primary',
+        action_id: 'approve_action',
+        value: approval_id,
+      },
+      {
+        type: 'button',
+        text: { type: 'plain_text', text: 'Deny' },
+        style: 'danger',
+        action_id: 'deny_action',
+        value: approval_id,
+      },
+    ],
+  });
+
+  return {
+    channel: config.SLACK_CHANNEL_ID,
+    text: `Approval required for ${request.action} on ${request.resource}`,
+    blocks,
+  };
+}
+
+export async function postSlackMessage(message: SlackMessage): Promise<{ ok: boolean; ts?: string }> {
+  const response = await fetch('https://slack.com/api/chat.postMessage', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${config.SLACK_BOT_TOKEN}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(message),
+  });
+
+  return response.json() as Promise<{ ok: boolean; ts?: string }>;
+}

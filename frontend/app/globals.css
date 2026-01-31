@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Neutral ramp */
+  --color-neutral-50: oklch(0.985 0.002 247);
+  --color-neutral-100: oklch(0.97 0.003 247);
+  --color-neutral-200: oklch(0.93 0.004 247);
+  --color-neutral-300: oklch(0.88 0.005 247);
+  --color-neutral-400: oklch(0.7 0.006 247);
+  --color-neutral-500: oklch(0.55 0.007 247);
+  --color-neutral-600: oklch(0.45 0.006 247);
+  --color-neutral-700: oklch(0.37 0.005 247);
+  --color-neutral-800: oklch(0.27 0.004 247);
+  --color-neutral-900: oklch(0.2 0.003 247);
+  --color-neutral-950: oklch(0.13 0.002 247);
+
+  /* Accent — muted blue to sit with hero background, not electric */
+  --color-accent: oklch(0.58 0.12 255);
+  --color-accent-muted: oklch(0.65 0.09 255);
+  --color-accent-soft: oklch(0.72 0.06 255);
+  --color-accent-foreground: oklch(0.99 0 0);
+
+  /* Destructive — for Deny / end actions (reference: video call hang-up) */
+  --color-destructive: oklch(0.55 0.22 25);
+  --color-destructive-muted: oklch(0.5 0.18 25);
+
+  /* Radii */
+  --radius-sm: 0.375rem;
+  --radius: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-pill: 9999px;
+
+  /* Shadows — premium, subtle */
+  --shadow-sm: 0 1px 2px 0 oklch(0 0 0 / 0.04);
+  --shadow: 0 1px 3px 0 oklch(0 0 0 / 0.06), 0 1px 2px -1px oklch(0 0 0 / 0.04);
+  --shadow-md: 0 4px 6px -1px oklch(0 0 0 / 0.06), 0 2px 4px -2px oklch(0 0 0 / 0.04);
+  --shadow-lg: 0 10px 15px -3px oklch(0 0 0 / 0.06), 0 4px 6px -4px oklch(0 0 0 / 0.04);
+  --shadow-xl: 0 20px 25px -5px oklch(0 0 0 / 0.06), 0 8px 10px -6px oklch(0 0 0 / 0.04);
+
+  /* Spacing rhythm — section padding */
+  --spacing-section: 5rem;      /* 80px desktop */
+  --spacing-section-mobile: 3.5rem; /* 56px mobile */
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Section spacing utilities */
+  .py-section {
+    padding-top: var(--spacing-section);
+    padding-bottom: var(--spacing-section);
+  }
+  .py-section-mobile {
+    padding-top: var(--spacing-section-mobile);
+    padding-bottom: var(--spacing-section-mobile);
+  }
+  .pt-section {
+    padding-top: var(--spacing-section);
+  }
+  .pt-section-mobile {
+    padding-top: var(--spacing-section-mobile);
+  }
+  .pb-section {
+    padding-bottom: var(--spacing-section);
+  }
+  .pb-section-mobile {
+    padding-bottom: var(--spacing-section-mobile);
+  }
+  .mt-section {
+    margin-top: var(--spacing-section);
+  }
+  .mb-section {
+    margin-bottom: var(--spacing-section);
+  }
+}
