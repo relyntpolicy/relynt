@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -16,6 +17,20 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const pathname = usePathname();
+  const isBlog = pathname?.startsWith("/blog");
+  const shellClasses = cn(
+    "rounded-full py-2.5 px-5 sm:px-6",
+    isBlog
+      ? "bg-[#F8F6F1]/95 backdrop-blur-xl shadow-lg shadow-black/5 border border-neutral-200/80"
+      : "bg-neutral-700/85 backdrop-blur-xl shadow-lg shadow-black/20 border border-neutral-600/60"
+  );
+  const ringOffsetClass = isBlog
+    ? "focus-visible:ring-offset-[#F8F6F1]"
+    : "focus-visible:ring-offset-neutral-700";
+  const badgeClass = isBlog
+    ? "text-neutral-700 border-neutral-300 bg-neutral-200/80"
+    : "text-neutral-900 border-neutral-500/60 bg-neutral-400/50";
 
   React.useEffect(() => {
     if (mobileOpen) {
@@ -35,11 +50,7 @@ export function Navbar() {
         <Container
           size="wide"
           as="div"
-          className={cn(
-            "rounded-full py-2.5 px-5 sm:px-6",
-            "bg-neutral-700/85 backdrop-blur-xl shadow-lg shadow-black/20",
-            "border border-neutral-600/60"
-          )}
+          className={shellClasses}
         >
           <div className="flex h-12 sm:h-14 items-center justify-between gap-6">
             {/* Left: icon + wordmark + badge */}
@@ -48,7 +59,8 @@ export function Navbar() {
               className={cn(
                 "flex items-center gap-2 rounded-full py-2 pr-2 -ml-1",
                 "text-lg font-semibold lowercase tracking-tight text-black",
-                "hover:bg-black/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/30 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-700"
+                "hover:bg-black/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/30 focus-visible:ring-offset-2",
+                ringOffsetClass
               )}
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black/15 text-black">
@@ -58,7 +70,7 @@ export function Navbar() {
                 </svg>
               </span>
               Relynt
-              <Badge variant="muted" className="text-[10px] uppercase tracking-wider text-neutral-900 border-neutral-500/60 bg-neutral-400/50">
+              <Badge variant="muted" className={cn("text-[10px] uppercase tracking-wider", badgeClass)}>
                 Policy
               </Badge>
             </Link>
@@ -75,7 +87,8 @@ export function Navbar() {
                   className={cn(
                     "rounded-full px-3 py-2 text-sm font-medium text-black",
                     "hover:bg-black/10 hover:text-black",
-                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-black/30 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-700",
+                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-black/30 focus-visible:ring-offset-2",
+                    ringOffsetClass,
                     "transition-colors"
                   )}
                 >
@@ -93,7 +106,8 @@ export function Navbar() {
                 href="/request-access"
                 className={cn(
                   "inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-neutral-950",
-                  "hover:bg-neutral-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-700",
+                  "hover:bg-neutral-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2",
+                  ringOffsetClass,
                   "transition-colors"
                 )}
               >
@@ -142,7 +156,9 @@ export function Navbar() {
         <div
           className={cn(
             "absolute right-0 top-0 bottom-0 w-full max-w-sm",
-            "rounded-l-3xl bg-neutral-700/90 backdrop-blur-xl shadow-2xl",
+            isBlog
+              ? "rounded-l-3xl bg-[#F8F6F1]/95 backdrop-blur-xl shadow-2xl"
+              : "rounded-l-3xl bg-neutral-700/90 backdrop-blur-xl shadow-2xl",
             "flex flex-col transition-transform duration-200 ease-out",
             mobileOpen ? "translate-x-0" : "translate-x-full"
           )}
