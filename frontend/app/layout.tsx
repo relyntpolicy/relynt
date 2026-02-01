@@ -25,6 +25,9 @@ export const metadata: Metadata = {
   title: "Relynt — Authorization & approvals for AI agent actions",
   description:
     "Gateway for AI agent write actions: policy, approvals, and signed receipts.",
+  icons: {
+    icon: "/images/logo-icon.png",
+  },
 };
 
 export default function RootLayout({

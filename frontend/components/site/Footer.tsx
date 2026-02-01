@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { cn } from "@/lib/cn";
 import { Container } from "@/components/ui/Container";
 
@@ -30,13 +31,25 @@ export function Footer() {
     >
       <Container size="wide" className="!max-w-none !px-0">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <nav aria-label="Footer links" className="flex flex-wrap items-center gap-6 sm:gap-8">
-            {FOOTER_LINKS.map(({ label, href }) => (
-              <Link key={label} href={href} className={linkClass}>
-                {label}
-              </Link>
-            ))}
-          </nav>
+          <div className="flex flex-wrap items-center gap-6 sm:gap-8">
+            <Link href="/" className="shrink-0 overflow-hidden">
+              <Image
+                src="/images/logo-full.png"
+                alt="Relynt"
+                width={800}
+                height={224}
+                className="block h-32 sm:h-40 w-auto object-contain -my-8 sm:-my-10"
+                style={{ mixBlendMode: "lighten" }}
+              />
+            </Link>
+            <nav aria-label="Footer links" className="flex flex-wrap items-center gap-6 sm:gap-8">
+              {FOOTER_LINKS.map(({ label, href }) => (
+                <Link key={label} href={href} className={linkClass}>
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          </div>
           <p className="text-xs text-neutral-600 shrink-0">
             © {year} Relynt
           </p>

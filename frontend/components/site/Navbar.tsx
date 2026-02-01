@@ -2,10 +2,10 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/Button";
-import { Badge } from "@/components/ui/Badge";
 import { Container } from "@/components/ui/Container";
 
 const NAV_LINKS = [
@@ -28,9 +28,6 @@ export function Navbar() {
   const ringOffsetClass = isBlog
     ? "focus-visible:ring-offset-[#F8F6F1]"
     : "focus-visible:ring-offset-neutral-700";
-  const badgeClass = isBlog
-    ? "text-neutral-700 border-neutral-300 bg-neutral-200/80"
-    : "text-neutral-900 border-neutral-500/60 bg-neutral-400/50";
 
   React.useEffect(() => {
     if (mobileOpen) {
@@ -53,26 +50,24 @@ export function Navbar() {
           className={shellClasses}
         >
           <div className="flex h-12 sm:h-14 items-center justify-between gap-6">
-            {/* Left: icon + wordmark + badge */}
+            {/* Left: logo — blend so black bg disappears */}
             <Link
               href="/"
               className={cn(
-                "flex items-center gap-2 rounded-full py-2 pr-2 -ml-1",
-                "text-lg font-semibold lowercase tracking-tight text-black",
+                "flex items-center rounded-full py-2 pr-2 -ml-1",
                 "hover:bg-black/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/30 focus-visible:ring-offset-2",
                 ringOffsetClass
               )}
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black/15 text-black">
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                  <polyline points="9 22 9 12 15 12 15 22" />
-                </svg>
-              </span>
-              Relynt
-              <Badge variant="muted" className={cn("text-[10px] uppercase tracking-wider", badgeClass)}>
-                Policy
-              </Badge>
+              <Image
+                src="/images/logo-full.png"
+                alt="Relynt"
+                width={1000}
+                height={280}
+                className="block h-48 sm:h-56 w-auto object-contain"
+                style={{ mixBlendMode: "lighten" }}
+                priority
+              />
             </Link>
 
             {/* Center: desktop nav — black text */}
