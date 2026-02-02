@@ -16,13 +16,13 @@
   --color-neutral-900: oklch(0.2 0.003 247);
   --color-neutral-950: oklch(0.13 0.002 247);
 
-  /* Accent — muted blue to sit with hero background, not electric */
-  --color-accent: oklch(0.58 0.12 255);
-  --color-accent-muted: oklch(0.65 0.09 255);
-  --color-accent-soft: oklch(0.72 0.06 255);
-  --color-accent-foreground: oklch(0.99 0 0);
+  /* Accent — lime green matching the logo */
+  --color-accent: oklch(0.75 0.18 115);
+  --color-accent-muted: oklch(0.70 0.14 115);
+  --color-accent-soft: oklch(0.80 0.10 115);
+  --color-accent-foreground: oklch(0.15 0.02 115);
 
-  /* Destructive — for Deny / end actions (reference: video call hang-up) */
+  /* Destructive — for Deny / end actions */
   --color-destructive: oklch(0.55 0.22 25);
   --color-destructive-muted: oklch(0.5 0.18 25);
 
@@ -43,8 +43,93 @@
   --shadow-xl: 0 20px 25px -5px oklch(0 0 0 / 0.06), 0 8px 10px -6px oklch(0 0 0 / 0.04);
 
   /* Spacing rhythm — section padding */
-  --spacing-section: 5rem;      /* 80px desktop */
-  --spacing-section-mobile: 3.5rem; /* 56px mobile */
+  --spacing-section: 5rem;
+  --spacing-section-mobile: 3.5rem;
+}
+
+/* ===== DARK THEME (default) ===== */
+:root,
+.dark {
+  /* Main backgrounds - true black */
+  --theme-bg: oklch(0.09 0 0);
+  --theme-bg-subtle: oklch(0.11 0 0);
+
+  /* Surfaces - dark grays */
+  --theme-surface: oklch(0.14 0 0);
+  --theme-surface-elevated: oklch(0.16 0 0);
+  --theme-surface-overlay: oklch(0.18 0 0 / 0.95);
+
+  /* Interactive */
+  --theme-hover: oklch(0.18 0 0);
+  --theme-active: oklch(0.20 0 0);
+
+  /* Borders - neutral grays */
+  --theme-border: oklch(0.22 0 0);
+  --theme-border-subtle: oklch(0.18 0 0);
+  --theme-border-strong: oklch(0.28 0 0);
+
+  /* Text - pure white/grays */
+  --theme-foreground: oklch(0.98 0 0);
+  --theme-foreground-secondary: oklch(0.75 0 0);
+  --theme-foreground-muted: oklch(0.55 0 0);
+  --theme-foreground-faint: oklch(0.40 0 0);
+
+  /* Sidebar */
+  --sidebar-bg: oklch(0.07 0 0);
+  --sidebar-border: oklch(0.16 0 0);
+  --sidebar-hover: oklch(0.14 0 0);
+  --sidebar-active: oklch(0.98 0 0 / 0.08);
+
+  /* Cards */
+  --card-bg: oklch(0.12 0 0);
+  --card-bg-hover: oklch(0.14 0 0);
+  --card-border: oklch(0.20 0 0);
+
+  /* Accent - white for dark mode */
+  --color-accent: oklch(0.98 0 0);
+  --color-accent-muted: oklch(0.75 0 0);
+}
+
+/* ===== LIGHT THEME ===== */
+.light {
+  /* Main backgrounds - warm off-white like marketing site */
+  --theme-bg: oklch(0.975 0.005 90);
+  --theme-bg-subtle: oklch(0.965 0.006 90);
+
+  /* Surfaces */
+  --theme-surface: oklch(0.995 0.002 90);
+  --theme-surface-elevated: oklch(1 0 0);
+  --theme-surface-overlay: oklch(1 0 0 / 0.98);
+
+  /* Interactive */
+  --theme-hover: oklch(0.96 0.006 90);
+  --theme-active: oklch(0.94 0.008 90);
+
+  /* Borders */
+  --theme-border: oklch(0.88 0.008 90);
+  --theme-border-subtle: oklch(0.92 0.006 90);
+  --theme-border-strong: oklch(0.82 0.010 90);
+
+  /* Text */
+  --theme-foreground: oklch(0.18 0.010 260);
+  --theme-foreground-secondary: oklch(0.35 0.008 260);
+  --theme-foreground-muted: oklch(0.50 0.006 260);
+  --theme-foreground-faint: oklch(0.65 0.005 260);
+
+  /* Sidebar - frosted glass like navbar */
+  --sidebar-bg: oklch(0.97 0.005 90 / 0.95);
+  --sidebar-border: oklch(0.88 0.008 90);
+  --sidebar-hover: oklch(0.94 0.008 90);
+  --sidebar-active: oklch(0.55 0.16 115 / 0.12);
+
+  /* Cards - clean white like marketing panels */
+  --card-bg: oklch(1 0 0);
+  --card-bg-hover: oklch(0.985 0.003 90);
+  --card-border: oklch(0.90 0.006 90);
+
+  /* Accent adjustments for light - darker for contrast */
+  --color-accent: oklch(0.50 0.16 115);
+  --color-accent-muted: oklch(0.55 0.14 115);
 }
 
 @layer base {
@@ -91,5 +176,85 @@
   }
   .mb-section {
     margin-bottom: var(--spacing-section);
+  }
+
+  /* Theme-aware utilities */
+  .bg-theme-bg {
+    background-color: var(--theme-bg);
+  }
+  .bg-theme-bg-subtle {
+    background-color: var(--theme-bg-subtle);
+  }
+  .bg-theme-surface {
+    background-color: var(--theme-surface);
+  }
+  .bg-theme-surface-elevated {
+    background-color: var(--theme-surface-elevated);
+  }
+  .bg-theme-hover {
+    background-color: var(--theme-hover);
+  }
+  .hover\:bg-theme-hover:hover {
+    background-color: var(--theme-hover);
+  }
+  .hover\:bg-theme-active:hover {
+    background-color: var(--theme-active);
+  }
+  .border-theme-border {
+    border-color: var(--theme-border);
+  }
+  .border-theme-border-subtle {
+    border-color: var(--theme-border-subtle);
+  }
+  .border-theme-border-strong {
+    border-color: var(--theme-border-strong);
+  }
+  .text-theme-foreground {
+    color: var(--theme-foreground);
+  }
+  .text-theme-secondary {
+    color: var(--theme-foreground-secondary);
+  }
+  .text-theme-muted {
+    color: var(--theme-foreground-muted);
+  }
+  .text-theme-faint {
+    color: var(--theme-foreground-faint);
+  }
+  .ring-offset-theme-bg {
+    --tw-ring-offset-color: var(--theme-bg);
+  }
+
+  /* Sidebar utilities */
+  .bg-sidebar {
+    background-color: var(--sidebar-bg);
+  }
+  .border-sidebar {
+    border-color: var(--sidebar-border);
+  }
+  .hover\:bg-sidebar-hover:hover {
+    background-color: var(--sidebar-hover);
+  }
+  .bg-sidebar-active {
+    background-color: var(--sidebar-active);
+  }
+
+  /* Card utilities */
+  .bg-card {
+    background-color: var(--card-bg);
+  }
+  .border-card {
+    border-color: var(--card-border);
+  }
+  .hover\:bg-card-hover:hover {
+    background-color: var(--card-bg-hover);
+  }
+
+  /* Divide utilities */
+  .divide-theme-border > :not([hidden]) ~ :not([hidden]) {
+    border-color: var(--theme-border);
+  }
+  .divide-theme-border-subtle > :not([hidden]) ~ :not([hidden]) {
+    border-color: var(--theme-border-subtle);
   }
 }

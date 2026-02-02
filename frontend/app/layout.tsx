@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   description:
     "Gateway for AI agent write actions: policy, approvals, and signed receipts.",
   icons: {
-    icon: "/images/logo-icon.png",
+    icon: "/images/logo-favicon.svg",
   },
 };
 
