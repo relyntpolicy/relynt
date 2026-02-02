@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Playfair_Display, Rubik_Gemstones } from "next/font/google";
+import { Space_Grotesk, Playfair_Display, Rubik_Gemstones, IBM_Plex_Serif } from "next/font/google";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -21,6 +21,13 @@ const rubikGemstones = Rubik_Gemstones({
   display: "swap",
 });
 
+const ibmPlexSerif = IBM_Plex_Serif({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-ibm-plex-serif",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Relynt — Authorization & approvals for AI agent actions",
   description:
@@ -36,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${playfairDisplay.variable} ${rubikGemstones.variable}`}>
+    <html lang="en" className={`${spaceGrotesk.variable} ${playfairDisplay.variable} ${rubikGemstones.variable} ${ibmPlexSerif.variable}`}>
       <body className="min-h-screen bg-neutral-950 font-sans text-neutral-100 antialiased">
         {children}
       </body>

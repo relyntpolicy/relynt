@@ -52,21 +52,34 @@ export function HeroSection() {
             id="hero-heading"
             {...motionProps}
             className={cn(
-              "relative font-hero text-3xl font-medium leading-tight text-white sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl",
+              "relative text-4xl font-medium leading-tight text-white sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl",
               "max-w-4xl",
               /* Strong dark glow (same style as reference, in black) */
               "[text-shadow:0_0_20px_rgba(0,0,0,0.35),0_0_40px_rgba(0,0,0,0.25),0_0_60px_rgba(0,0,0,0.15),0_0_80px_rgba(0,0,0,0.08)]"
             )}
+            style={{ fontFamily: "var(--font-ibm-plex-serif)" }}
           >
-            The Authorization Gateway For AI Agent Actions.
+            Authorize. Approve. Audit.
           </motion.h1>
+          <motion.p
+            {...motionProps}
+            className={cn(
+              "mt-6 text-xl font-bold text-white sm:text-2xl md:text-3xl",
+              "max-w-2xl",
+              "px-6 py-2 rounded-full bg-black/30 backdrop-blur-sm",
+              "[text-shadow:0_2px_4px_rgba(0,0,0,0.5),0_0_20px_rgba(0,0,0,0.4)]"
+            )}
+            style={{ fontFamily: "var(--font-ibm-plex-serif)" }}
+          >
+            The gateway for AI agent actions.
+          </motion.p>
         </motion.div>
 
         {/* Lower area: two frosted glass panels side by side */}
         <Container
           size="wide"
           as="div"
-          className="flex flex-col gap-6 md:flex-row md:items-stretch md:gap-8"
+          className="mt-12 md:mt-16 flex flex-col gap-6 md:flex-row md:items-stretch md:gap-8"
         >
           {/* Left: frosted glass panel — label, subhead, CTAs, proof */}
           <motion.div
@@ -74,7 +87,7 @@ export function HeroSection() {
             transition={{ ...transition, delay: 0.08 }}
             className={cn(
               "flex-1 rounded-3xl p-6 sm:p-8",
-              "bg-neutral-50/95 backdrop-blur-xl border border-neutral-200/60",
+              "bg-white backdrop-blur-xl border border-neutral-200",
               "shadow-2xl shadow-black/20"
             )}
           >
@@ -147,7 +160,7 @@ function GatewayApprovalPanel() {
     <div
       className={cn(
         "rounded-3xl overflow-hidden shadow-2xl shadow-black/20",
-        "bg-neutral-50/95 backdrop-blur-xl border border-neutral-200/60"
+        "bg-white backdrop-blur-xl border border-neutral-200"
       )}
       aria-hidden
     >
