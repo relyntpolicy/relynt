@@ -23,7 +23,7 @@ export function Footer() {
     <footer
       className={cn(
         "rounded-2xl mx-4 sm:mx-6 lg:mx-8 mb-4 sm:mb-6 lg:mb-8",
-        "py-6 px-6 sm:py-6 sm:px-8",
+        "py-3 px-6 sm:py-4 sm:px-8",
         "bg-neutral-700/85 backdrop-blur-xl shadow-lg shadow-black/20",
         "border border-neutral-600/60"
       )}
@@ -34,12 +34,11 @@ export function Footer() {
           <div className="flex flex-wrap items-center gap-6 sm:gap-8">
             <Link href="/" className="shrink-0 overflow-hidden">
               <Image
-                src="/images/logo-full.png"
+                src="/images/logo-full-black.svg"
                 alt="Relynt"
                 width={800}
                 height={224}
-                className="block h-32 sm:h-40 w-auto object-contain -my-8 sm:-my-10"
-                style={{ mixBlendMode: "lighten" }}
+                className="block h-20 sm:h-24 w-auto object-contain -my-4 sm:-my-5"
               />
             </Link>
             <nav aria-label="Footer links" className="flex flex-wrap items-center gap-6 sm:gap-8">

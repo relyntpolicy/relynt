@@ -60,12 +60,11 @@ export function Navbar() {
               )}
             >
               <Image
-                src="/images/logo-full.png"
+                src="/images/logo-full-black.svg"
                 alt="Relynt"
                 width={1000}
                 height={280}
                 className="block h-48 sm:h-56 w-auto object-contain"
-                style={{ mixBlendMode: "lighten" }}
                 priority
               />
             </Link>
