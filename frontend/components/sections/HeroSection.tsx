@@ -59,7 +59,7 @@ export function HeroSection() {
             )}
             style={{ fontFamily: "var(--font-ibm-plex-serif)" }}
           >
-            Authorize. Approve. Audit.
+            Approve. Constrain. Audit.
           </motion.h1>
           <motion.p
             {...motionProps}
