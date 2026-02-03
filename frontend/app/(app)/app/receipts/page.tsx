@@ -132,7 +132,7 @@ export default function ReceiptsPage() {
               "inline-flex items-center gap-2 px-4 py-2.5 rounded-lg",
               "bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800",
               "text-neutral-600 dark:text-neutral-300 text-sm font-medium",
-              "hover:bg-neutral-50 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white transition-colors",
+              "hover:bg-neutral-50 dark:hover:bg-white/[0.06] hover:text-neutral-900 dark:hover:text-white transition-colors",
               "focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/50"
             )}
           >
@@ -145,7 +145,7 @@ export default function ReceiptsPage() {
               "inline-flex items-center gap-2 px-4 py-2.5 rounded-lg",
               "bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800",
               "text-neutral-600 dark:text-neutral-300 text-sm font-medium",
-              "hover:bg-neutral-50 dark:hover:bg-neutral-800 hover:text-neutral-900 dark:hover:text-white transition-colors",
+              "hover:bg-neutral-50 dark:hover:bg-white/[0.06] hover:text-neutral-900 dark:hover:text-white transition-colors",
               "focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/50"
             )}
           >
@@ -169,7 +169,7 @@ export default function ReceiptsPage() {
             return (
               <div
                 key={receipt.id}
-                className="px-5 py-4 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors cursor-pointer group"
+                className="px-5 py-4 hover:bg-neutral-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer group"
               >
                 <div className="flex items-start gap-4">
                   {/* Status icon */}
@@ -251,7 +251,7 @@ export default function ReceiptsPage() {
               type="button"
               className={cn(
                 "px-3 py-1.5 rounded-lg text-sm text-neutral-500 dark:text-neutral-400 font-medium",
-                "hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                "hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/[0.06] transition-colors"
               )}
             >
               Previous
@@ -260,7 +260,7 @@ export default function ReceiptsPage() {
               type="button"
               className={cn(
                 "px-3 py-1.5 rounded-lg text-sm text-neutral-500 dark:text-neutral-400 font-medium",
-                "hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                "hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/[0.06] transition-colors"
               )}
             >
               Next
