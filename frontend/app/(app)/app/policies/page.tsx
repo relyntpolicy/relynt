@@ -125,7 +125,7 @@ export default function PoliciesPage() {
             return (
               <div
                 key={policy.id}
-                className="px-5 py-4 flex items-center gap-4 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors cursor-pointer group"
+                className="px-5 py-4 flex items-center gap-4 hover:bg-neutral-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer group"
               >
                 {/* Icon */}
                 <div className="p-2.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 shrink-0">
@@ -175,7 +175,7 @@ export default function PoliciesPage() {
                     type="button"
                     className={cn(
                       "p-1.5 rounded-lg text-neutral-400 dark:text-neutral-600",
-                      "hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors",
+                      "hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/[0.06] transition-colors",
                       "opacity-0 group-hover:opacity-100"
                     )}
                   >

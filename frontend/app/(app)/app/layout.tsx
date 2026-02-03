@@ -38,7 +38,7 @@ function ThemeToggle() {
         "p-2 rounded-lg transition-colors",
         "text-neutral-500 dark:text-neutral-400",
         "hover:text-neutral-900 dark:hover:text-white",
-        "hover:bg-neutral-100 dark:hover:bg-neutral-800",
+        "hover:bg-neutral-100 dark:hover:bg-white/[0.06]",
         "focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/50"
       )}
       aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
@@ -116,7 +116,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
               "lg:hidden p-1.5 -mr-1.5 rounded-lg",
               "text-neutral-500 dark:text-neutral-400",
               "hover:text-neutral-900 dark:hover:text-white",
-              "hover:bg-neutral-100 dark:hover:bg-neutral-800",
+              "hover:bg-neutral-100 dark:hover:bg-white/[0.06]",
               "transition-colors"
             )}
             aria-label="Close sidebar"
@@ -140,7 +140,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
                       "focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/50 focus-visible:ring-offset-2",
                       isActive
                         ? "bg-neutral-900 dark:bg-white text-white dark:text-neutral-900"
-                        : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                        : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/[0.06]"
                     )}
                   >
                     <Icon className="h-[18px] w-[18px]" />
@@ -191,7 +191,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
               "lg:hidden p-2 -ml-2 rounded-lg",
               "text-neutral-500 dark:text-neutral-400",
               "hover:text-neutral-900 dark:hover:text-white",
-              "hover:bg-neutral-100 dark:hover:bg-neutral-800",
+              "hover:bg-neutral-100 dark:hover:bg-white/[0.06]",
               "transition-colors"
             )}
             aria-label="Open sidebar"
@@ -242,7 +242,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
               "flex items-center gap-2 px-2 py-1.5 -mr-2 rounded-lg",
               "text-neutral-500 dark:text-neutral-400",
               "hover:text-neutral-900 dark:hover:text-white",
-              "hover:bg-neutral-100 dark:hover:bg-neutral-800",
+              "hover:bg-neutral-100 dark:hover:bg-white/[0.06]",
               "transition-colors",
               "focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/50"
             )}

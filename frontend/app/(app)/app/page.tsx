@@ -152,7 +152,7 @@ export default function OverviewPage() {
             return (
               <div
                 key={activity.id}
-                className="px-5 py-4 flex items-center gap-4 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors"
+                className="px-5 py-4 flex items-center gap-4 hover:bg-neutral-50 dark:hover:bg-white/[0.03] transition-colors"
               >
                 <div className={cn("p-2 rounded-lg", status.className)}>
                   <StatusIcon className="h-4 w-4" />

@@ -143,7 +143,7 @@ export default function AgentsPage() {
                   type="button"
                   className={cn(
                     "p-1.5 rounded-lg text-neutral-400 dark:text-neutral-600",
-                    "hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors",
+                    "hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/[0.06] transition-colors",
                     "opacity-0 group-hover:opacity-100"
                   )}
                 >
