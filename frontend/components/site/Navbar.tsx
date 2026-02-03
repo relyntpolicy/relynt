@@ -55,7 +55,7 @@ export function Navbar() {
               href="/"
               className={cn(
                 "flex items-center rounded-full py-2 pr-2 -ml-1",
-                "hover:bg-black/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/30 focus-visible:ring-offset-2",
+                "focus:outline-none focus-visible:ring-2 focus-visible:ring-black/30 focus-visible:ring-offset-2",
                 ringOffsetClass
               )}
             >
