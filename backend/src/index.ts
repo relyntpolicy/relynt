@@ -1,12 +1,28 @@
 import { config } from './config.js';
-import { buildServer } from './server.js';
+import { buildServer, setupGracefulShutdown } from './server.js';
 
-const server = buildServer();
+async function main() {
+  try {
+    const server = await buildServer();
 
-server.listen({ port: config.PORT, host: config.HOST }, (err, address) => {
-  if (err) {
-    server.log.error(err);
+    // Setup graceful shutdown
+    setupGracefulShutdown(server);
+
+    // Start server
+    await server.listen({
+      port: config.PORT,
+      host: config.HOST,
+    });
+
+    server.log.info({
+      msg: 'Relynt gateway started',
+      env: config.NODE_ENV,
+      port: config.PORT,
+    });
+  } catch (err) {
+    console.error('Failed to start server:', err);
     process.exit(1);
   }
-  server.log.info(`Relynt gateway running at ${address}`);
-});
+}
+
+main();

@@ -1,15 +1,90 @@
 import { z } from 'zod';
 
+/**
+ * Environment configuration schema with validation
+ * Validates all required values at startup
+ */
 const envSchema = z.object({
+  // Server
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().default(3000),
   HOST: z.string().default('0.0.0.0'),
-  SUPABASE_URL: z.string().url(),
-  SUPABASE_SERVICE_KEY: z.string().min(1),
-  RECEIPT_SIGNING_SECRET: z.string().min(32),
-  SLACK_BOT_TOKEN: z.string().startsWith('xoxb-'),
-  SLACK_SIGNING_SECRET: z.string().min(1),
-  SLACK_CHANNEL_ID: z.string().min(1),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
+
+  // Supabase (required)
+  SUPABASE_URL: z.string().url('SUPABASE_URL must be a valid URL'),
+  // Secret key (sb_secret_...) for server-side admin operations - bypasses RLS
+  SUPABASE_SECRET_KEY: z.string().min(1, 'SUPABASE_SECRET_KEY is required'),
+  // Publishable key (sb_publishable_...) for client-side operations - respects RLS
+  SUPABASE_PUBLISHABLE_KEY: z.string().min(1, 'SUPABASE_PUBLISHABLE_KEY is required'),
+
+  // Receipt signing
+  RECEIPT_SIGNING_SECRET: z.string().min(32, 'RECEIPT_SIGNING_SECRET must be at least 32 characters'),
+
+  // Connector secrets encryption
+  SECRETS_ENCRYPTION_KEY: z.string().min(32, 'SECRETS_ENCRYPTION_KEY must be at least 32 characters').optional(),
+
+  // Slack (optional - only required if approvals are enabled)
+  SLACK_BOT_TOKEN: z.string().startsWith('xoxb-').optional(),
+  SLACK_SIGNING_SECRET: z.string().min(1).optional(),
+  SLACK_CHANNEL_ID: z.string().min(1).optional(),
+
+  // Internal admin (optional - for manual onboarding)
+  RELYNT_INTERNAL_ADMIN_KEY: z.string().min(32, 'RELYNT_INTERNAL_ADMIN_KEY must be at least 32 characters').optional(),
 });
 
-export const config = envSchema.parse(process.env);
+// Parse and validate environment variables
+function loadConfig() {
+  const result = envSchema.safeParse(process.env);
+
+  if (!result.success) {
+    console.error('❌ Invalid environment configuration:');
+    for (const issue of result.error.issues) {
+      console.error(`   - ${issue.path.join('.')}: ${issue.message}`);
+    }
+    process.exit(1);
+  }
+
+  return result.data;
+}
+
+export const config = loadConfig();
 export type Config = z.infer<typeof envSchema>;
+
+/**
+ * Check if Slack approvals are enabled
+ */
+export function isSlackEnabled(): boolean {
+  return !!(config.SLACK_BOT_TOKEN && config.SLACK_SIGNING_SECRET && config.SLACK_CHANNEL_ID);
+}
+
+/**
+ * Get Slack config (throws if not enabled)
+ */
+export function getSlackConfig() {
+  if (!isSlackEnabled()) {
+    throw new Error('Slack is not configured. Set SLACK_BOT_TOKEN, SLACK_SIGNING_SECRET, and SLACK_CHANNEL_ID.');
+  }
+  return {
+    botToken: config.SLACK_BOT_TOKEN!,
+    signingSecret: config.SLACK_SIGNING_SECRET!,
+    channelId: config.SLACK_CHANNEL_ID!,
+  };
+}
+
+/**
+ * Check if internal admin API is enabled
+ */
+export function isInternalAdminEnabled(): boolean {
+  return !!config.RELYNT_INTERNAL_ADMIN_KEY;
+}
+
+/**
+ * Get internal admin key (throws if not enabled)
+ */
+export function getInternalAdminKey(): string {
+  if (!isInternalAdminEnabled()) {
+    throw new Error('Internal admin API is not configured. Set RELYNT_INTERNAL_ADMIN_KEY.');
+  }
+  return config.RELYNT_INTERNAL_ADMIN_KEY!;
+}
