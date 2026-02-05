@@ -1,6 +1,13 @@
 import { z } from 'zod';
 
-export const agentToolCallRequestSchema = z.object({
+// Re-export dashboard schemas
+export * from './dashboard.js';
+
+// Re-export gateway schemas
+export * from './gateway.js';
+
+// Legacy schema for backwards compatibility (includes agent_id in body)
+export const legacyAgentToolCallRequestSchema = z.object({
   agent_id: z.string().min(1),
   instance_id: z.string().min(1),
   action: z.string().min(1),

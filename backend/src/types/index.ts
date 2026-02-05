@@ -1,3 +1,5 @@
+export * from './auth.js';
+
 export type Decision = 'allow' | 'deny' | 'pending_approval';
 export type RiskLevel = 'low' | 'medium' | 'high';
 

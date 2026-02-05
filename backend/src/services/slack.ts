@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { config } from '../config.js';
+import { getSlackConfig, isSlackEnabled } from '../config.js';
 import type { AgentToolCallRequest, RiskLevel } from '../types/index.js';
 
 export interface SlackMessage {
@@ -13,9 +13,14 @@ export function verifySlackSignature(
   timestamp: string,
   body: string
 ): boolean {
+  if (!isSlackEnabled()) {
+    return false;
+  }
+
+  const { signingSecret } = getSlackConfig();
   const sigBasestring = `v0:${timestamp}:${body}`;
   const expectedSignature = 'v0=' + crypto
-    .createHmac('sha256', config.SLACK_SIGNING_SECRET)
+    .createHmac('sha256', signingSecret)
     .update(sigBasestring)
     .digest('hex');
 
@@ -31,6 +36,7 @@ export function buildApprovalMessage(
   reason: string | undefined,
   approval_id: string
 ): SlackMessage {
+  const { channelId } = getSlackConfig();
   const riskEmoji = risk_level === 'high' ? '🔴' : risk_level === 'medium' ? '🟡' : '🟢';
 
   // Build diff-style fields if amount change is present
@@ -100,21 +106,74 @@ export function buildApprovalMessage(
   });
 
   return {
-    channel: config.SLACK_CHANNEL_ID,
+    channel: channelId,
     text: `Approval required for ${request.action} on ${request.resource}`,
     blocks,
   };
 }
 
 export async function postSlackMessage(message: SlackMessage): Promise<{ ok: boolean; ts?: string }> {
+  if (!isSlackEnabled()) {
+    console.warn('Slack is not configured, skipping message post');
+    return { ok: false };
+  }
+
+  const { botToken } = getSlackConfig();
+
   const response = await fetch('https://slack.com/api/chat.postMessage', {
     method: 'POST',
     headers: {
-      'Authorization': `Bearer ${config.SLACK_BOT_TOKEN}`,
+      'Authorization': `Bearer ${botToken}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(message),
   });
 
   return response.json() as Promise<{ ok: boolean; ts?: string }>;
+}
+
+/**
+ * Update a Slack message after approval decision
+ */
+export async function updateSlackMessage(
+  channelId: string,
+  messageTs: string,
+  decision: 'approved' | 'denied' | 'expired',
+  decidedBy: string,
+  originalText: string
+): Promise<{ ok: boolean }> {
+  if (!isSlackEnabled()) {
+    return { ok: false };
+  }
+
+  const { botToken } = getSlackConfig();
+
+  const emoji = decision === 'approved' ? '✅' : decision === 'denied' ? '❌' : '⏰';
+  const actionText = decision === 'approved' ? 'Approved' : decision === 'denied' ? 'Denied' : 'Expired';
+
+  const blocks = [
+    {
+      type: 'section',
+      text: {
+        type: 'mrkdwn',
+        text: `${emoji} *${actionText}* by ${decidedBy}\n\n_Original request: ${originalText}_`,
+      },
+    },
+  ];
+
+  const response = await fetch('https://slack.com/api/chat.update', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${botToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      channel: channelId,
+      ts: messageTs,
+      text: `${actionText} by ${decidedBy}`,
+      blocks,
+    }),
+  });
+
+  return response.json() as Promise<{ ok: boolean }>;
 }

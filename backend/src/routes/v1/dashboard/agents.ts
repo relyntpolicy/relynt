@@ -1,0 +1,306 @@
+import { FastifyPluginAsync } from 'fastify';
+import { requireAuth, requireOrg, requireRole, getCurrentOrgId } from '../../../plugins/auth.js';
+import { Errors } from '../../../lib/errors.js';
+import { supabaseAdmin } from '../../../lib/supabase.js';
+import {
+  createAgentSchema,
+  updateAgentSchema,
+  agentStatusSchema,
+  rotateCredentialSchema,
+  paginationSchema,
+  uuidParamSchema,
+} from '../../../schemas/dashboard.js';
+
+/**
+ * Agent management routes
+ * Base path: /v1/dashboard/agents
+ */
+const agentsRoutes: FastifyPluginAsync = async (fastify) => {
+  /**
+   * GET /agents
+   * List all agents for current organization
+   * Requires: auth + org (viewer+)
+   */
+  fastify.get<{
+    Querystring: { limit?: number; offset?: number };
+  }>(
+    '/',
+    { preHandler: [requireAuth, requireOrg] },
+    async (request, _reply) => {
+      const orgId = getCurrentOrgId(request)!;
+      const query = paginationSchema.parse(request.query);
+      const supabase = request.supabaseUser!;
+
+      const { data, error, count } = await supabase
+        .from('agents')
+        .select('id, name, description, is_active, created_at, updated_at', { count: 'exact' })
+        .eq('organization_id', orgId)
+        .order('created_at', { ascending: false })
+        .range(query.offset, query.offset + query.limit - 1);
+
+      if (error) {
+        throw Errors.internal(`Failed to fetch agents: ${error.message}`);
+      }
+
+      return {
+        agents: data,
+        pagination: {
+          total: count ?? 0,
+          limit: query.limit,
+          offset: query.offset,
+        },
+      };
+    }
+  );
+
+  /**
+   * GET /agents/:id
+   * Get single agent details
+   * Requires: auth + org (viewer+)
+   */
+  fastify.get<{
+    Params: { id: string };
+  }>(
+    '/:id',
+    { preHandler: [requireAuth, requireOrg] },
+    async (request, _reply) => {
+      const { id } = uuidParamSchema.parse(request.params);
+      const orgId = getCurrentOrgId(request)!;
+      const supabase = request.supabaseUser!;
+
+      const { data, error } = await supabase
+        .from('agents')
+        .select(`
+          id, name, description, is_active, created_at, updated_at,
+          agent_credentials (
+            id, name, is_active, last_used_at, expires_at, created_at, revoked_at
+          )
+        `)
+        .eq('id', id)
+        .eq('organization_id', orgId)
+        .single();
+
+      if (error) {
+        if (error.code === 'PGRST116') {
+          throw Errors.notFound('Agent');
+        }
+        throw Errors.internal(`Failed to fetch agent: ${error.message}`);
+      }
+
+      return { agent: data };
+    }
+  );
+
+  /**
+   * POST /agents
+   * Create a new agent
+   * Requires: auth + org + admin role
+   */
+  fastify.post(
+    '/',
+    { preHandler: [requireAuth, requireOrg, requireRole('admin')] },
+    async (request, _reply) => {
+      const orgId = getCurrentOrgId(request)!;
+      const body = createAgentSchema.parse(request.body);
+      const supabase = request.supabaseUser!;
+
+      const { data, error } = await supabase
+        .from('agents')
+        .insert({
+          organization_id: orgId,
+          name: body.name,
+          description: body.description,
+        })
+        .select('id, name, description, is_active, created_at, updated_at')
+        .single();
+
+      if (error) {
+        throw Errors.internal(`Failed to create agent: ${error.message}`);
+      }
+
+      return _reply.status(201).send({ agent: data });
+    }
+  );
+
+  /**
+   * PATCH /agents/:id
+   * Update agent details
+   * Requires: auth + org + admin role
+   */
+  fastify.patch<{
+    Params: { id: string };
+  }>(
+    '/:id',
+    { preHandler: [requireAuth, requireOrg, requireRole('admin')] },
+    async (request, _reply) => {
+      const { id } = uuidParamSchema.parse(request.params);
+      const orgId = getCurrentOrgId(request)!;
+      const body = updateAgentSchema.parse(request.body);
+      const supabase = request.supabaseUser!;
+
+      if (Object.keys(body).length === 0) {
+        throw Errors.badRequest('No fields to update');
+      }
+
+      const { data, error } = await supabase
+        .from('agents')
+        .update(body)
+        .eq('id', id)
+        .eq('organization_id', orgId)
+        .select('id, name, description, is_active, created_at, updated_at')
+        .single();
+
+      if (error) {
+        if (error.code === 'PGRST116') {
+          throw Errors.notFound('Agent');
+        }
+        throw Errors.internal(`Failed to update agent: ${error.message}`);
+      }
+
+      return { agent: data };
+    }
+  );
+
+  /**
+   * PUT /agents/:id/status
+   * Enable or disable an agent
+   * Requires: auth + org + admin role
+   */
+  fastify.put<{
+    Params: { id: string };
+  }>(
+    '/:id/status',
+    { preHandler: [requireAuth, requireOrg, requireRole('admin')] },
+    async (request, _reply) => {
+      const { id } = uuidParamSchema.parse(request.params);
+      const orgId = getCurrentOrgId(request)!;
+      const body = agentStatusSchema.parse(request.body);
+      const supabase = request.supabaseUser!;
+
+      const { data, error } = await supabase
+        .from('agents')
+        .update({ is_active: body.is_active })
+        .eq('id', id)
+        .eq('organization_id', orgId)
+        .select('id, name, is_active, updated_at')
+        .single();
+
+      if (error) {
+        if (error.code === 'PGRST116') {
+          throw Errors.notFound('Agent');
+        }
+        throw Errors.internal(`Failed to update agent status: ${error.message}`);
+      }
+
+      return {
+        agent: data,
+        message: data.is_active ? 'Agent enabled' : 'Agent disabled',
+      };
+    }
+  );
+
+  /**
+   * POST /agents/:id/credentials/rotate
+   * Rotate agent credential - returns plaintext secret ONCE
+   * Requires: auth + org + admin role
+   * Uses service role client for credential functions
+   */
+  fastify.post<{
+    Params: { id: string };
+  }>(
+    '/:id/credentials/rotate',
+    { preHandler: [requireAuth, requireOrg, requireRole('admin')] },
+    async (request, _reply) => {
+      const { id } = uuidParamSchema.parse(request.params);
+      const orgId = getCurrentOrgId(request)!;
+      const body = rotateCredentialSchema.parse(request.body ?? {});
+
+      // Verify agent belongs to org using user client (RLS)
+      const { data: agent, error: agentError } = await request.supabaseUser!
+        .from('agents')
+        .select('id, name')
+        .eq('id', id)
+        .eq('organization_id', orgId)
+        .single();
+
+      if (agentError || !agent) {
+        throw Errors.notFound('Agent');
+      }
+
+      // Calculate expiration if provided
+      let expiresAt: string | null = null;
+      if (body.expires_in_days) {
+        const expDate = new Date();
+        expDate.setDate(expDate.getDate() + body.expires_in_days);
+        expiresAt = expDate.toISOString();
+      }
+
+      // Use service role client for credential rotation (security functions)
+      const { data, error } = await supabaseAdmin.rpc('rotate_agent_credential', {
+        p_agent_id: id,
+        p_credential_name: body.credential_name,
+        p_expires_at: expiresAt,
+      });
+
+      if (error) {
+        throw Errors.internal(`Failed to rotate credential: ${error.message}`);
+      }
+
+      const result = data as { credential_id: string; plaintext_secret: string };
+
+      return _reply.status(201).send({
+        credential: {
+          id: result.credential_id,
+          name: body.credential_name,
+          agent_id: id,
+          agent_name: agent.name,
+          expires_at: expiresAt,
+        },
+        secret: result.plaintext_secret,
+        warning: 'Store this secret securely. It will not be shown again.',
+      });
+    }
+  );
+
+  /**
+   * DELETE /agents/:id/credentials/:credentialId
+   * Revoke an agent credential
+   * Requires: auth + org + admin role
+   */
+  fastify.delete<{
+    Params: { id: string; credentialId: string };
+  }>(
+    '/:id/credentials/:credentialId',
+    { preHandler: [requireAuth, requireOrg, requireRole('admin')] },
+    async (request, _reply) => {
+      const { id } = uuidParamSchema.parse({ id: request.params.id });
+      const { id: credentialId } = uuidParamSchema.parse({ id: request.params.credentialId });
+      const orgId = getCurrentOrgId(request)!;
+
+      // Verify agent belongs to org
+      const { data: agent, error: agentError } = await request.supabaseUser!
+        .from('agents')
+        .select('id')
+        .eq('id', id)
+        .eq('organization_id', orgId)
+        .single();
+
+      if (agentError || !agent) {
+        throw Errors.notFound('Agent');
+      }
+
+      // Use service role for credential revocation
+      const { error } = await supabaseAdmin.rpc('revoke_agent_credential', {
+        p_credential_id: credentialId,
+      });
+
+      if (error) {
+        throw Errors.internal(`Failed to revoke credential: ${error.message}`);
+      }
+
+      return _reply.status(204).send();
+    }
+  );
+};
+
+export default agentsRoutes;

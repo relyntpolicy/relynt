@@ -1,20 +1,83 @@
-import Fastify from 'fastify';
+import Fastify, { FastifyInstance } from 'fastify';
+import { config } from './config.js';
+import rawBodyPlugin from './plugins/raw-body.js';
+import requestIdPlugin from './plugins/request-id.js';
+import authPlugin from './plugins/auth.js';
+import errorHandlerPlugin from './plugins/error-handler.js';
 import { agentToolCallRoutes } from './routes/v1/agent-tool-call.js';
 import { receiptsRoutes } from './routes/v1/receipts.js';
 import { slackRoutes } from './routes/v1/slack.js';
+import { healthRoutes } from './routes/health.js';
+import dashboardRoutesV1 from './routes/v1/dashboard/index.js';
+import { internalRoutes } from './routes/internal/index.js';
 
-export function buildServer() {
+export interface BuildServerOptions {
+  logger?: boolean;
+}
+
+/**
+ * Build and configure the Fastify server
+ */
+export async function buildServer(options: BuildServerOptions = {}): Promise<FastifyInstance> {
   const fastify = Fastify({
-    logger: true,
+    logger: options.logger ?? {
+      level: config.LOG_LEVEL,
+      ...(config.NODE_ENV === 'development' && {
+        transport: {
+          target: 'pino-pretty',
+          options: {
+            colorize: true,
+            translateTime: 'HH:MM:ss',
+            ignore: 'pid,hostname',
+          },
+        },
+      }),
+    },
+    requestIdHeader: 'x-request-id',
+    genReqId: () => crypto.randomUUID(),
   });
 
-  // Health check
-  fastify.get('/health', async () => ({ status: 'ok' }));
+  // Register content type parsers (includes raw body capture for Slack)
+  await fastify.register(rawBodyPlugin);
+
+  // Register plugins in order
+  await fastify.register(requestIdPlugin);
+  await fastify.register(authPlugin);
+  await fastify.register(errorHandlerPlugin);
 
   // Register routes
-  fastify.register(agentToolCallRoutes);
-  fastify.register(receiptsRoutes);
-  fastify.register(slackRoutes);
+  await fastify.register(healthRoutes);
+  await fastify.register(agentToolCallRoutes);
+  await fastify.register(receiptsRoutes);
+  await fastify.register(slackRoutes);
+
+  // Dashboard API routes (authenticated) under /v1
+  await fastify.register(dashboardRoutesV1, { prefix: '/v1/dashboard' });
+
+  // Internal admin routes (protected by X-Admin-Key)
+  await fastify.register(internalRoutes);
 
   return fastify;
+}
+
+/**
+ * Graceful shutdown handler
+ */
+export function setupGracefulShutdown(server: FastifyInstance) {
+  const signals: NodeJS.Signals[] = ['SIGINT', 'SIGTERM'];
+
+  for (const signal of signals) {
+    process.on(signal, async () => {
+      server.log.info(`Received ${signal}, shutting down gracefully...`);
+
+      try {
+        await server.close();
+        server.log.info('Server closed');
+        process.exit(0);
+      } catch (err) {
+        server.log.error(err, 'Error during shutdown');
+        process.exit(1);
+      }
+    });
+  }
 }
