@@ -1,8 +1,17 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import crypto from 'node:crypto';
 import { z } from 'zod';
-import { isInternalAdminEnabled, getInternalAdminKey } from '../../config.js';
+import { isInternalAdminEnabled, getInternalAdminKey, isSlackEnabled, getSlackConfig, config } from '../../config.js';
 import { supabaseAdmin } from '../../lib/supabase.js';
+import {
+  bootstrapDemoTenant,
+  getDemoTenantStatus,
+  getDeterministicDemoCredential,
+  DEMO_IDS,
+} from '../../services/demo-bootstrap.js';
+import { processApprovalDecision, getApproval } from '../../services/approval.js';
+import { createReceipt } from '../../services/receipt.js';
+import { executeConnector, hasConnector } from '../../services/connector.js';
 
 // ============================================================================
 // Request Schemas
@@ -40,13 +49,16 @@ function verifyAdminKey(request: FastifyRequest): boolean {
   }
 
   const expectedKey = getInternalAdminKey();
+  const providedBuf = Buffer.from(providedKey);
+  const expectedBuf = Buffer.from(expectedKey);
 
-  // Use timing-safe comparison to prevent timing attacks
+  // Length must match for timingSafeEqual (otherwise it throws)
+  if (providedBuf.length !== expectedBuf.length) {
+    return false;
+  }
+
   try {
-    return crypto.timingSafeEqual(
-      Buffer.from(providedKey),
-      Buffer.from(expectedKey)
-    );
+    return crypto.timingSafeEqual(providedBuf, expectedBuf);
   } catch {
     return false;
   }
@@ -71,6 +83,7 @@ export async function internalRoutes(fastify: FastifyInstance) {
     }
 
     if (!verifyAdminKey(request)) {
+      request.log.warn('Internal admin API: X-Admin-Key rejected (missing or invalid)');
       return reply.status(401).send({
         error: 'Invalid or missing X-Admin-Key header',
       });
@@ -685,6 +698,782 @@ export async function internalRoutes(fastify: FastifyInstance) {
       fastify.log.error({ err, orgId: org_id }, 'Failed to bootstrap demo data');
       return reply.status(500).send({
         error: 'Failed to bootstrap demo data',
+        message,
+      });
+    }
+  });
+
+  // =========================================================================
+  // POST /internal/demo/bootstrap
+  // Bootstrap the dedicated demo tenant with deterministic seed data
+  // Idempotent: safe to call multiple times
+  // =========================================================================
+  fastify.post('/internal/demo/bootstrap', async (request: FastifyRequest, reply: FastifyReply) => {
+    const schema = z.object({
+      fake_crm_url: z.string().url().optional(),
+      fake_crm_api_key: z.string().min(1).optional(),
+      force_recreate: z.boolean().optional(),
+    });
+
+    const parseResult = schema.safeParse(request.body ?? {});
+    if (!parseResult.success) {
+      return reply.status(400).send({
+        error: 'Invalid request',
+        details: parseResult.error.flatten(),
+      });
+    }
+
+    const { fake_crm_url, fake_crm_api_key, force_recreate } = parseResult.data;
+
+    // Gate: Only in non-production OR with admin key (already verified by preHandler)
+    if (config.NODE_ENV === 'production') {
+      fastify.log.warn('Demo bootstrap called in production environment');
+      // Still allowed since admin key was verified
+    }
+
+    try {
+      const result = await bootstrapDemoTenant({
+        fakeCrmUrl: fake_crm_url,
+        fakeCrmApiKey: fake_crm_api_key,
+        forceRecreate: force_recreate,
+      });
+
+      // Always include demo credential when bootstrap succeeded so Run Action works
+      const agentCredential = result.agent_credential ?? (result.success ? getDeterministicDemoCredential() : undefined);
+
+      fastify.log.info({
+        success: result.success,
+        alreadyExisted: result.already_existed,
+        created: result.created,
+        errorCount: result.errors.length,
+        credentialInResponse: !!agentCredential,
+      }, 'Demo tenant bootstrap completed');
+      if (result.success && !agentCredential) {
+        fastify.log.warn('Demo bootstrap succeeded but agent_credential is missing in response — Run Action will likely get 403');
+      }
+      if (result.errors.length > 0) {
+        fastify.log.warn({ errors: result.errors }, 'Demo bootstrap had errors');
+      }
+
+      // Return appropriate status
+      const status = result.success
+        ? (result.already_existed ? 200 : 201)
+        : 207; // Multi-status if partial success
+
+      return reply.status(status).send({
+        success: result.success,
+        already_existed: result.already_existed,
+        created: result.created,
+        ids: result.ids,
+        agent_credential: agentCredential,
+        errors: result.errors.length > 0 ? result.errors : undefined,
+        demo_actions: {
+          allow: {
+            description: 'Small amount change (under $5000)',
+            payload: {
+              action: 'update_deal',
+              resource: 'crm:deal:1',
+              payload: { amount: 52000, previous_amount: 50000 },
+            },
+          },
+          pending_approval: {
+            description: 'Stage change to closed-won',
+            payload: {
+              action: 'update_deal',
+              resource: 'crm:deal:1',
+              payload: { stage: 'closed-won' },
+            },
+          },
+          deny: {
+            description: 'Attempt to change owner field (forbidden)',
+            payload: {
+              action: 'update_deal',
+              resource: 'crm:deal:1',
+              payload: { owner: 'new-owner@example.com' },
+            },
+          },
+        },
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      fastify.log.error({ err }, 'Demo tenant bootstrap failed');
+      return reply.status(500).send({
+        error: 'Failed to bootstrap demo tenant',
+        message,
+      });
+    }
+  });
+
+  // =========================================================================
+  // GET /internal/demo/status
+  // Check the status of the demo tenant
+  // =========================================================================
+  fastify.get('/internal/demo/status', async (_request: FastifyRequest, reply: FastifyReply) => {
+    try {
+      const status = await getDemoTenantStatus();
+
+      return reply.status(200).send({
+        demo_tenant: status,
+        demo_ids: DEMO_IDS,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      fastify.log.error({ err }, 'Failed to get demo tenant status');
+      return reply.status(500).send({
+        error: 'Failed to get demo tenant status',
+        message,
+      });
+    }
+  });
+
+  // =========================================================================
+  // GET /internal/demo/slack-status
+  // Whether Slack is configured (frontend uses this to show real Slack vs simulator)
+  // =========================================================================
+  fastify.get('/internal/demo/slack-status', async (_request: FastifyRequest, reply: FastifyReply) => {
+    const enabled = isSlackEnabled();
+    const payload: { enabled: boolean; channel_id?: string } = { enabled };
+    if (enabled) {
+      try {
+        const slackConfig = getSlackConfig();
+        payload.channel_id = slackConfig.channelId;
+      } catch {
+        payload.enabled = false;
+      }
+    }
+    return reply.status(200).send(payload);
+  });
+
+  // =========================================================================
+  // GET /internal/demo/approvals/:id
+  // Single approval status (for polling when Slack resolves an approval)
+  // =========================================================================
+  fastify.get<{ Params: { id: string } }>('/internal/demo/approvals/:id', async (request: FastifyRequest, reply: FastifyReply) => {
+    const { id: approvalId } = request.params as { id: string };
+    try {
+      const approval = await getApproval(approvalId);
+      if (!approval) {
+        return reply.status(404).send({ error: 'Approval not found' });
+      }
+      return reply.status(200).send({
+        id: approval.id,
+        status: approval.status,
+        decided_by: approval.decidedBy,
+        decided_at: approval.decidedAt,
+        action: approval.action,
+        resource: approval.resource,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      fastify.log.error({ err, approvalId }, 'Failed to get approval');
+      return reply.status(500).send({
+        error: 'Failed to get approval',
+        message,
+      });
+    }
+  });
+
+  // =========================================================================
+  // GET /internal/demo/crm-state
+  // Proxy to fake CRM /deals for live CRM state panel (avoids CORS + key in frontend)
+  // =========================================================================
+  fastify.get('/internal/demo/crm-state', async (_request: FastifyRequest, reply: FastifyReply) => {
+    const baseUrl = process.env.FAKE_CRM_URL || 'http://localhost:4000';
+    const apiKey = process.env.DEMO_TOOL_API_KEY || 'demo-api-key-12345';
+    try {
+      const res = await fetch(`${baseUrl.replace(/\/$/, '')}/deals`, {
+        headers: {
+          'X-API-Key': apiKey,
+          'Accept': 'application/json',
+        },
+      });
+      if (!res.ok) {
+        return reply.status(res.status).send({
+          error: 'Failed to fetch CRM state',
+          status: res.status,
+        });
+      }
+      const data = await res.json();
+      return reply.status(200).send(data);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      fastify.log.warn({ err }, 'CRM state fetch failed');
+      return reply.status(502).send({
+        error: 'CRM unavailable',
+        message,
+      });
+    }
+  });
+
+  // =========================================================================
+  // GET /internal/demo/receipts
+  // List receipts for the demo tenant (for UI display)
+  // =========================================================================
+  fastify.get('/internal/demo/receipts', async (request: FastifyRequest, reply: FastifyReply) => {
+    const schema = z.object({
+      limit: z.coerce.number().min(1).max(100).default(20),
+      offset: z.coerce.number().min(0).default(0),
+    });
+
+    const query = schema.parse(request.query ?? {});
+
+    try {
+      const { data, error, count } = await supabaseAdmin
+        .from('receipts')
+        .select(`
+          id,
+          agent_id,
+          instance_id,
+          action,
+          resource,
+          decision,
+          risk_level,
+          policy_version,
+          request_hash,
+          response_hash,
+          approval_id,
+          metadata,
+          created_at,
+          agents (
+            id, name
+          )
+        `, { count: 'exact' })
+        .eq('organization_id', DEMO_IDS.ORG_ID)
+        .order('created_at', { ascending: false })
+        .range(query.offset, query.offset + query.limit - 1);
+
+      if (error) {
+        throw new Error(`Failed to fetch receipts: ${error.message}`);
+      }
+
+      // Transform data
+      const receipts = (data ?? []).map((receipt) => {
+        const agentsRaw = receipt.agents as unknown;
+        const agent = Array.isArray(agentsRaw) ? agentsRaw[0] : agentsRaw;
+        const agentTyped = agent as { id: string; name: string } | null | undefined;
+
+        return {
+          id: receipt.id,
+          agent_id: receipt.agent_id,
+          agent_name: agentTyped?.name ?? null,
+          instance_id: receipt.instance_id,
+          action: receipt.action,
+          resource: receipt.resource,
+          decision: receipt.decision,
+          risk_level: receipt.risk_level,
+          policy_version: receipt.policy_version,
+          request_hash: receipt.request_hash,
+          response_hash: receipt.response_hash,
+          has_approval: !!receipt.approval_id,
+          approval_id: receipt.approval_id,
+          metadata: receipt.metadata,
+          created_at: receipt.created_at,
+        };
+      });
+
+      return reply.status(200).send({
+        receipts,
+        pagination: {
+          total: count ?? 0,
+          limit: query.limit,
+          offset: query.offset,
+        },
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      fastify.log.error({ err }, 'Failed to fetch demo receipts');
+      return reply.status(500).send({
+        error: 'Failed to fetch receipts',
+        message,
+      });
+    }
+  });
+
+  // =========================================================================
+  // GET /internal/demo/receipts/:id
+  // Get a single receipt with full details for the demo tenant
+  // =========================================================================
+  fastify.get<{ Params: { id: string } }>('/internal/demo/receipts/:id', async (request: FastifyRequest, reply: FastifyReply) => {
+    const { id } = request.params as { id: string };
+
+    try {
+      const { data, error } = await supabaseAdmin
+        .from('receipts')
+        .select(`
+          id,
+          agent_id,
+          instance_id,
+          action,
+          resource,
+          decision,
+          risk_level,
+          policy_version,
+          request_hash,
+          response_hash,
+          approval_id,
+          signature,
+          idempotency_key,
+          metadata,
+          created_at,
+          agents (
+            id, name, description
+          ),
+          approvals (
+            id, status, risk_level, requested_at, decided_at, decided_by, decision_reason
+          )
+        `)
+        .eq('id', id)
+        .eq('organization_id', DEMO_IDS.ORG_ID)
+        .single();
+
+      if (error) {
+        if (error.code === 'PGRST116') {
+          return reply.status(404).send({ error: 'Receipt not found' });
+        }
+        throw new Error(`Failed to fetch receipt: ${error.message}`);
+      }
+
+      // Transform relations
+      const agentsRaw = data.agents as unknown;
+      const agentData = Array.isArray(agentsRaw) ? agentsRaw[0] : agentsRaw;
+      const agent = agentData as { id: string; name: string; description: string | null } | null | undefined;
+
+      const approvalsRaw = data.approvals as unknown;
+      const approvalData = Array.isArray(approvalsRaw) ? approvalsRaw[0] : approvalsRaw;
+      const approval = approvalData as {
+        id: string;
+        status: string;
+        risk_level: string;
+        requested_at: string;
+        decided_at: string | null;
+        decided_by: string | null;
+        decision_reason: string | null;
+      } | null | undefined;
+
+      return reply.status(200).send({
+        receipt: {
+          id: data.id,
+          agent: agent ? {
+            id: agent.id,
+            name: agent.name,
+            description: agent.description,
+          } : null,
+          instance_id: data.instance_id,
+          action: data.action,
+          resource: data.resource,
+          decision: data.decision,
+          risk_level: data.risk_level,
+          policy_version: data.policy_version,
+          request_hash: data.request_hash,
+          response_hash: data.response_hash,
+          signature: data.signature,
+          idempotency_key: data.idempotency_key,
+          metadata: data.metadata,
+          created_at: data.created_at,
+          approval: approval ? {
+            id: approval.id,
+            status: approval.status,
+            risk_level: approval.risk_level,
+            requested_at: approval.requested_at,
+            decided_at: approval.decided_at,
+            decided_by: approval.decided_by,
+            decision_reason: approval.decision_reason,
+          } : null,
+        },
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      fastify.log.error({ err, receiptId: id }, 'Failed to fetch demo receipt');
+      return reply.status(500).send({
+        error: 'Failed to fetch receipt',
+        message,
+      });
+    }
+  });
+
+  // =========================================================================
+  // GET /internal/demo/approvals/pending
+  // List pending approvals for the demo tenant (for Slack simulator)
+  // =========================================================================
+  fastify.get('/internal/demo/approvals/pending', async (_request: FastifyRequest, reply: FastifyReply) => {
+    try {
+      const { data, error } = await supabaseAdmin
+        .from('approvals')
+        .select(`
+          id,
+          agent_id,
+          action,
+          resource,
+          payload,
+          risk_level,
+          request_summary,
+          created_at,
+          expires_at,
+          agents (
+            id, name
+          )
+        `)
+        .eq('organization_id', DEMO_IDS.ORG_ID)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        throw new Error(`Failed to fetch pending approvals: ${error.message}`);
+      }
+
+      // Transform data
+      const approvals = (data ?? []).map((approval) => {
+        const agentsRaw = approval.agents as unknown;
+        const agent = Array.isArray(agentsRaw) ? agentsRaw[0] : agentsRaw;
+        const agentTyped = agent as { id: string; name: string } | null | undefined;
+
+        return {
+          id: approval.id,
+          agent_id: approval.agent_id,
+          agent_name: agentTyped?.name ?? 'Unknown Agent',
+          action: approval.action,
+          resource: approval.resource,
+          payload: approval.payload,
+          risk_level: approval.risk_level,
+          request_summary: approval.request_summary,
+          created_at: approval.created_at,
+          expires_at: approval.expires_at,
+        };
+      });
+
+      return reply.status(200).send({
+        approvals,
+        count: approvals.length,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      fastify.log.error({ err }, 'Failed to fetch pending approvals');
+      return reply.status(500).send({
+        error: 'Failed to fetch pending approvals',
+        message,
+      });
+    }
+  });
+
+  // =========================================================================
+  // POST /internal/demo/approvals/:id/decide
+  // Process an approval decision (simulates Slack approve/deny)
+  // =========================================================================
+  fastify.post<{ Params: { id: string } }>('/internal/demo/approvals/:id/decide', async (request: FastifyRequest, reply: FastifyReply) => {
+    const { id: approvalId } = request.params as { id: string };
+
+    const schema = z.object({
+      decision: z.enum(['approved', 'denied']),
+      decided_by: z.string().optional().default('Demo User'),
+    });
+
+    const parseResult = schema.safeParse(request.body);
+    if (!parseResult.success) {
+      return reply.status(400).send({
+        error: 'Invalid request',
+        details: parseResult.error.flatten(),
+      });
+    }
+
+    const { decision, decided_by } = parseResult.data;
+
+    try {
+      // Process the approval decision (same logic as Slack handler)
+      const result = await processApprovalDecision(
+        approvalId,
+        decision,
+        `demo:${decided_by}`
+      );
+
+      if (!result.success) {
+        fastify.log.warn({
+          approvalId,
+          error: result.error,
+        }, 'Demo approval decision failed');
+
+        return reply.status(400).send({
+          error: result.error ?? 'Failed to process approval',
+          approval_status: result.approval?.status,
+        });
+      }
+
+      // If denied, create receipt and return
+      if (decision === 'denied') {
+        try {
+          const receipt = await createReceipt({
+            organizationId: result.approval.organizationId,
+            agentId: result.approval.agentId,
+            instanceId: 'demo-approval',
+            action: result.approval.action,
+            resource: result.approval.resource,
+            payload: result.approval.payload,
+            policyVersion: result.approval.policyVersion ?? 'unknown',
+            decision: 'deny',
+            riskLevel: result.approval.riskLevel,
+            approvalId: result.approval.id,
+            approverId: `demo:${decided_by}`,
+            metadata: {
+              approval_source: 'demo_simulator',
+              decided_by,
+            },
+          });
+
+          fastify.log.info({ approvalId, decision }, 'Demo denial receipt created');
+
+          return reply.status(200).send({
+            success: true,
+            decision: 'denied',
+            receipt_id: receipt.id,
+            message: `Request denied by ${decided_by}`,
+          });
+        } catch (err) {
+          fastify.log.error({ err, approvalId }, 'Failed to create denial receipt');
+          return reply.status(500).send({
+            error: 'Failed to create denial receipt',
+          });
+        }
+      }
+
+      // Approved - Execute connector and create receipt
+      fastify.log.info({ approvalId }, 'Demo approval granted, executing connector');
+
+      // Check if connector exists
+      const connectorExists = await hasConnector(
+        result.approval.organizationId,
+        result.approval.action
+      );
+
+      let connectorResult: Awaited<ReturnType<typeof executeConnector>> | null = null;
+      let executionSuccess = true;
+      let executionError: string | undefined;
+
+      if (connectorExists) {
+        // Execute connector
+        connectorResult = await executeConnector({
+          organizationId: result.approval.organizationId,
+          action: result.approval.action,
+          resource: result.approval.resource,
+          payload: result.approval.payload,
+          idempotencyKey: `demo-approval:${approvalId}`,
+        });
+
+        executionSuccess = connectorResult.success;
+        executionError = connectorResult.error;
+
+        fastify.log.info({
+          approvalId,
+          connectorId: connectorResult.connectorId,
+          success: connectorResult.success,
+          statusCode: connectorResult.statusCode,
+          durationMs: connectorResult.durationMs,
+        }, 'Connector execution completed');
+      } else {
+        fastify.log.info({ approvalId }, 'No connector configured, skipping execution');
+      }
+
+      // Create receipt for the execution result
+      try {
+        const receipt = await createReceipt({
+          organizationId: result.approval.organizationId,
+          agentId: result.approval.agentId,
+          instanceId: 'demo-approval',
+          action: result.approval.action,
+          resource: result.approval.resource,
+          payload: result.approval.payload,
+          policyVersion: result.approval.policyVersion ?? 'unknown',
+          decision: executionSuccess ? 'allow' : 'deny',
+          riskLevel: result.approval.riskLevel,
+          approvalId: result.approval.id,
+          approverId: `demo:${decided_by}`,
+          metadata: {
+            approval_source: 'demo_simulator',
+            decided_by,
+            connector_executed: connectorExists,
+            connector_id: connectorResult?.connectorId,
+            connector_name: connectorResult?.connectorName,
+            connector_status_code: connectorResult?.statusCode,
+            connector_duration_ms: connectorResult?.durationMs,
+            connector_error: connectorResult?.error,
+            response_hash: connectorResult?.responseHash,
+            tool_response: connectorResult?.responseBody,
+          },
+        });
+
+        fastify.log.info({
+          approvalId,
+          executionSuccess,
+          receiptId: receipt.id,
+        }, 'Demo execution receipt created');
+
+        return reply.status(200).send({
+          success: true,
+          decision: 'approved',
+          receipt_id: receipt.id,
+          connector_executed: connectorExists,
+          connector_success: executionSuccess,
+          connector_error: executionError,
+          message: executionSuccess
+            ? `Approved and executed by ${decided_by}`
+            : `Approved but execution failed: ${executionError}`,
+        });
+      } catch (err) {
+        fastify.log.error({ err, approvalId }, 'Failed to create execution receipt');
+        return reply.status(500).send({
+          error: 'Failed to create execution receipt',
+        });
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      fastify.log.error({ err, approvalId }, 'Failed to process demo approval decision');
+      return reply.status(500).send({
+        error: 'Failed to process approval decision',
+        message,
+      });
+    }
+  });
+
+  // =========================================================================
+  // GET /internal/demo/stats
+  // Get statistics for the demo tenant dashboard
+  // =========================================================================
+  fastify.get('/internal/demo/stats', async (_request: FastifyRequest, reply: FastifyReply) => {
+    try {
+      // Get total receipts
+      const { count: totalReceipts, error: totalError } = await supabaseAdmin
+        .from('receipts')
+        .select('*', { count: 'exact', head: true })
+        .eq('organization_id', DEMO_IDS.ORG_ID);
+
+      if (totalError) {
+        throw new Error(`Failed to count receipts: ${totalError.message}`);
+      }
+
+      // Get receipts by decision
+      const { data: byDecision, error: decisionError } = await supabaseAdmin
+        .from('receipts')
+        .select('decision')
+        .eq('organization_id', DEMO_IDS.ORG_ID);
+
+      if (decisionError) {
+        throw new Error(`Failed to fetch decision breakdown: ${decisionError.message}`);
+      }
+
+      const decisionCounts = {
+        allow: 0,
+        deny: 0,
+        pending_approval: 0,
+      };
+
+      for (const receipt of byDecision ?? []) {
+        const decision = receipt.decision as keyof typeof decisionCounts;
+        if (decision in decisionCounts) {
+          decisionCounts[decision]++;
+        }
+      }
+
+      // Get receipts in last 24 hours
+      const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+      const { count: receipts24h, error: recentError } = await supabaseAdmin
+        .from('receipts')
+        .select('*', { count: 'exact', head: true })
+        .eq('organization_id', DEMO_IDS.ORG_ID)
+        .gte('created_at', twentyFourHoursAgo);
+
+      if (recentError) {
+        throw new Error(`Failed to count recent receipts: ${recentError.message}`);
+      }
+
+      // Get pending approvals count
+      const { count: pendingApprovals, error: pendingError } = await supabaseAdmin
+        .from('approvals')
+        .select('*', { count: 'exact', head: true })
+        .eq('organization_id', DEMO_IDS.ORG_ID)
+        .eq('status', 'pending');
+
+      if (pendingError) {
+        throw new Error(`Failed to count pending approvals: ${pendingError.message}`);
+      }
+
+      // Get recent activity (last 10 receipts)
+      const { data: recentActivity, error: activityError } = await supabaseAdmin
+        .from('receipts')
+        .select(`
+          id,
+          action,
+          resource,
+          decision,
+          risk_level,
+          created_at,
+          agents (
+            id, name
+          )
+        `)
+        .eq('organization_id', DEMO_IDS.ORG_ID)
+        .order('created_at', { ascending: false })
+        .limit(10);
+
+      if (activityError) {
+        throw new Error(`Failed to fetch recent activity: ${activityError.message}`);
+      }
+
+      // Transform recent activity
+      const activity = (recentActivity ?? []).map((receipt) => {
+        const agentsRaw = receipt.agents as unknown;
+        const agent = Array.isArray(agentsRaw) ? agentsRaw[0] : agentsRaw;
+        const agentTyped = agent as { id: string; name: string } | null | undefined;
+
+        // Calculate relative time
+        const createdAt = new Date(receipt.created_at);
+        const now = new Date();
+        const diffMs = now.getTime() - createdAt.getTime();
+        const diffMins = Math.floor(diffMs / 60000);
+        const diffHours = Math.floor(diffMins / 60);
+        const diffDays = Math.floor(diffHours / 24);
+
+        let relativeTime: string;
+        if (diffMins < 1) {
+          relativeTime = 'Just now';
+        } else if (diffMins < 60) {
+          relativeTime = `${diffMins} min ago`;
+        } else if (diffHours < 24) {
+          relativeTime = `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+        } else {
+          relativeTime = `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+        }
+
+        return {
+          id: receipt.id,
+          action: receipt.action,
+          resource: receipt.resource,
+          agent_name: agentTyped?.name ?? 'Unknown Agent',
+          decision: receipt.decision,
+          risk_level: receipt.risk_level,
+          time: relativeTime,
+          created_at: receipt.created_at,
+        };
+      });
+
+      // Calculate approval rate
+      const totalDecided = decisionCounts.allow + decisionCounts.deny;
+      const approvalRate = totalDecided > 0
+        ? ((decisionCounts.allow / totalDecided) * 100).toFixed(1)
+        : '0.0';
+
+      return reply.status(200).send({
+        stats: {
+          total_receipts: totalReceipts ?? 0,
+          receipts_24h: receipts24h ?? 0,
+          pending_approvals: pendingApprovals ?? 0,
+          approval_rate: `${approvalRate}%`,
+          by_decision: decisionCounts,
+        },
+        recent_activity: activity,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      fastify.log.error({ err }, 'Failed to fetch demo stats');
+      return reply.status(500).send({
+        error: 'Failed to fetch stats',
         message,
       });
     }

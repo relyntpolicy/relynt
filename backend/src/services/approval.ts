@@ -118,6 +118,8 @@ export async function createApproval(input: CreateApprovalInput): Promise<Approv
           slack_channel_id: slackMessage.channel,
         })
         .eq('id', approval.id);
+    } else {
+      console.error('[Approval] Slack message not posted; check [Slack] log above for reason.');
     }
   } catch (err) {
     // Log but don't fail - approval is created, Slack is optional
@@ -293,12 +295,13 @@ export async function processApprovalDecision(
     };
   }
 
-  // Update approval with decision
+  // decided_by is UUID (references auth.users); for demo/slack use "demo:Name" or slack user id - store null when not a valid UUID
+  const isValidUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(decidedBy);
   const { error: updateError } = await supabaseAdmin
     .from('approvals')
     .update({
       status: decision,
-      decided_by: decidedBy,
+      decided_by: isValidUuid ? decidedBy : null,
       decided_at: new Date().toISOString(),
       decision_reason: decisionReason,
     })

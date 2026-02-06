@@ -22,6 +22,8 @@ export interface AgentAuthResult {
 export interface AgentAuthError {
   code: 'MISSING_AUTH' | 'INVALID_FORMAT' | 'INVALID_CREDENTIAL' | 'AGENT_INACTIVE' | 'CREDENTIAL_EXPIRED' | 'CREDENTIAL_REVOKED';
   message: string;
+  /** Set when code is INVALID_CREDENTIAL for debugging */
+  agentId?: string;
 }
 
 /**
@@ -98,6 +100,7 @@ export async function authenticateAgent(
       error: {
         code: 'INVALID_CREDENTIAL',
         message: 'Invalid agent credentials',
+        agentId,
       },
     };
   }
@@ -127,17 +130,19 @@ export async function authenticateAgent(
   );
 
   if (verifyError) {
-    console.error('Credential verification error:', verifyError);
+    console.error('[agent-auth] verify_agent_credential RPC error:', verifyError);
     return {
       success: false,
       error: {
         code: 'INVALID_CREDENTIAL',
         message: 'Credential verification failed',
+        agentId,
       },
     };
   }
 
   if (!verifyResult) {
+    console.error('[agent-auth] verify_agent_credential returned null for agent_id:', agentId, '(no active credential or secret mismatch)');
     // Check if credential exists but is expired or revoked for better error message
     const { data: credential } = await supabaseAdmin
       .from('agent_credentials')
@@ -173,6 +178,7 @@ export async function authenticateAgent(
       error: {
         code: 'INVALID_CREDENTIAL',
         message: 'Invalid agent credentials',
+        agentId,
       },
     };
   }

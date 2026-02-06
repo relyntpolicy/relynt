@@ -129,7 +129,11 @@ export async function postSlackMessage(message: SlackMessage): Promise<{ ok: boo
     body: JSON.stringify(message),
   });
 
-  return response.json() as Promise<{ ok: boolean; ts?: string }>;
+  const result = (await response.json()) as { ok: boolean; ts?: string; error?: string };
+  if (!result.ok) {
+    console.error('[Slack] chat.postMessage failed:', result.error ?? response.status, JSON.stringify(result));
+  }
+  return result;
 }
 
 /**

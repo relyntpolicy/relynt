@@ -153,6 +153,10 @@ export async function createReceipt(input: CreateReceiptInput): Promise<ReceiptD
     payload: input.payload,
   };
 
+  // approver_id is UUID (references auth.users); for demo/Slack use "demo:Name" or slack id - store null when not a valid UUID
+  const isValidUuid = (v: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+  const approverIdForDb = input.approverId && isValidUuid(input.approverId) ? input.approverId : null;
+
   // Insert into database
   const { data, error } = await supabaseAdmin
     .from('receipts')
@@ -168,7 +172,7 @@ export async function createReceipt(input: CreateReceiptInput): Promise<ReceiptD
       policy_version: input.policyVersion,
       request_hash: requestHash,
       approval_id: input.approvalId,
-      approver_id: input.approverId,
+      approver_id: approverIdForDb,
       signature,
       idempotency_key: input.idempotencyKey,
       metadata,

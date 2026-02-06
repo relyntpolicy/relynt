@@ -2,6 +2,10 @@ import { supabaseAdmin } from '../lib/supabase.js';
 import { config } from '../config.js';
 import { hashPayload } from './receipt.js';
 
+// Demo connector ID (must match demo-bootstrap DEMO_IDS.CONNECTOR_ID) for dev fallback key
+const DEMO_CONNECTOR_ID = 'de000000-0000-4000-a000-000000000006';
+const DEMO_CONNECTOR_API_KEY = 'demo-api-key-12345';
+
 // ============================================================================
 // Types
 // ============================================================================
@@ -128,6 +132,15 @@ export async function getConnectorSecret(
   connectorId: string,
   keyName: string
 ): Promise<string | null> {
+  // Dev fallback: demo connector always uses known key so fake CRM accepts requests (avoids DB encoding issues)
+  if (
+    config.NODE_ENV !== 'production' &&
+    connectorId === DEMO_CONNECTOR_ID &&
+    keyName === 'api_key'
+  ) {
+    return DEMO_CONNECTOR_API_KEY;
+  }
+
   // Try the decrypt RPC first (production path)
   try {
     const { data, error } = await supabaseAdmin.rpc('decrypt_connector_secret', {
@@ -158,17 +171,44 @@ export async function getConnectorSecret(
     return null;
   }
 
-  // If encrypted_value is somehow a string (dev setup), use it directly
-  // This is a development convenience and should be removed in production
+  // Decode encrypted_value (BYTEA). Postgres/Supabase may return hex, base64, Buffer, or { data: number[] }
   const value = secretRow.encrypted_value;
+
+  function decodeToUtf8(buf: Buffer): string | null {
+    try {
+      const s = buf.toString('utf-8');
+      return s;
+    } catch {
+      return null;
+    }
+  }
+
   if (typeof value === 'string') {
+    const hex = value.replace(/^\\x/i, '');
+    if (/^[0-9a-f]+$/i.test(hex) && hex.length % 2 === 0) {
+      const decoded = decodeToUtf8(Buffer.from(hex, 'hex'));
+      if (decoded != null) return decoded;
+    }
+    try {
+      const decoded = decodeToUtf8(Buffer.from(value, 'base64'));
+      if (decoded != null && decoded.length > 0) return decoded;
+    } catch {
+      // not base64, use as plain string (e.g. dev plaintext)
+    }
     return value;
   }
 
-  // Try to decode as UTF-8 if it's a buffer/bytea
-  if (value && typeof value === 'object' && 'data' in value) {
-    const bufferData = value as { data: number[] };
-    return Buffer.from(bufferData.data).toString('utf-8');
+  if (Buffer.isBuffer(value)) {
+    return value.toString('utf-8');
+  }
+
+  if (value && typeof value === 'object') {
+    if ('data' in value && Array.isArray((value as { data: number[] }).data)) {
+      return Buffer.from((value as { data: number[] }).data).toString('utf-8');
+    }
+    if (value instanceof Uint8Array || (typeof (value as Uint8Array).byteLength === 'number' && (value as Uint8Array).buffer)) {
+      return Buffer.from(value as Uint8Array).toString('utf-8');
+    }
   }
 
   return null;
