@@ -1,4 +1,4 @@
-import { config } from './config.js';
+import { config, isSlackEnabled } from './config.js';
 import { buildServer, setupGracefulShutdown } from './server.js';
 
 async function main() {
@@ -19,6 +19,11 @@ async function main() {
       env: config.NODE_ENV,
       port: config.PORT,
     });
+    if (!isSlackEnabled()) {
+      server.log.warn(
+        'Slack approval notifications are disabled. Set SLACK_BOT_TOKEN, SLACK_SIGNING_SECRET, and SLACK_CHANNEL_ID in .env to receive approval requests in Slack.'
+      );
+    }
   } catch (err) {
     console.error('Failed to start server:', err);
     process.exit(1);

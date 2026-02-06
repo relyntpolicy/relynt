@@ -18,6 +18,7 @@ import {
   User,
   Sun,
   Moon,
+  Play,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -25,6 +26,7 @@ const NAV_ITEMS = [
   { label: "Agents", href: "/app/agents", icon: Bot },
   { label: "Policies", href: "/app/policies", icon: Shield },
   { label: "Receipts", href: "/app/receipts", icon: Receipt },
+  { label: "Demo", href: "/app/demo", icon: Play },
 ] as const;
 
 function ThemeToggle() {

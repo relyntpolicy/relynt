@@ -1,4 +1,5 @@
 import Fastify, { FastifyInstance } from 'fastify';
+import cors from '@fastify/cors';
 import { config } from './config.js';
 import rawBodyPlugin from './plugins/raw-body.js';
 import requestIdPlugin from './plugins/request-id.js';
@@ -35,6 +36,14 @@ export async function buildServer(options: BuildServerOptions = {}): Promise<Fas
     },
     requestIdHeader: 'x-request-id',
     genReqId: () => crypto.randomUUID(),
+  });
+
+  // Register CORS - must be first
+  await fastify.register(cors, {
+    origin: true, // Allow all origins in dev (configure properly for production)
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Admin-Key', 'X-Organization-Id', 'X-Request-Id'],
   });
 
   // Register content type parsers (includes raw body capture for Slack)

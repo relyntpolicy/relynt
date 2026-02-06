@@ -39,7 +39,10 @@ export async function agentToolCallRoutes(fastify: FastifyInstance) {
     const authResult = await authenticateAgent(authHeader);
 
     if (!authResult.success) {
-      request.log.warn({ code: authResult.error.code }, 'Agent authentication failed');
+      request.log.warn(
+        { code: authResult.error.code, agentId: authResult.error.agentId },
+        'Agent authentication failed'
+      );
 
       const statusCode = authResult.error.code === 'MISSING_AUTH' ? 401 : 403;
       return reply.status(statusCode).send({

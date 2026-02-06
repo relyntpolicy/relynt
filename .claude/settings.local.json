@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__supabase__apply_migration",
+      "mcp__supabase__list_migrations",
+      "mcp__supabase__get_advisors",
+      "Bash(pnpm typecheck:*)",
+      "Bash(pnpm add:*)",
+      "Bash(lsof:*)",
+      "Bash(xargs kill:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npm install)",
+      "Bash(curl -s -X POST -H \"X-Admin-Key: dev_internal_admin_key_for_v0_testing\" -H \"Content-Type: application/json\" http://localhost:3001/internal/demo/bootstrap -d '{}')",
+      "Bash(curl -s -H \"X-Admin-Key: dev_internal_admin_key_for_v0_testing\" http://localhost:3001/internal/demo/status)",
+      "Bash(head:*)"
+    ]
+  }
+}
