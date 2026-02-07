@@ -19,6 +19,7 @@ import {
   Sun,
   Moon,
   Play,
+  Settings,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { label: "Policies", href: "/app/policies", icon: Shield },
   { label: "Receipts", href: "/app/receipts", icon: Receipt },
   { label: "Demo", href: "/app/demo", icon: Play },
+  { label: "Settings", href: "/app/settings/onboarding", icon: Settings },
 ] as const;
 
 function ThemeToggle() {
@@ -131,7 +133,10 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
         <nav className="flex-1 px-3 py-4">
           <ul className="space-y-1">
             {NAV_ITEMS.map(({ label, href, icon: Icon }) => {
-              const isActive = pathname === href;
+              const isActive =
+                href === "/app"
+                  ? pathname === href
+                  : pathname === href || pathname.startsWith(href + "/");
               return (
                 <li key={label}>
                   <Link

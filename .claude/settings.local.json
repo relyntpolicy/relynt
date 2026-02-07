@@ -12,7 +12,9 @@
       "Bash(npm install)",
       "Bash(curl -s -X POST -H \"X-Admin-Key: dev_internal_admin_key_for_v0_testing\" -H \"Content-Type: application/json\" http://localhost:3001/internal/demo/bootstrap -d '{}')",
       "Bash(curl -s -H \"X-Admin-Key: dev_internal_admin_key_for_v0_testing\" http://localhost:3001/internal/demo/status)",
-      "Bash(head:*)"
+      "Bash(head:*)",
+      "Bash(pnpm install:*)",
+      "Bash(npx next build:*)"
     ]
   }
 }

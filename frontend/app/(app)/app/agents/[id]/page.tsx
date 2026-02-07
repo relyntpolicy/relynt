@@ -1,0 +1,176 @@
+"use client";
+
+import * as React from "react";
+import { cn } from "@/lib/cn";
+import {
+  Key,
+  Clock,
+  Hash,
+  Calendar,
+  ShieldCheck,
+  ShieldOff,
+} from "lucide-react";
+import { useAgent } from "./agent-context";
+
+function formatDate(timestamp: string) {
+  return new Date(timestamp).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function CopyInline({ text }: { text: string }) {
+  const [copied, setCopied] = React.useState(false);
+
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        await navigator.clipboard.writeText(text);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }}
+      className="inline-flex items-center gap-1.5 text-xs text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 transition-colors"
+      title="Copy to clipboard"
+    >
+      {copied ? "Copied" : "Copy"}
+    </button>
+  );
+}
+
+export default function AgentOverviewPage() {
+  const { agent } = useAgent();
+
+  if (!agent) return null;
+
+  const activeCredentials = agent.agent_credentials.filter(
+    (c) => c.is_active && !c.revoked_at
+  );
+  const revokedCredentials = agent.agent_credentials.filter(
+    (c) => !c.is_active || c.revoked_at
+  );
+
+  return (
+    <div className="space-y-6 pt-2">
+      {/* Agent details */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        {/* Info card */}
+        <div
+          className={cn(
+            "rounded-xl p-6",
+            "bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800"
+          )}
+        >
+          <h2 className="text-base font-semibold text-neutral-900 dark:text-white mb-4">
+            Agent Details
+          </h2>
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <Hash className="h-4 w-4 text-neutral-400 flex-shrink-0" />
+              <div className="flex-1 min-w-0">
+                <p className="text-xs text-neutral-500">Agent ID</p>
+                <div className="flex items-center gap-2">
+                  <code className="text-sm font-mono text-neutral-900 dark:text-white truncate">
+                    {agent.id}
+                  </code>
+                  <CopyInline text={agent.id} />
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <Calendar className="h-4 w-4 text-neutral-400 flex-shrink-0" />
+              <div>
+                <p className="text-xs text-neutral-500">Created</p>
+                <p className="text-sm text-neutral-900 dark:text-white">
+                  {formatDate(agent.created_at)}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <Clock className="h-4 w-4 text-neutral-400 flex-shrink-0" />
+              <div>
+                <p className="text-xs text-neutral-500">Last Updated</p>
+                <p className="text-sm text-neutral-900 dark:text-white">
+                  {formatDate(agent.updated_at)}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Credentials card */}
+        <div
+          className={cn(
+            "rounded-xl p-6",
+            "bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800"
+          )}
+        >
+          <h2 className="text-base font-semibold text-neutral-900 dark:text-white mb-4">
+            Credentials
+          </h2>
+          {activeCredentials.length === 0 ? (
+            <div className="text-center py-6">
+              <Key className="h-8 w-8 text-neutral-300 dark:text-neutral-700 mx-auto" />
+              <p className="mt-2 text-sm text-neutral-500">
+                No active credentials
+              </p>
+              <p className="text-xs text-neutral-400 mt-1">
+                Go to the Integration tab to rotate credentials.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {activeCredentials.map((cred) => (
+                <div
+                  key={cred.id}
+                  className={cn(
+                    "flex items-center gap-3 p-3 rounded-lg",
+                    "bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800"
+                  )}
+                >
+                  <ShieldCheck className="h-4 w-4 text-emerald-500 flex-shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-neutral-900 dark:text-white">
+                      {cred.name}
+                    </p>
+                    <p className="text-xs text-neutral-500 mt-0.5">
+                      Created {formatDate(cred.created_at)}
+                      {cred.expires_at && (
+                        <> · Expires {formatDate(cred.expires_at)}</>
+                      )}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {revokedCredentials.length > 0 && (
+            <div className="mt-4 pt-4 border-t border-neutral-100 dark:border-neutral-800">
+              <p className="text-xs text-neutral-400 mb-2">
+                Revoked ({revokedCredentials.length})
+              </p>
+              {revokedCredentials.slice(0, 3).map((cred) => (
+                <div
+                  key={cred.id}
+                  className="flex items-center gap-2 py-1.5 text-xs text-neutral-400"
+                >
+                  <ShieldOff className="h-3.5 w-3.5" />
+                  <span>{cred.name}</span>
+                  {cred.revoked_at && (
+                    <span className="text-neutral-300 dark:text-neutral-600">
+                      revoked {formatDate(cred.revoked_at)}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
