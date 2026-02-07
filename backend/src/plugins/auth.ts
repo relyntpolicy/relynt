@@ -306,3 +306,36 @@ export function isMemberOf(request: FastifyRequest, organizationId: string): boo
 
   return request.auth.org.memberships.some((m) => m.organization_id === organizationId);
 }
+
+/**
+ * Pre-handler to require Relynt admin (is_relynt_admin = true on profiles)
+ * Must be used after requireAuth
+ */
+export async function requireRelyntAdmin(request: FastifyRequest, _reply: FastifyReply): Promise<void> {
+  if (!request.auth?.userId) {
+    throw Errors.unauthorized('Valid authentication token required');
+  }
+
+  const { data: profile } = await supabaseAdmin
+    .from('profiles')
+    .select('is_relynt_admin')
+    .eq('id', request.auth.userId)
+    .single();
+
+  if (!profile?.is_relynt_admin) {
+    throw Errors.forbidden('Relynt admin access required');
+  }
+}
+
+/**
+ * Check if a user is a Relynt admin (for non-preHandler use)
+ */
+export async function isRelyntAdmin(userId: string): Promise<boolean> {
+  const { data: profile } = await supabaseAdmin
+    .from('profiles')
+    .select('is_relynt_admin')
+    .eq('id', userId)
+    .single();
+
+  return !!profile?.is_relynt_admin;
+}

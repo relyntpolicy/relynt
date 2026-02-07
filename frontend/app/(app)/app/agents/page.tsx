@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
+import { useAppAuth } from "../auth-context";
 import {
   Bot,
   Plus,
@@ -12,7 +13,6 @@ import {
 } from "lucide-react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
-const ADMIN_KEY = process.env.NEXT_PUBLIC_ADMIN_KEY || "dev-admin-key-change-me";
 
 interface Agent {
   id: string;
@@ -62,11 +62,18 @@ export default function AgentsPage() {
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
+  const { getDashboardHeaders } = useAppAuth();
+
   React.useEffect(() => {
     async function fetchAgents() {
+      const headers = getDashboardHeaders();
+      if (!headers.Authorization) {
+        setLoading(false);
+        return;
+      }
       try {
-        const response = await fetch(`${API_URL}/internal/demo/agents`, {
-          headers: { "X-Admin-Key": ADMIN_KEY },
+        const response = await fetch(`${API_URL}/v1/dashboard/agents?limit=50&offset=0`, {
+          headers,
         });
 
         if (!response.ok) {
@@ -84,7 +91,7 @@ export default function AgentsPage() {
     }
 
     fetchAgents();
-  }, []);
+  }, [getDashboardHeaders]);
 
   return (
     <div className="space-y-8">

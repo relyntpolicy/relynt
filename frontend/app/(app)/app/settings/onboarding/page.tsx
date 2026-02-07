@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
+import { useAppAuth } from "../../auth-context";
 import {
   CheckCircle2,
   Circle,
@@ -21,7 +22,7 @@ import {
 } from "lucide-react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
-const ADMIN_KEY = process.env.NEXT_PUBLIC_ADMIN_KEY || "dev-admin-key-change-me";
+const SKIP_KEY = "relynt-onboarding-skipped";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -92,7 +93,6 @@ function ProgressRing({
   return (
     <div className="relative flex items-center justify-center">
       <svg width="128" height="128" className="-rotate-90">
-        {/* Background circle */}
         <circle
           cx="64"
           cy="64"
@@ -102,7 +102,6 @@ function ProgressRing({
           strokeWidth="8"
           className="text-neutral-200 dark:text-neutral-800"
         />
-        {/* Progress circle */}
         <circle
           cx="64"
           cy="64"
@@ -167,7 +166,6 @@ function ChecklistRow({
           : "border-neutral-200 dark:border-neutral-800"
       )}
     >
-      {/* Status indicator */}
       <div className="pt-0.5 shrink-0">
         {item.done ? (
           <div className="h-8 w-8 rounded-full bg-emerald-500/15 flex items-center justify-center">
@@ -182,7 +180,6 @@ function ChecklistRow({
         )}
       </div>
 
-      {/* Content */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <Icon
@@ -216,7 +213,6 @@ function ChecklistRow({
         </p>
       </div>
 
-      {/* Action arrow */}
       {item.href && !item.done && (
         <div className="pt-1 shrink-0">
           <ArrowRight className="h-4 w-4 text-neutral-300 dark:text-neutral-600 group-hover:text-neutral-500 dark:group-hover:text-neutral-400 transition-colors" />
@@ -236,22 +232,31 @@ function ChecklistRow({
 // Main page
 // ---------------------------------------------------------------------------
 export default function OnboardingPage() {
+  const { getDashboardHeaders } = useAppAuth();
   const [data, setData] = React.useState<ChecklistData | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
   const [refreshing, setRefreshing] = React.useState(false);
+  const [skipped, setSkipped] = React.useState(() => {
+    if (typeof window === "undefined") return false;
+    return localStorage.getItem(SKIP_KEY) === "1";
+  });
 
   const fetchChecklist = React.useCallback(async (isRefresh = false) => {
+    const headers = getDashboardHeaders();
+    if (!headers.Authorization) {
+      setError("Not authenticated");
+      setLoading(false);
+      return;
+    }
     if (isRefresh) setRefreshing(true);
     else setLoading(true);
     setError(null);
 
     try {
       const response = await fetch(
-        `${API_URL}/internal/demo/onboarding-checklist`,
-        {
-          headers: { "X-Admin-Key": ADMIN_KEY },
-        }
+        `${API_URL}/v1/dashboard/onboarding-checklist`,
+        { headers }
       );
 
       if (!response.ok) {
@@ -269,13 +274,12 @@ export default function OnboardingPage() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [getDashboardHeaders]);
 
   React.useEffect(() => {
     fetchChecklist();
   }, [fetchChecklist]);
 
-  // Loading skeleton
   if (loading) {
     return (
       <div className="space-y-6">
@@ -295,7 +299,6 @@ export default function OnboardingPage() {
     );
   }
 
-  // Error state
   if (error) {
     return (
       <div className="space-y-6">
@@ -329,6 +332,42 @@ export default function OnboardingPage() {
     );
   }
 
+  if (skipped) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-xl font-semibold text-neutral-900 dark:text-white">
+            Setup Checklist
+          </h1>
+          <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
+            You can complete setup later from this page.
+          </p>
+        </div>
+        <div
+          className={cn(
+            "rounded-xl p-6 border",
+            "bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800"
+          )}
+        >
+          <p className="text-sm text-neutral-600 dark:text-neutral-400 mb-4">
+            Go to the dashboard to manage agents, policies, and receipts.
+          </p>
+          <Link
+            href="/app"
+            className={cn(
+              "inline-flex items-center gap-2 px-4 py-2.5 rounded-lg",
+              "text-sm font-medium bg-neutral-900 dark:bg-white text-white dark:text-neutral-900",
+              "hover:bg-neutral-800 dark:hover:bg-neutral-100 transition-colors"
+            )}
+          >
+            <ArrowRight className="h-4 w-4" />
+            Go to Overview
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   if (!data) return null;
 
   const { checklist, progress } = data;
@@ -349,26 +388,42 @@ export default function OnboardingPage() {
             Complete these steps to get your Relynt gateway running end-to-end.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => fetchChecklist(true)}
-          disabled={refreshing}
-          className={cn(
-            "inline-flex items-center gap-2 px-3.5 py-2 rounded-lg shrink-0",
-            "text-sm font-medium",
-            "bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300",
-            "hover:bg-neutral-200 dark:hover:bg-neutral-700",
-            "disabled:opacity-50 transition-colors"
-          )}
-        >
-          <RefreshCw
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              if (typeof window !== "undefined") {
+                localStorage.setItem(SKIP_KEY, "1");
+              }
+              setSkipped(true);
+            }}
             className={cn(
-              "h-4 w-4",
-              refreshing && "animate-spin"
+              "inline-flex items-center gap-2 px-3.5 py-2 rounded-lg shrink-0",
+              "text-sm font-medium text-neutral-600 dark:text-neutral-400",
+              "hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800",
+              "transition-colors"
             )}
-          />
-          Refresh
-        </button>
+          >
+            Skip for now
+          </button>
+          <button
+            type="button"
+            onClick={() => fetchChecklist(true)}
+            disabled={refreshing}
+            className={cn(
+              "inline-flex items-center gap-2 px-3.5 py-2 rounded-lg shrink-0",
+              "text-sm font-medium",
+              "bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300",
+              "hover:bg-neutral-200 dark:hover:bg-neutral-700",
+              "disabled:opacity-50 transition-colors"
+            )}
+          >
+            <RefreshCw
+              className={cn("h-4 w-4", refreshing && "animate-spin")}
+            />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {/* Progress overview */}
@@ -423,7 +478,6 @@ export default function OnboardingPage() {
                     ? "Follow the steps below to configure your authorization gateway."
                     : "You're making progress. Complete the remaining steps to unlock the full demo flow."}
                 </p>
-                {/* Mini progress bar */}
                 <div className="mt-4 h-2 rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden max-w-xs mx-auto sm:mx-0">
                   <div
                     className={cn(
@@ -462,18 +516,20 @@ export default function OnboardingPage() {
       >
         <p className="text-sm text-neutral-500 dark:text-neutral-400">
           Need help?{" "}
-          <span className="text-neutral-700 dark:text-neutral-300 font-medium">
-            Run the bootstrap
-          </span>{" "}
-          to auto-create the demo tenant with all required resources. You can
-          also{" "}
           <Link
             href="/app/demo"
             className="text-neutral-700 dark:text-neutral-300 font-medium hover:underline"
           >
-            visit the Demo page
+            Visit the Demo page
           </Link>{" "}
-          to test the full request flow interactively.
+          to test the full request flow interactively, or check the{" "}
+          <Link
+            href="/app/agents"
+            className="text-neutral-700 dark:text-neutral-300 font-medium hover:underline"
+          >
+            Agents page
+          </Link>{" "}
+          to register your first agent.
         </p>
       </div>
     </div>

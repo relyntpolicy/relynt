@@ -31,6 +31,14 @@ const envSchema = z.object({
 
   // Internal admin (optional - for manual onboarding)
   RELYNT_INTERNAL_ADMIN_KEY: z.string().min(32, 'RELYNT_INTERNAL_ADMIN_KEY must be at least 32 characters').optional(),
+
+  // Email (optional - Resend for approval notifications)
+  RESEND_API_KEY: z.string().startsWith('re_').optional(),
+  // Comma-separated admin emails to notify when a new access request is submitted
+  ADMIN_NOTIFICATION_EMAIL: z.string().min(1).optional(),
+
+  // Frontend URL (for email links)
+  FRONTEND_URL: z.string().url().default('http://localhost:3000'),
 });
 
 // Parse and validate environment variables
@@ -87,4 +95,17 @@ export function getInternalAdminKey(): string {
     throw new Error('Internal admin API is not configured. Set RELYNT_INTERNAL_ADMIN_KEY.');
   }
   return config.RELYNT_INTERNAL_ADMIN_KEY!;
+}
+
+/**
+ * Get admin emails to notify on new access requests (from ADMIN_NOTIFICATION_EMAIL env).
+ * Comma-separated list, trimmed, empty strings filtered out.
+ */
+export function getAdminNotificationEmails(): string[] {
+  const raw = config.ADMIN_NOTIFICATION_EMAIL;
+  if (!raw || !raw.trim()) return [];
+  return raw
+    .split(',')
+    .map((e) => e.trim())
+    .filter((e) => e.length > 0);
 }

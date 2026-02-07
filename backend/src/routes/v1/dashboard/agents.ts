@@ -2,6 +2,8 @@ import { FastifyPluginAsync } from 'fastify';
 import { requireAuth, requireOrg, requireRole, getCurrentOrgId } from '../../../plugins/auth.js';
 import { Errors } from '../../../lib/errors.js';
 import { supabaseAdmin } from '../../../lib/supabase.js';
+import { evaluatePolicyForOrg } from '../../../services/policy.js';
+import { createReceipt } from '../../../services/receipt.js';
 import {
   createAgentSchema,
   updateAgentSchema,
@@ -299,6 +301,75 @@ const agentsRoutes: FastifyPluginAsync = async (fastify) => {
       }
 
       return _reply.status(204).send();
+    }
+  );
+
+  /**
+   * POST /agents/:id/test-request
+   * Sends a test request through the policy engine for the given agent (current org)
+   * Requires: auth + org (viewer+)
+   */
+  fastify.post<{
+    Params: { id: string };
+    Body?: { idempotency_key?: string };
+  }>(
+    '/:id/test-request',
+    { preHandler: [requireAuth, requireOrg] },
+    async (request, reply) => {
+      const { id: agentId } = uuidParamSchema.parse(request.params);
+      const body = (request.body || {}) as { idempotency_key?: string };
+      const idempotencyKey = body.idempotency_key ?? undefined;
+      const orgId = getCurrentOrgId(request)!;
+
+      const { data: agent, error: agentError } = await request.supabaseUser!
+        .from('agents')
+        .select('id, name, is_active')
+        .eq('id', agentId)
+        .eq('organization_id', orgId)
+        .single();
+
+      if (agentError || !agent) {
+        throw Errors.notFound('Agent');
+      }
+
+      if (!agent.is_active) {
+        throw Errors.badRequest('Agent is not active');
+      }
+
+      const testAction = {
+        action: 'update_deal',
+        resource: 'crm:deal:test',
+        payload: { amount: 52000, previous_amount: 50000 },
+      };
+
+      const policyResult = await evaluatePolicyForOrg(orgId, testAction);
+
+      const receipt = await createReceipt({
+        organizationId: orgId,
+        agentId,
+        instanceId: 'integration-test',
+        action: testAction.action,
+        resource: testAction.resource,
+        payload: testAction.payload,
+        policyVersion: policyResult.policyVersion,
+        decision: policyResult.decision,
+        riskLevel: policyResult.riskLevel,
+        metadata: {
+          source: 'integration_test',
+          test_request: true,
+          ...(idempotencyKey ? { idempotency_key: idempotencyKey } : {}),
+        },
+      });
+
+      return reply.status(200).send({
+        decision: policyResult.decision,
+        receipt_id: receipt.id,
+        risk_level: policyResult.riskLevel,
+        reason: policyResult.reason ?? null,
+        policy_version: policyResult.policyVersion,
+        idempotency_key: idempotencyKey ?? null,
+        timestamp: new Date().toISOString(),
+      });
     }
   );
 };

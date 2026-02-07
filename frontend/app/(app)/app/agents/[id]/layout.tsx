@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useParams } from "next/navigation";
 import { cn } from "@/lib/cn";
+import { useAppAuth } from "../../auth-context";
 import {
   ArrowLeft,
   Bot,
@@ -14,7 +15,6 @@ import {
 import { AgentContext, type AgentData } from "./agent-context";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
-const ADMIN_KEY = process.env.NEXT_PUBLIC_ADMIN_KEY || "dev-admin-key-change-me";
 
 const TABS = [
   { label: "Overview", href: "", icon: Settings },
@@ -34,11 +34,18 @@ export default function AgentDetailLayout({
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
+  const { getDashboardHeaders } = useAppAuth();
+
   const fetchAgent = React.useCallback(async () => {
+    const headers = getDashboardHeaders();
+    if (!headers.Authorization) {
+      setLoading(false);
+      return;
+    }
     try {
       const response = await fetch(
-        `${API_URL}/internal/demo/agents/${agentId}`,
-        { headers: { "X-Admin-Key": ADMIN_KEY } }
+        `${API_URL}/v1/dashboard/agents/${agentId}`,
+        { headers }
       );
 
       if (!response.ok) {
@@ -54,7 +61,7 @@ export default function AgentDetailLayout({
     } finally {
       setLoading(false);
     }
-  }, [agentId]);
+  }, [agentId, getDashboardHeaders]);
 
   React.useEffect(() => {
     fetchAgent();

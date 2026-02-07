@@ -27,9 +27,9 @@ import {
   Fingerprint,
 } from "lucide-react";
 import { useAgent } from "../agent-context";
+import { useAppAuth } from "../../auth-context";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
-const ADMIN_KEY = process.env.NEXT_PUBLIC_ADMIN_KEY || "dev-admin-key-change-me";
 
 // ---------------------------------------------------------------------------
 // Copy button component
@@ -355,6 +355,7 @@ function DetailItem({
 // ---------------------------------------------------------------------------
 export default function IntegrationPage() {
   const { agent, refetch } = useAgent();
+  const { getDashboardHeaders } = useAppAuth();
 
   // Credential rotation state
   const [rotating, setRotating] = React.useState(false);
@@ -402,14 +403,12 @@ export default function IntegrationPage() {
     setRotateError(null);
 
     try {
+      const headers = { ...getDashboardHeaders(), "Content-Type": "application/json" };
       const response = await fetch(
-        `${API_URL}/internal/demo/agents/${agent.id}/credentials/rotate`,
+        `${API_URL}/v1/dashboard/agents/${agent.id}/credentials/rotate`,
         {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Admin-Key": ADMIN_KEY,
-          },
+          headers,
           body: JSON.stringify({ credential_name: "default" }),
         }
       );
@@ -453,14 +452,12 @@ export default function IntegrationPage() {
       // Stage 2: Evaluating
       setTestStage("evaluating");
 
+      const headers = { ...getDashboardHeaders(), "Content-Type": "application/json" };
       const response = await fetch(
-        `${API_URL}/internal/demo/agents/${agent.id}/test-request`,
+        `${API_URL}/v1/dashboard/agents/${agent.id}/test-request`,
         {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Admin-Key": ADMIN_KEY,
-          },
+          headers,
           body: JSON.stringify({ idempotency_key: idempotencyKey }),
         }
       );
