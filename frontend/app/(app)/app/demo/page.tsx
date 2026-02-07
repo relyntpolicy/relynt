@@ -27,7 +27,7 @@ const DEMO_AGENT_ID = "de000000-0000-4000-a000-000000000002";
 const DEMO_CREDENTIAL = "rlyt_demo_64621d12859f694142ca2e423a638d6a";
 const DEMO_CREDENTIAL_STORAGE_KEY = "relynt_demo_credential";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+import { API_URL } from "@/lib/api-url";
 const ADMIN_KEY = process.env.NEXT_PUBLIC_ADMIN_KEY || "dev-admin-key-change-me";
 
 type DemoStatus = "idle" | "loading" | "success" | "error";
