@@ -11,6 +11,9 @@ import { slackRoutes } from './routes/v1/slack.js';
 import { healthRoutes } from './routes/health.js';
 import dashboardRoutesV1 from './routes/v1/dashboard/index.js';
 import { internalRoutes } from './routes/internal/index.js';
+import { authRoutes } from './routes/v1/auth.js';
+import { accessRequestRoutes } from './routes/v1/access-requests.js';
+import { adminRoutes } from './routes/admin/index.js';
 
 export interface BuildServerOptions {
   logger?: boolean;
@@ -43,7 +46,7 @@ export async function buildServer(options: BuildServerOptions = {}): Promise<Fas
     origin: true, // Allow all origins in dev (configure properly for production)
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Admin-Key', 'X-Organization-Id', 'X-Request-Id'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Admin-Key', 'X-Organization-Id', 'X-Request-Id', 'Idempotency-Key'],
   });
 
   // Register content type parsers (includes raw body capture for Slack)
@@ -56,12 +59,17 @@ export async function buildServer(options: BuildServerOptions = {}): Promise<Fas
 
   // Register routes
   await fastify.register(healthRoutes);
+  await fastify.register(authRoutes);
+  await fastify.register(accessRequestRoutes);
   await fastify.register(agentToolCallRoutes);
   await fastify.register(receiptsRoutes);
   await fastify.register(slackRoutes);
 
   // Dashboard API routes (authenticated) under /v1
   await fastify.register(dashboardRoutesV1, { prefix: '/v1/dashboard' });
+
+  // Admin API routes (requires is_relynt_admin)
+  await fastify.register(adminRoutes, { prefix: '/admin' });
 
   // Internal admin routes (protected by X-Admin-Key)
   await fastify.register(internalRoutes);

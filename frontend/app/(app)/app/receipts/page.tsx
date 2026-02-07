@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
+import { useAppAuth } from "../auth-context";
 import {
   CheckCircle2,
   XCircle,
@@ -17,7 +18,6 @@ import {
 } from "lucide-react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
-const ADMIN_KEY = process.env.NEXT_PUBLIC_ADMIN_KEY || "dev-admin-key-change-me";
 
 type Decision = "allow" | "deny" | "pending_approval";
 type RiskLevel = "low" | "medium" | "high";
@@ -102,18 +102,21 @@ export default function ReceiptsPage() {
   const [error, setError] = React.useState<string | null>(null);
   const [pagination, setPagination] = React.useState({ total: 0, limit: 20, offset: 0 });
 
+  const { getDashboardHeaders } = useAppAuth();
+
   const fetchReceipts = React.useCallback(async (offset = 0) => {
+    const headers = getDashboardHeaders();
+    if (!headers.Authorization) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
 
     try {
       const response = await fetch(
-        `${API_URL}/internal/demo/receipts?limit=20&offset=${offset}`,
-        {
-          headers: {
-            "X-Admin-Key": ADMIN_KEY,
-          },
-        }
+        `${API_URL}/v1/dashboard/receipts?limit=20&offset=${offset}`,
+        { headers }
       );
 
       if (!response.ok) {
@@ -128,7 +131,7 @@ export default function ReceiptsPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [getDashboardHeaders]);
 
   React.useEffect(() => {
     fetchReceipts();

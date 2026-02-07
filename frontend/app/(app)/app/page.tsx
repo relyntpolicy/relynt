@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
+import { useAppAuth } from "./auth-context";
 import {
   Bot,
   FileText,
@@ -11,315 +12,242 @@ import {
   CheckCircle2,
   Clock,
   XCircle,
-  ArrowUpRight,
   Loader2,
   AlertCircle,
 } from "lucide-react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
-const ADMIN_KEY = process.env.NEXT_PUBLIC_ADMIN_KEY || "dev-admin-key-change-me";
 
-interface StatsData {
+interface Summary {
+  active_agents: number;
+  active_policies: number;
   total_receipts: number;
-  receipts_24h: number;
   pending_approvals: number;
-  approval_rate: string;
-  by_decision: {
-    allow: number;
-    deny: number;
-    pending_approval: number;
-  };
+  active_connectors: number;
+  receipts_last_24h: number;
 }
 
 interface ActivityItem {
   id: string;
   action: string;
   resource: string;
-  agent_name: string;
-  decision: "allow" | "deny" | "pending_approval";
-  risk_level: string;
-  time: string;
+  agent_name: string | null;
+  decision: string;
   created_at: string;
 }
 
-const statusConfig = {
+const statusConfig: Record<string, { label: string; icon: typeof CheckCircle2; className: string }> = {
   allow: {
-    label: "Allowed",
+    label: "Approved",
     icon: CheckCircle2,
-    className: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10",
+    className: "text-accent bg-accent/10",
   },
   pending_approval: {
     label: "Pending",
     icon: Clock,
-    className: "text-amber-600 dark:text-amber-400 bg-amber-500/10",
+    className: "text-amber-400 bg-amber-400/10",
   },
   deny: {
     label: "Denied",
     icon: XCircle,
-    className: "text-red-600 dark:text-red-400 bg-red-500/10",
+    className: "text-destructive bg-destructive/10",
   },
-} as const;
+};
 
-function StatsCard({
-  label,
-  value,
-  change,
-  icon: Icon,
-  isLoading,
-}: {
-  label: string;
-  value: string;
-  change: string;
-  icon: typeof Bot;
-  isLoading?: boolean;
-}) {
-  return (
-    <div
-      className={cn(
-        "group rounded-xl p-5",
-        "bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800",
-        "hover:border-neutral-300 dark:hover:border-neutral-700",
-        "transition-all duration-200"
-      )}
-    >
-      <div className="flex items-center justify-between">
-        <div className="p-2 rounded-lg bg-neutral-100 dark:bg-neutral-800">
-          <Icon className="h-4 w-4 text-neutral-700 dark:text-white" />
-        </div>
-        <ArrowUpRight className="h-4 w-4 text-neutral-300 dark:text-neutral-600 group-hover:text-neutral-400 transition-colors" />
-      </div>
-      <div className="mt-4">
-        {isLoading ? (
-          <div className="h-8 w-16 bg-neutral-100 dark:bg-neutral-800 rounded animate-pulse" />
-        ) : (
-          <p className="text-2xl font-semibold text-neutral-900 dark:text-white tracking-tight">
-            {value}
-          </p>
-        )}
-        <p className="text-sm text-neutral-500 mt-0.5">{label}</p>
-      </div>
-      {isLoading ? (
-        <div className="mt-3 h-4 w-24 bg-neutral-100 dark:bg-neutral-800 rounded animate-pulse" />
-      ) : (
-        <p className="mt-3 text-xs text-neutral-400 dark:text-neutral-500">{change}</p>
-      )}
-    </div>
-  );
+function formatRelativeTime(timestamp: string) {
+  const now = new Date();
+  const date = new Date(timestamp);
+  const diffMs = now.getTime() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+  if (diffMins < 1) return "just now";
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffDays < 7) return `${diffDays}d ago`;
+  return date.toLocaleDateString();
 }
 
-function ActivitySkeleton() {
-  return (
-    <div className="px-5 py-4 flex items-center gap-4 animate-pulse">
-      <div className="w-10 h-10 rounded-lg bg-neutral-100 dark:bg-neutral-800" />
-      <div className="flex-1">
-        <div className="h-4 w-32 bg-neutral-100 dark:bg-neutral-800 rounded mb-2" />
-        <div className="h-3 w-24 bg-neutral-100 dark:bg-neutral-800 rounded" />
-      </div>
-      <div className="h-6 w-16 bg-neutral-100 dark:bg-neutral-800 rounded" />
-    </div>
-  );
-}
+const STATS_CONFIG = [
+  { key: "active_agents" as const, label: "Total Agents", icon: Bot, changeKey: null },
+  { key: "active_policies" as const, label: "Active Policies", icon: FileText, changeKey: null },
+  { key: "receipts_last_24h" as const, label: "Receipts (24h)", icon: Receipt, changeKey: "total_receipts" as const },
+  { key: "pending_approvals" as const, label: "Pending Approvals", icon: TrendingUp, changeKey: null },
+] as const;
 
-export default function OverviewPage() {
-  const [stats, setStats] = React.useState<StatsData | null>(null);
+export default function DashboardOverviewPage() {
+  const { getDashboardHeaders } = useAppAuth();
+  const [summary, setSummary] = React.useState<Summary | null>(null);
   const [activity, setActivity] = React.useState<ActivityItem[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    async function fetchStats() {
+    async function fetchData() {
+      const headers = getDashboardHeaders();
+      if (!headers.Authorization) {
+        setLoading(false);
+        return;
+      }
       try {
-        const response = await fetch(`${API_URL}/internal/demo/stats`, {
-          headers: {
-            "X-Admin-Key": ADMIN_KEY,
-          },
-        });
+        const [summaryRes, receiptsRes] = await Promise.all([
+          fetch(`${API_URL}/v1/dashboard`, { headers }),
+          fetch(`${API_URL}/v1/dashboard/receipts?limit=5&offset=0`, { headers }),
+        ]);
 
-        if (!response.ok) {
-          throw new Error(`Failed to fetch stats: ${response.status}`);
+        if (!summaryRes.ok) throw new Error(`Failed to fetch summary: ${summaryRes.status}`);
+        const summaryData = await summaryRes.json();
+        setSummary(summaryData.summary ?? null);
+
+        if (receiptsRes.ok) {
+          const receiptsData = await receiptsRes.json();
+          const list = receiptsData.receipts ?? [];
+          setActivity(
+            list.map((r: { id: string; action: string; resource: string; agent_name: string | null; decision: string; created_at: string }) => ({
+              id: r.id,
+              action: r.action,
+              resource: r.resource,
+              agent_name: r.agent_name,
+              decision: r.decision,
+              created_at: r.created_at,
+            }))
+          );
         }
-
-        const data = await response.json();
-        setStats(data.stats);
-        setActivity(data.recent_activity || []);
         setError(null);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to fetch stats");
-        // Use fallback data
-        setStats(null);
-        setActivity([]);
+        setError(err instanceof Error ? err.message : "Failed to load");
       } finally {
         setLoading(false);
       }
     }
-
-    fetchStats();
-
-    // Refresh every 30 seconds
-    const interval = setInterval(fetchStats, 30000);
+    fetchData();
+    const interval = setInterval(fetchData, 30000);
     return () => clearInterval(interval);
-  }, []);
+  }, [getDashboardHeaders]);
 
-  // Build stats cards from real data
-  const statsCards = [
-    {
-      label: "Total Receipts",
-      value: stats ? stats.total_receipts.toLocaleString() : "—",
-      change: stats
-        ? `${stats.by_decision.allow} allowed, ${stats.by_decision.deny} denied`
-        : "Loading...",
-      icon: Receipt,
-    },
-    {
-      label: "Receipts (24h)",
-      value: stats ? stats.receipts_24h.toLocaleString() : "—",
-      change: stats ? "In the last 24 hours" : "Loading...",
-      icon: TrendingUp,
-    },
-    {
-      label: "Pending Approvals",
-      value: stats ? stats.pending_approvals.toLocaleString() : "—",
-      change: stats
-        ? stats.pending_approvals > 0
-          ? "Awaiting decision"
-          : "All clear"
-        : "Loading...",
-      icon: Clock,
-    },
-    {
-      label: "Approval Rate",
-      value: stats ? stats.approval_rate : "—",
-      change: stats ? "Allow vs Deny ratio" : "Loading...",
-      icon: CheckCircle2,
-    },
-  ];
+  if (loading && !summary) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20">
+        <Loader2 className="h-8 w-8 text-neutral-400 animate-spin" />
+        <p className="mt-4 text-sm text-neutral-500">Loading overview...</p>
+      </div>
+    );
+  }
+
+  if (error && !summary) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-semibold text-neutral-900 dark:text-white">Overview</h1>
+          <p className="mt-1 text-neutral-500 dark:text-neutral-400">Monitor your AI agent activity and authorization metrics.</p>
+        </div>
+        <div className="rounded-xl p-6 bg-red-500/10 border border-red-500/20 flex items-center gap-3">
+          <AlertCircle className="h-5 w-5 text-red-600 dark:text-red-400" />
+          <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
+        </div>
+      </div>
+    );
+  }
+
+  const s = summary ?? {
+    active_agents: 0,
+    active_policies: 0,
+    total_receipts: 0,
+    pending_approvals: 0,
+    active_connectors: 0,
+    receipts_last_24h: 0,
+  };
 
   return (
     <div className="space-y-8">
-      {/* Page header */}
       <div>
-        <h1 className="text-2xl font-semibold text-neutral-900 dark:text-white tracking-tight">
-          Overview
-        </h1>
+        <h1 className="text-2xl font-semibold text-neutral-900 dark:text-white tracking-tight">Overview</h1>
         <p className="mt-1 text-neutral-500 dark:text-neutral-400">
           Monitor your AI agent activity and authorization metrics.
         </p>
       </div>
 
-      {/* Error banner */}
-      {error && (
-        <div className="flex items-center gap-3 px-4 py-3 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
-          <AlertCircle className="h-5 w-5 flex-shrink-0" />
-          <div className="flex-1">
-            <p className="text-sm font-medium">Unable to load live data</p>
-            <p className="text-xs mt-0.5 opacity-80">
-              Make sure the backend is running and demo is set up. Go to{" "}
-              <Link href="/app/demo" className="underline hover:no-underline">
-                Demo Mode
-              </Link>{" "}
-              to configure.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Stats grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {statsCards.map(({ label, value, change, icon }) => (
-          <StatsCard
-            key={label}
-            label={label}
-            value={value}
-            change={change}
-            icon={icon}
-            isLoading={loading}
-          />
+        {STATS_CONFIG.map(({ key, label, icon: Icon, changeKey }) => (
+          <div
+            key={key}
+            className={cn(
+              "rounded-2xl p-5",
+              "bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800",
+              "hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors"
+            )}
+          >
+            <div className="flex items-start justify-between">
+              <div className="p-2 rounded-xl bg-accent/10">
+                <Icon className="h-5 w-5 text-accent" />
+              </div>
+            </div>
+            <div className="mt-4">
+              <p className="text-2xl font-semibold text-neutral-900 dark:text-white">{String(s[key] ?? 0)}</p>
+              <p className="text-sm text-neutral-500 dark:text-neutral-400">{label}</p>
+            </div>
+            {changeKey && s[changeKey] !== undefined && (
+              <p className="mt-2 text-xs text-neutral-400 dark:text-neutral-500">
+                {s.total_receipts} total receipts
+              </p>
+            )}
+          </div>
         ))}
       </div>
 
-      {/* Recent activity */}
       <div
         className={cn(
-          "rounded-xl overflow-hidden",
+          "rounded-2xl",
           "bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800"
         )}
       >
         <div className="px-5 py-4 border-b border-neutral-200 dark:border-neutral-800">
-          <h2 className="text-base font-semibold text-neutral-900 dark:text-white">
-            Recent Activity
-          </h2>
-          <p className="text-sm text-neutral-500 mt-0.5">
+          <h2 className="text-lg font-medium text-neutral-900 dark:text-white">Recent Activity</h2>
+          <p className="text-sm text-neutral-500 dark:text-neutral-400">
             Latest agent authorization requests and decisions.
           </p>
         </div>
-        <div className="divide-y divide-neutral-100 dark:divide-white/[0.06]">
-          {loading ? (
-            // Loading skeleton
-            <>
-              <ActivitySkeleton />
-              <ActivitySkeleton />
-              <ActivitySkeleton />
-              <ActivitySkeleton />
-            </>
-          ) : activity.length === 0 ? (
-            // Empty state
-            <div className="px-5 py-12 text-center">
-              <Receipt className="h-12 w-12 text-neutral-300 dark:text-neutral-700 mx-auto" />
-              <p className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
-                No activity yet
-              </p>
-              <p className="mt-1 text-xs text-neutral-400 dark:text-neutral-500">
-                Run some demo scenarios to see receipts here
-              </p>
-              <Link
-                href="/app/demo"
-                className={cn(
-                  "inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-lg",
-                  "bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-white",
-                  "text-sm font-medium hover:bg-neutral-200 dark:hover:bg-neutral-700",
-                  "transition-colors"
-                )}
-              >
-                Go to Demo Mode
-              </Link>
+        <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
+          {activity.length === 0 ? (
+            <div className="px-5 py-8 text-center text-sm text-neutral-500 dark:text-neutral-400">
+              No recent activity. Run a test request from an agent Integration page.
             </div>
           ) : (
-            // Activity list
             activity.map((item) => {
-              const status = statusConfig[item.decision];
+              const status = statusConfig[item.decision] ?? statusConfig.allow;
               const StatusIcon = status.icon;
               return (
                 <Link
                   key={item.id}
                   href={`/app/receipts/${item.id}`}
-                  className="px-5 py-4 flex items-center gap-4 hover:bg-neutral-50 dark:hover:bg-white/[0.03] transition-colors"
+                  className="flex items-center gap-4 px-5 py-4 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors"
                 >
-                  <div className={cn("p-2 rounded-lg", status.className)}>
+                  <div className={cn("p-2 rounded-xl", status.className)}>
                     <StatusIcon className="h-4 w-4" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <code className="text-sm font-medium text-neutral-900 dark:text-white">
+                      <span className="font-mono text-sm text-neutral-900 dark:text-white">
                         {item.action}
-                      </code>
-                      <span className="text-neutral-400 dark:text-neutral-600">on</span>
-                      <code className="text-sm text-neutral-500 dark:text-neutral-400 truncate">
+                      </span>
+                      <span className="text-neutral-500">on</span>
+                      <span className="font-mono text-sm text-neutral-500 dark:text-neutral-400 truncate">
                         {item.resource}
-                      </code>
+                      </span>
                     </div>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-xs text-neutral-400 dark:text-neutral-500">
-                        by {item.agent_name}
+                      <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                        by {item.agent_name ?? "agent"}
                       </span>
-                      <span className="text-neutral-300 dark:text-neutral-700">&middot;</span>
-                      <span className="text-xs text-neutral-400 dark:text-neutral-600">
-                        {item.time}
+                      <span className="text-neutral-400">·</span>
+                      <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                        {formatRelativeTime(item.created_at)}
                       </span>
                     </div>
                   </div>
                   <span
                     className={cn(
-                      "px-2.5 py-1 rounded-md text-xs font-medium",
+                      "px-2.5 py-1 rounded-full text-xs font-medium",
                       status.className
                     )}
                   >
@@ -330,16 +258,14 @@ export default function OverviewPage() {
             })
           )}
         </div>
-        {activity.length > 0 && (
-          <div className="px-5 py-3 border-t border-neutral-200 dark:border-neutral-800">
-            <Link
-              href="/app/receipts"
-              className="text-sm text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors"
-            >
-              View all activity
-            </Link>
-          </div>
-        )}
+        <div className="px-5 py-3 border-t border-neutral-200 dark:border-neutral-800">
+          <Link
+            href="/app/receipts"
+            className="text-sm text-accent hover:text-accent/80 transition-colors font-medium"
+          >
+            View all activity
+          </Link>
+        </div>
       </div>
     </div>
   );

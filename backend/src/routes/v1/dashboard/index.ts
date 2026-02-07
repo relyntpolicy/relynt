@@ -4,6 +4,8 @@ import policiesRoutes from './policies.js';
 import receiptsRoutes from './receipts.js';
 import connectorsRoutes from './connectors.js';
 import { requireAuth, requireOrg, getCurrentOrgId } from '../../../plugins/auth.js';
+import { supabaseAdmin } from '../../../lib/supabase.js';
+import { isSlackEnabled } from '../../../config.js';
 
 /**
  * Dashboard API routes
@@ -102,6 +104,116 @@ const dashboardRoutes: FastifyPluginAsync = async (fastify) => {
           receipts_last_24h: recentReceipts ?? 0,
         },
       };
+    }
+  );
+
+  /**
+   * GET /v1/dashboard/onboarding-checklist
+   * Returns checklist for current org (tenant-aware onboarding)
+   * Requires: auth + org (viewer+)
+   */
+  fastify.get(
+    '/onboarding-checklist',
+    { preHandler: [requireAuth, requireOrg] },
+    async (request, reply) => {
+      const orgId = getCurrentOrgId(request)!;
+      const supabase = request.supabaseUser!;
+
+      const [agentsResult, policiesResult, connectorsResult, receiptsResult] = await Promise.all([
+        supabase
+          .from('agents')
+          .select('id', { count: 'exact', head: true })
+          .eq('organization_id', orgId)
+          .eq('is_active', true),
+        supabase
+          .from('policies')
+          .select('id', { count: 'exact', head: true })
+          .eq('organization_id', orgId)
+          .eq('is_active', true),
+        supabase
+          .from('connectors')
+          .select('id', { count: 'exact', head: true })
+          .eq('organization_id', orgId)
+          .eq('is_active', true),
+        supabase
+          .from('receipts')
+          .select('id', { count: 'exact', head: true })
+          .eq('organization_id', orgId),
+      ]);
+
+      const agentsCount = agentsResult.count ?? 0;
+      const policiesCount = policiesResult.count ?? 0;
+      const connectorsCount = connectorsResult.count ?? 0;
+      const receiptsCount = receiptsResult.count ?? 0;
+
+      let hasCredential = false;
+      if (agentsCount > 0) {
+        const { data: creds } = await supabaseAdmin
+          .from('agent_credentials')
+          .select('id')
+          .eq('organization_id', orgId)
+          .eq('is_active', true)
+          .limit(1);
+        hasCredential = !!(creds && creds.length > 0);
+      }
+
+      const slackDone = isSlackEnabled();
+
+      const checklist = {
+        organization: {
+          done: true,
+          label: 'Organization created',
+          detail: 'Your workspace is set up',
+          href: '/app',
+        },
+        agent: {
+          done: agentsCount > 0,
+          label: 'Agent registered',
+          detail: agentsCount > 0 ? `${agentsCount} agent(s) registered` : 'Create an agent in the dashboard',
+          href: '/app/agents',
+        },
+        credential: {
+          done: hasCredential,
+          label: 'Agent credential active',
+          detail: hasCredential ? 'Credential rotated and active' : 'Rotate credentials on the Integration page',
+          href: '/app/agents',
+        },
+        policy: {
+          done: policiesCount > 0,
+          label: 'Policy published',
+          detail: policiesCount > 0 ? `${policiesCount} active policy(ies)` : 'Publish at least one policy version',
+          href: '/app/policies',
+        },
+        connector: {
+          done: connectorsCount > 0,
+          label: 'Connector configured',
+          detail: connectorsCount > 0 ? `${connectorsCount} connector(s)` : 'Set up a tool connector',
+          href: '/app/policies',
+        },
+        slack: {
+          done: slackDone,
+          label: 'Slack connected',
+          detail: slackDone ? 'Channel configured' : 'Optional: set Slack for approvals',
+        },
+        test_request: {
+          done: receiptsCount > 0,
+          label: 'Test request succeeded',
+          detail: receiptsCount > 0 ? 'At least one request processed' : 'Send a test request from the Integration page',
+          href: '/app/agents',
+        },
+      };
+
+      const totalSteps = Object.keys(checklist).length;
+      const completedSteps = Object.values(checklist).filter((c) => c.done).length;
+
+      return reply.status(200).send({
+        checklist,
+        progress: {
+          completed: completedSteps,
+          total: totalSteps,
+          percentage: Math.round((completedSteps / totalSteps) * 100),
+        },
+      });
     }
   );
 

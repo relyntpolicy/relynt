@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { cn } from "@/lib/cn";
+import { useAppAuth } from "../../auth-context";
 import {
   CheckCircle2,
   XCircle,
@@ -28,7 +29,6 @@ import {
 import { DiffViewer } from "@/components/demo/DiffViewer";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
-const ADMIN_KEY = process.env.NEXT_PUBLIC_ADMIN_KEY || "dev-admin-key-change-me";
 
 type Decision = "allow" | "deny" | "pending_approval";
 type RiskLevel = "low" | "medium" | "high";
@@ -182,16 +182,21 @@ export default function ReceiptDetailPage() {
   const [verifying, setVerifying] = React.useState(false);
   const [signatureValid, setSignatureValid] = React.useState<boolean | null>(null);
 
+  const { getDashboardHeaders } = useAppAuth();
+
   React.useEffect(() => {
     async function fetchReceipt() {
+      const headers = getDashboardHeaders();
+      if (!headers.Authorization) {
+        setLoading(false);
+        return;
+      }
       setLoading(true);
       setError(null);
 
       try {
-        const response = await fetch(`${API_URL}/internal/demo/receipts/${id}`, {
-          headers: {
-            "X-Admin-Key": ADMIN_KEY,
-          },
+        const response = await fetch(`${API_URL}/v1/dashboard/receipts/${id}`, {
+          headers,
         });
 
         if (!response.ok) {
@@ -211,7 +216,7 @@ export default function ReceiptDetailPage() {
     }
 
     fetchReceipt();
-  }, [id]);
+  }, [id, getDashboardHeaders]);
 
   const handleVerifySignature = async () => {
     setVerifying(true);

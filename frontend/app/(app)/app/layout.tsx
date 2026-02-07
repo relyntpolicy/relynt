@@ -3,9 +3,11 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { ThemeProvider, useTheme } from "@/components/theme/ThemeProvider";
+import { createClient } from "@/lib/supabase/client";
+import { AppAuthProvider } from "./auth-context";
 import {
   LayoutDashboard,
   Bot,
@@ -19,7 +21,11 @@ import {
   Sun,
   Moon,
   Play,
+  Settings,
+  LogOut,
 } from "lucide-react";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
 const NAV_ITEMS = [
   { label: "Overview", href: "/app", icon: LayoutDashboard },
@@ -27,6 +33,7 @@ const NAV_ITEMS = [
   { label: "Policies", href: "/app/policies", icon: Shield },
   { label: "Receipts", href: "/app/receipts", icon: Receipt },
   { label: "Demo", href: "/app/demo", icon: Play },
+  { label: "Settings", href: "/app/settings/onboarding", icon: Settings },
 ] as const;
 
 function ThemeToggle() {
@@ -54,14 +61,26 @@ function ThemeToggle() {
   );
 }
 
+interface UserInfo {
+  email: string | null;
+  display_name: string | null;
+  is_relynt_admin: boolean;
+  organizations: Array<{ id: string; name: string; slug: string | null; role: string }>;
+}
+
 function DashboardContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { theme } = useTheme();
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
+  const [userMenuOpen, setUserMenuOpen] = React.useState(false);
+  const [userInfo, setUserInfo] = React.useState<UserInfo | null>(null);
+  const [accessToken, setAccessToken] = React.useState<string | null>(null);
 
   // Close sidebar on route change
   React.useEffect(() => {
     setSidebarOpen(false);
+    setUserMenuOpen(false);
   }, [pathname]);
 
   // Prevent body scroll when mobile sidebar is open
@@ -76,7 +95,92 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
     };
   }, [sidebarOpen]);
 
+  const hasCheckedFirstLogin = React.useRef(false);
+
+  // Load user info and session for dashboard API
+  React.useEffect(() => {
+    async function loadUser() {
+      try {
+        const supabase = createClient();
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) return;
+
+        setAccessToken(session.access_token);
+
+        const res = await fetch(`${API_URL}/v1/auth/me`, {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setUserInfo({
+            email: data.email,
+            display_name: data.display_name,
+            is_relynt_admin: data.is_relynt_admin,
+            organizations: data.organizations,
+          });
+        }
+      } catch {
+        // Silently fail - user info is for display only
+      }
+    }
+    loadUser();
+  }, []);
+
+  // Redirect: no orgs → no-workspace
+  React.useEffect(() => {
+    if (userInfo === null) return;
+    if (userInfo.organizations.length > 0) return;
+    if (pathname === "/app/no-workspace") return;
+    router.replace("/app/no-workspace");
+  }, [userInfo, pathname, router]);
+
+  // Redirect: first login (empty org) → onboarding (skip on demo, onboarding, no-workspace)
+  React.useEffect(() => {
+    if (!userInfo || userInfo.organizations.length === 0) return;
+    if (!accessToken) return;
+    const skipPaths = ["/app/no-workspace", "/app/settings/onboarding", "/app/demo"];
+    if (skipPaths.some((p) => pathname === p || pathname.startsWith(p + "/"))) return;
+    if (hasCheckedFirstLogin.current) return;
+
+    let cancelled = false;
+    const orgId = userInfo.organizations[0]?.id;
+    if (!orgId) return;
+
+    hasCheckedFirstLogin.current = true;
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${accessToken}`,
+      "X-Organization-Id": orgId,
+    };
+
+    fetch(`${API_URL}/v1/dashboard`, { headers })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data?.summary) return;
+        const { active_agents, total_receipts } = data.summary;
+        if (active_agents === 0 && total_receipts === 0) {
+          router.replace("/app/settings/onboarding");
+        }
+      })
+      .catch(() => {
+        hasCheckedFirstLogin.current = false;
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userInfo, accessToken, pathname, router]);
+
+  async function handleLogout() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push("/login");
+  }
+
+  const currentOrg = userInfo?.organizations?.[0];
+  const organizationId = currentOrg?.id ?? null;
+
   return (
+    <AppAuthProvider accessToken={accessToken} organizationId={organizationId}>
     <div className="flex min-h-screen bg-neutral-50 dark:bg-[#0a0a0a] transition-colors">
       {/* Mobile sidebar backdrop */}
       {sidebarOpen && (
@@ -131,7 +235,10 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
         <nav className="flex-1 px-3 py-4">
           <ul className="space-y-1">
             {NAV_ITEMS.map(({ label, href, icon: Icon }) => {
-              const isActive = pathname === href;
+              const isActive =
+                href === "/app"
+                  ? pathname === href
+                  : pathname === href || pathname.startsWith(href + "/");
               return (
                 <li key={label}>
                   <Link
@@ -163,13 +270,17 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
             )}
           >
             <div className="h-8 w-8 rounded-full bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center">
-              <span className="text-sm font-semibold text-neutral-700 dark:text-white">R</span>
+              <span className="text-sm font-semibold text-neutral-700 dark:text-white">
+                {(currentOrg?.name?.[0] || "W").toUpperCase()}
+              </span>
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-neutral-900 dark:text-white truncate">
-                Workspace
+                {currentOrg?.name || "Workspace"}
               </p>
-              <p className="text-xs text-neutral-500 truncate">Free plan</p>
+              <p className="text-xs text-neutral-500 truncate">
+                {currentOrg?.role ? `${currentOrg.role} plan` : "Free plan"}
+              </p>
             </div>
           </div>
         </div>
@@ -234,26 +345,73 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
           {/* Spacer */}
           <div className="flex-1" />
 
+          {/* Admin link */}
+          {userInfo?.is_relynt_admin && (
+            <Link
+              href="/admin"
+              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-xs font-medium text-amber-700 hover:bg-amber-100 transition-colors"
+            >
+              <Shield className="h-3.5 w-3.5" />
+              Admin
+            </Link>
+          )}
+
           {/* Theme toggle */}
           <ThemeToggle />
 
           {/* User menu */}
-          <button
-            type="button"
-            className={cn(
-              "flex items-center gap-2 px-2 py-1.5 -mr-2 rounded-lg",
-              "text-neutral-500 dark:text-neutral-400",
-              "hover:text-neutral-900 dark:hover:text-white",
-              "hover:bg-neutral-100 dark:hover:bg-white/[0.06]",
-              "transition-colors",
-              "focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/50"
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setUserMenuOpen(!userMenuOpen)}
+              className={cn(
+                "flex items-center gap-2 px-2 py-1.5 -mr-2 rounded-lg",
+                "text-neutral-500 dark:text-neutral-400",
+                "hover:text-neutral-900 dark:hover:text-white",
+                "hover:bg-neutral-100 dark:hover:bg-white/[0.06]",
+                "transition-colors",
+                "focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/50"
+              )}
+            >
+              <div className="h-7 w-7 rounded-full bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center">
+                {userInfo?.email ? (
+                  <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-300">
+                    {userInfo.email[0].toUpperCase()}
+                  </span>
+                ) : (
+                  <User className="h-4 w-4" />
+                )}
+              </div>
+              <ChevronDown className="h-4 w-4 hidden sm:block" />
+            </button>
+
+            {userMenuOpen && (
+              <>
+                <div
+                  className="fixed inset-0 z-40"
+                  onClick={() => setUserMenuOpen(false)}
+                />
+                <div className="absolute right-0 top-full mt-1 w-56 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-lg z-50 py-1">
+                  {userInfo?.email && (
+                    <div className="px-4 py-2 border-b border-neutral-100 dark:border-neutral-800">
+                      <p className="text-sm font-medium text-neutral-900 dark:text-white truncate">
+                        {userInfo.display_name || userInfo.email.split("@")[0]}
+                      </p>
+                      <p className="text-xs text-neutral-500 truncate">{userInfo.email}</p>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Log out
+                  </button>
+                </div>
+              </>
             )}
-          >
-            <div className="h-7 w-7 rounded-full bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center">
-              <User className="h-4 w-4" />
-            </div>
-            <ChevronDown className="h-4 w-4 hidden sm:block" />
-          </button>
+          </div>
         </header>
 
         {/* Page content */}
@@ -262,6 +420,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
         </main>
       </div>
     </div>
+    </AppAuthProvider>
   );
 }
 

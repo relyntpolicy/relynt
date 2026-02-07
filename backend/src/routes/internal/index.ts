@@ -12,6 +12,7 @@ import {
 import { processApprovalDecision, getApproval } from '../../services/approval.js';
 import { createReceipt } from '../../services/receipt.js';
 import { executeConnector, hasConnector } from '../../services/connector.js';
+import { evaluatePolicyForOrg } from '../../services/policy.js';
 
 // ============================================================================
 // Request Schemas
@@ -1476,6 +1477,345 @@ export async function internalRoutes(fastify: FastifyInstance) {
         error: 'Failed to fetch stats',
         message,
       });
+    }
+  });
+
+  // =========================================================================
+  // GET /internal/demo/agents
+  // List agents for the demo organization
+  // =========================================================================
+  fastify.get('/internal/demo/agents', async (request: FastifyRequest, reply: FastifyReply) => {
+    const schema = z.object({
+      limit: z.coerce.number().min(1).max(100).default(50),
+      offset: z.coerce.number().min(0).default(0),
+    });
+
+    const query = schema.parse(request.query ?? {});
+
+    try {
+      const { data, error, count } = await supabaseAdmin
+        .from('agents')
+        .select('id, name, description, is_active, created_at, updated_at', { count: 'exact' })
+        .eq('organization_id', DEMO_IDS.ORG_ID)
+        .order('created_at', { ascending: false })
+        .range(query.offset, query.offset + query.limit - 1);
+
+      if (error) {
+        throw new Error(`Failed to fetch agents: ${error.message}`);
+      }
+
+      return reply.status(200).send({
+        agents: data ?? [],
+        pagination: { total: count ?? 0, limit: query.limit, offset: query.offset },
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      fastify.log.error({ err }, 'Failed to fetch demo agents');
+      return reply.status(500).send({ error: 'Failed to fetch agents', message });
+    }
+  });
+
+  // =========================================================================
+  // GET /internal/demo/agents/:id
+  // Get a single agent with credential metadata (never returns secrets)
+  // =========================================================================
+  fastify.get<{ Params: { id: string } }>('/internal/demo/agents/:id', async (request: FastifyRequest, reply: FastifyReply) => {
+    const { id } = request.params as { id: string };
+
+    try {
+      const { data, error } = await supabaseAdmin
+        .from('agents')
+        .select(`
+          id, name, description, is_active, created_at, updated_at,
+          agent_credentials (
+            id, name, is_active, last_used_at, expires_at, created_at, revoked_at
+          )
+        `)
+        .eq('id', id)
+        .eq('organization_id', DEMO_IDS.ORG_ID)
+        .single();
+
+      if (error) {
+        if (error.code === 'PGRST116') {
+          return reply.status(404).send({ error: 'Agent not found' });
+        }
+        throw new Error(`Failed to fetch agent: ${error.message}`);
+      }
+
+      return reply.status(200).send({ agent: data });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      fastify.log.error({ err, agentId: id }, 'Failed to fetch demo agent');
+      return reply.status(500).send({ error: 'Failed to fetch agent', message });
+    }
+  });
+
+  // =========================================================================
+  // POST /internal/demo/agents/:id/credentials/rotate
+  // Rotate agent credential - returns plaintext secret ONCE
+  // =========================================================================
+  fastify.post<{ Params: { id: string } }>('/internal/demo/agents/:id/credentials/rotate', async (request: FastifyRequest, reply: FastifyReply) => {
+    const { id } = request.params as { id: string };
+
+    const bodySchema = z.object({
+      credential_name: z.string().min(1).max(100).default('default'),
+      expires_in_days: z.coerce.number().min(1).max(365).optional(),
+    });
+    const body = bodySchema.parse(request.body ?? {});
+
+    try {
+      // Verify agent belongs to demo org
+      const { data: agent, error: agentError } = await supabaseAdmin
+        .from('agents')
+        .select('id, name')
+        .eq('id', id)
+        .eq('organization_id', DEMO_IDS.ORG_ID)
+        .single();
+
+      if (agentError || !agent) {
+        return reply.status(404).send({ error: 'Agent not found' });
+      }
+
+      let expiresAt: string | null = null;
+      if (body.expires_in_days) {
+        const expDate = new Date();
+        expDate.setDate(expDate.getDate() + body.expires_in_days);
+        expiresAt = expDate.toISOString();
+      }
+
+      const { data, error } = await supabaseAdmin.rpc('rotate_agent_credential', {
+        p_agent_id: id,
+        p_credential_name: body.credential_name,
+        p_expires_at: expiresAt,
+      });
+
+      if (error) {
+        throw new Error(`Failed to rotate credential: ${error.message}`);
+      }
+
+      const result = data as { credential_id: string; plaintext_secret: string };
+
+      fastify.log.info({ agentId: id, credentialId: result.credential_id }, 'Agent credential rotated via internal API');
+
+      return reply.status(201).send({
+        credential: {
+          id: result.credential_id,
+          name: body.credential_name,
+          agent_id: id,
+          agent_name: agent.name,
+          expires_at: expiresAt,
+        },
+        secret: result.plaintext_secret,
+        warning: 'Store this secret securely. It will not be shown again.',
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      fastify.log.error({ err, agentId: id }, 'Failed to rotate demo agent credential');
+      return reply.status(500).send({ error: 'Failed to rotate credential', message });
+    }
+  });
+
+  // =========================================================================
+  // POST /internal/demo/agents/:id/test-request
+  // Sends a test request through the policy engine for the given agent
+  // Does NOT require agent credentials - runs server-side
+  // Returns decision, receipt_id, and approval_id if applicable
+  // =========================================================================
+  fastify.post<{ Params: { id: string } }>('/internal/demo/agents/:id/test-request', async (request: FastifyRequest, reply: FastifyReply) => {
+    const { id: agentId } = request.params as { id: string };
+    const body = (request.body || {}) as { idempotency_key?: string };
+    const idempotencyKey = body.idempotency_key || undefined;
+
+    try {
+      // Verify agent belongs to demo org and is active
+      const { data: agent, error: agentError } = await supabaseAdmin
+        .from('agents')
+        .select('id, name, is_active')
+        .eq('id', agentId)
+        .eq('organization_id', DEMO_IDS.ORG_ID)
+        .single();
+
+      if (agentError || !agent) {
+        return reply.status(404).send({ error: 'Agent not found' });
+      }
+
+      if (!agent.is_active) {
+        return reply.status(400).send({ error: 'Agent is not active' });
+      }
+
+      const testAction = {
+        action: 'update_deal',
+        resource: 'crm:deal:test',
+        payload: { amount: 52000, previous_amount: 50000 },
+      };
+
+      // Evaluate policy
+      const policyResult = await evaluatePolicyForOrg(DEMO_IDS.ORG_ID, testAction);
+
+      // Create receipt
+      const receipt = await createReceipt({
+        organizationId: DEMO_IDS.ORG_ID,
+        agentId,
+        instanceId: 'integration-test',
+        action: testAction.action,
+        resource: testAction.resource,
+        payload: testAction.payload,
+        policyVersion: policyResult.policyVersion,
+        decision: policyResult.decision,
+        riskLevel: policyResult.riskLevel,
+        metadata: {
+          source: 'integration_test',
+          test_request: true,
+          ...(idempotencyKey ? { idempotency_key: idempotencyKey } : {}),
+        },
+      });
+
+      const response = {
+        decision: policyResult.decision,
+        receipt_id: receipt.id,
+        risk_level: policyResult.riskLevel,
+        reason: policyResult.reason,
+        policy_version: policyResult.policyVersion,
+        idempotency_key: idempotencyKey || null,
+        timestamp: new Date().toISOString(),
+      };
+
+      fastify.log.info({
+        agentId,
+        decision: policyResult.decision,
+        receiptId: receipt.id,
+        idempotencyKey,
+      }, 'Integration test request completed');
+
+      return reply.status(200).send(response);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      fastify.log.error({ err, agentId }, 'Integration test request failed');
+      return reply.status(500).send({ error: 'Test request failed', message });
+    }
+  });
+
+  // =========================================================================
+  // GET /internal/demo/onboarding-checklist
+  // Aggregates all setup checks into a single response for the onboarding UI
+  // =========================================================================
+  fastify.get('/internal/demo/onboarding-checklist', async (_request: FastifyRequest, reply: FastifyReply) => {
+    try {
+      // 1. Demo tenant status (org, agent, policy, connector)
+      const tenantStatus = await getDemoTenantStatus();
+
+      // 2. Slack status
+      const slackEnabled = isSlackEnabled();
+      let slackChannelId: string | undefined;
+      if (slackEnabled) {
+        try {
+          const slackConfig = getSlackConfig();
+          slackChannelId = slackConfig.channelId;
+        } catch {
+          // ignore
+        }
+      }
+
+      // 3. Check if any agent credentials exist
+      let hasCredential = false;
+      if (tenantStatus.agent_id) {
+        const { data: creds } = await supabaseAdmin
+          .from('agent_credentials')
+          .select('id')
+          .eq('agent_id', tenantStatus.agent_id)
+          .eq('is_active', true)
+          .limit(1);
+        hasCredential = !!(creds && creds.length > 0);
+      }
+
+      // 4. Check if any receipts exist (test request succeeded at least once)
+      let hasTestReceipt = false;
+      if (tenantStatus.org_id) {
+        const { data: receipts } = await supabaseAdmin
+          .from('receipts')
+          .select('id')
+          .eq('organization_id', tenantStatus.org_id)
+          .limit(1);
+        hasTestReceipt = !!(receipts && receipts.length > 0);
+      }
+
+      const checklist = {
+        organization: {
+          done: tenantStatus.configured,
+          label: 'Organization created',
+          detail: tenantStatus.configured
+            ? `${DEMO_IDS.ORG_NAME} (${DEMO_IDS.ORG_SLUG})`
+            : 'Run bootstrap to create',
+        },
+        agent: {
+          done: !!tenantStatus.agent_id,
+          label: 'Agent registered',
+          detail: tenantStatus.agent_id
+            ? DEMO_IDS.AGENT_NAME
+            : 'Create an agent in the dashboard',
+          href: tenantStatus.agent_id
+            ? `/app/agents/${tenantStatus.agent_id}`
+            : '/app/agents',
+        },
+        credential: {
+          done: hasCredential,
+          label: 'Agent credential active',
+          detail: hasCredential
+            ? 'Credential rotated and active'
+            : 'Rotate credentials on the Integration page',
+          href: tenantStatus.agent_id
+            ? `/app/agents/${tenantStatus.agent_id}/integration`
+            : undefined,
+        },
+        policy: {
+          done: tenantStatus.has_active_policy,
+          label: 'Policy published',
+          detail: tenantStatus.has_active_policy
+            ? `Active policy: ${DEMO_IDS.POLICY_NAME}`
+            : 'Publish at least one policy version',
+          href: '/app/policies',
+        },
+        connector: {
+          done: tenantStatus.has_active_connector,
+          label: 'Connector configured',
+          detail: tenantStatus.has_active_connector
+            ? `${DEMO_IDS.CONNECTOR_NAME} → ${tenantStatus.fake_crm_url || 'configured'}`
+            : 'Set up a tool connector',
+        },
+        slack: {
+          done: slackEnabled,
+          label: 'Slack connected',
+          detail: slackEnabled
+            ? `Channel: ${slackChannelId || 'configured'}`
+            : 'Set SLACK_BOT_TOKEN, SLACK_SIGNING_SECRET, SLACK_CHANNEL_ID',
+        },
+        test_request: {
+          done: hasTestReceipt,
+          label: 'Test request succeeded',
+          detail: hasTestReceipt
+            ? 'At least one request processed through the gateway'
+            : 'Send a test request from the Integration page',
+          href: tenantStatus.agent_id
+            ? `/app/agents/${tenantStatus.agent_id}/integration`
+            : undefined,
+        },
+      };
+
+      const totalSteps = Object.keys(checklist).length;
+      const completedSteps = Object.values(checklist).filter((c) => c.done).length;
+
+      return reply.status(200).send({
+        checklist,
+        progress: {
+          completed: completedSteps,
+          total: totalSteps,
+          percentage: Math.round((completedSteps / totalSteps) * 100),
+        },
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      fastify.log.error({ err }, 'Failed to get onboarding checklist');
+      return reply.status(500).send({ error: 'Failed to get onboarding checklist', message });
     }
   });
 
