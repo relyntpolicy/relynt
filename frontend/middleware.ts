@@ -16,55 +16,74 @@ function isPublicPath(pathname: string): boolean {
 }
 
 export async function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-
-  // Skip public paths
-  if (isPublicPath(pathname)) {
-    const { supabaseResponse } = await updateSession(request);
-    return supabaseResponse;
+  let pathname: string;
+  try {
+    pathname = request.nextUrl.pathname;
+  } catch {
+    return NextResponse.next();
   }
 
-  // For protected routes, check authentication
-  const { user, supabaseResponse } = await updateSession(request);
+  try {
+    // Skip public paths
+    if (isPublicPath(pathname)) {
+      const { supabaseResponse } = await updateSession(request);
+      return supabaseResponse ?? NextResponse.next();
+    }
 
-  if (!user) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    url.searchParams.set("redirect", pathname);
-    return NextResponse.redirect(url);
-  }
-
-  // Admin routes: check is_relynt_admin
-  if (pathname.startsWith("/admin")) {
+    // For protected routes, check authentication
+    let user: unknown = null;
+    let supabaseResponse: ReturnType<typeof NextResponse.next> = NextResponse.next();
     try {
-      const res = await fetch(`${API_URL}/v1/auth/me`, {
-        headers: {
-          Authorization: `Bearer ${(await getAccessToken(request))}`,
-        },
-      });
+      const result = await updateSession(request);
+      user = result.user;
+      supabaseResponse = result.supabaseResponse ?? NextResponse.next();
+    } catch {
+      user = null;
+    }
 
-      if (res.ok) {
-        const data = await res.json();
-        if (!data.is_relynt_admin) {
+    if (!user) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/login";
+      url.searchParams.set("redirect", pathname);
+      return NextResponse.redirect(url);
+    }
+
+    // Admin routes: check is_relynt_admin
+    if (pathname.startsWith("/admin")) {
+      try {
+        const token = await getAccessToken(request);
+        const res = await fetch(`${API_URL}/v1/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (!data.is_relynt_admin) {
+            const url = request.nextUrl.clone();
+            url.pathname = "/app";
+            return NextResponse.redirect(url);
+          }
+        } else {
           const url = request.nextUrl.clone();
           url.pathname = "/app";
           return NextResponse.redirect(url);
         }
-      } else {
-        // If we can't verify admin status, redirect to app
+      } catch {
         const url = request.nextUrl.clone();
         url.pathname = "/app";
         return NextResponse.redirect(url);
       }
-    } catch {
-      // On error, redirect to app dashboard
+    }
+
+    return supabaseResponse;
+  } catch (_err) {
+    try {
       const url = request.nextUrl.clone();
-      url.pathname = "/app";
+      url.pathname = "/login";
       return NextResponse.redirect(url);
+    } catch {
+      return NextResponse.next();
     }
   }
-
-  return supabaseResponse;
 }
 
 async function getAccessToken(request: NextRequest): Promise<string> {
