@@ -27,7 +27,7 @@ import {
   Fingerprint,
 } from "lucide-react";
 import { useAgent } from "../agent-context";
-import { useAppAuth } from "../../auth-context";
+import { useAppAuth } from "../../../auth-context";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
