@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { API_URL } from "@/lib/api-url";
 import { updateSession } from "@/lib/supabase/middleware";
 
 const PUBLIC_PATHS = ["/", "/login", "/signup", "/request-access", "/blog"];
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
 function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PATHS.includes(pathname)) return true;

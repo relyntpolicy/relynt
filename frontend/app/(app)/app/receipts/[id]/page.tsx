@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import { DiffViewer } from "@/components/demo/DiffViewer";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+import { API_URL } from "@/lib/api-url";
 
 type Decision = "allow" | "deny" | "pending_approval";
 type RiskLevel = "low" | "medium" | "high";

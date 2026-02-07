@@ -15,7 +15,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+import { API_URL } from "@/lib/api-url";
 
 type PolicyStatus = "active" | "draft" | "deprecated";
 

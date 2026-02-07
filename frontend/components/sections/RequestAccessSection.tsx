@@ -7,8 +7,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/cn";
 import { Container } from "@/components/ui/Container";
 import { Footer } from "@/components/site/Footer";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+import { API_URL } from "@/lib/api-url";
 const transition = { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] as const };
 
 export function RequestAccessSection() {
