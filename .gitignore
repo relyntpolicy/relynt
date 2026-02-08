@@ -12,4 +12,5 @@ backend/node_modules/
 backend/tools/fake-crm/node_modules/
 frontend/.env.local
 frontend/.env
-
+/.cursor/
+/.claude/

@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { cn } from "@/lib/cn";
-import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 
 const NAV_LINKS = [
@@ -59,7 +58,7 @@ export function Navbar() {
                 alt="Relynt"
                 width={1000}
                 height={280}
-                className="block h-48 sm:h-56 w-auto object-contain"
+                className="block h-32 sm:h-40 w-auto object-contain"
                 priority
               />
             </Link>
@@ -87,16 +86,8 @@ export function Navbar() {
               ))}
             </nav>
 
-            {/* Right: secondary CTA + primary */}
+            {/* Right: primary CTA */}
             <div className="hidden md:flex md:items-center md:gap-2">
-              <Button
-                variant="ghost"
-                size="md"
-                className={cn(textClass, hoverBgClass, "hover:text-white")}
-                asChild
-              >
-                <Link href="/#talk">Talk to us</Link>
-              </Button>
               <Link
                 href="/request-access"
                 className={cn(
@@ -184,16 +175,6 @@ export function Navbar() {
             ))}
           </nav>
           <div className="flex flex-col gap-2 p-4">
-            <Button
-              variant="ghost"
-              size="lg"
-              className="w-full text-white/90 hover:bg-white/10"
-              asChild
-            >
-              <Link href="/#talk" onClick={() => setMobileOpen(false)}>
-                Talk to us
-              </Link>
-            </Button>
             <Link
               href="/request-access"
               onClick={() => setMobileOpen(false)}
