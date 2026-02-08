@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { API_URL } from "@/lib/api-url";
 import { updateSession } from "@/lib/supabase/middleware";
 
-const PUBLIC_PATHS = ["/", "/login", "/signup", "/request-access", "/blog"];
+const PUBLIC_PATHS = ["/", "/login", "/signup", "/admin-signup", "/request-access", "/blog"];
 
 function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PATHS.includes(pathname)) return true;
@@ -33,9 +33,11 @@ export async function middleware(request: NextRequest) {
     // For protected routes, check authentication
     let user: unknown = null;
     let supabaseResponse: ReturnType<typeof NextResponse.next> = NextResponse.next();
+    let session: { access_token?: string } | null = null;
     try {
       const result = await updateSession(request);
       user = result.user;
+      session = result.session ?? null;
       supabaseResponse = result.supabaseResponse ?? NextResponse.next();
     } catch {
       user = null;
@@ -48,10 +50,10 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(url);
     }
 
-    // Admin routes: check is_relynt_admin
+    // Admin routes: check is_relynt_admin (use session token from Supabase server client)
     if (pathname.startsWith("/admin")) {
       try {
-        const token = await getAccessToken(request);
+        const token = session?.access_token ?? (await getAccessToken(request));
         const res = await fetch(`${API_URL}/v1/auth/me`, {
           headers: { Authorization: `Bearer ${token}` },
         });

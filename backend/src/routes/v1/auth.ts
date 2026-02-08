@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { supabaseAdmin } from '../../lib/supabase.js';
 import { requireAuth } from '../../plugins/auth.js';
 import { Errors } from '../../lib/errors.js';
+import { getAdminWhitelistEmails } from '../../config.js';
 
 // ============================================================================
 // Schemas
@@ -196,8 +197,9 @@ export async function authRoutes(fastify: FastifyInstance) {
 
     const { email, password } = parseResult.data;
 
-    // Only allow @relyntpolicy.com emails
-    if (!email.endsWith('@relyntpolicy.com')) {
+    // Only allow @relyntpolicy.com emails or env-whitelisted emails
+    const whitelist = getAdminWhitelistEmails();
+    if (!email.endsWith('@relyntpolicy.com') && !whitelist.includes(email.toLowerCase())) {
       throw Errors.forbidden('Admin signup is restricted to Relynt employees.');
     }
 

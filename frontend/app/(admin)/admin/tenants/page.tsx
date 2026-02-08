@@ -64,41 +64,41 @@ export default function AdminTenantsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-neutral-900">Tenants</h1>
-        <p className="text-sm text-neutral-500 mt-1">
+        <h1 className="text-xl font-semibold text-white">Tenants</h1>
+        <p className="text-sm text-neutral-400 mt-1">
           All organizations registered on Relynt
         </p>
       </div>
 
       {/* Search */}
       <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-500" />
         <input
           type="text"
           placeholder="Search tenants..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full h-10 pl-10 pr-4 rounded-lg bg-white border border-neutral-200 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-300"
+          className="w-full h-10 pl-10 pr-4 rounded-lg bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:ring-offset-2 focus:ring-offset-neutral-950"
         />
       </div>
 
       {error && (
-        <div className="flex items-start gap-3 p-4 rounded-xl bg-red-50 border border-red-200">
-          <AlertTriangle className="h-5 w-5 text-red-500 shrink-0" />
-          <p className="text-sm text-red-700">{error}</p>
+        <div className="flex items-start gap-3 p-4 rounded-xl bg-red-500/10 border border-red-500/30">
+          <AlertTriangle className="h-5 w-5 text-red-400 shrink-0" />
+          <p className="text-sm text-red-300">{error}</p>
         </div>
       )}
 
       {loading && (
         <div className="flex justify-center py-12">
-          <Loader2 className="h-6 w-6 text-neutral-400 animate-spin" />
+          <Loader2 className="h-6 w-6 text-neutral-500 animate-spin" />
         </div>
       )}
 
       {!loading && filtered.length === 0 && (
-        <div className="text-center py-16 bg-white rounded-xl border border-neutral-200">
-          <Building2 className="h-10 w-10 text-neutral-300 mx-auto mb-3" />
-          <p className="text-sm text-neutral-500">No tenants found</p>
+        <div className="text-center py-16 rounded-xl border border-white/[0.06] bg-white/[0.03]">
+          <Building2 className="h-10 w-10 text-neutral-500 mx-auto mb-3" />
+          <p className="text-sm text-neutral-400">No tenants found</p>
         </div>
       )}
 
@@ -108,26 +108,26 @@ export default function AdminTenantsPage() {
             <div
               key={tenant.id}
               className={cn(
-                "bg-white rounded-xl border border-neutral-200 p-5",
-                "hover:border-neutral-300 transition-colors"
+                "rounded-xl border border-white/[0.06] bg-white/[0.03] p-5",
+                "hover:bg-white/[0.05] hover:border-white/[0.08] transition-colors"
               )}
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <div className="h-10 w-10 rounded-lg bg-neutral-100 flex items-center justify-center">
-                    <Building2 className="h-5 w-5 text-neutral-500" />
+                  <div className="h-10 w-10 rounded-lg bg-white/[0.06] flex items-center justify-center">
+                    <Building2 className="h-5 w-5 text-neutral-400" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-semibold text-neutral-900">
+                    <h3 className="text-sm font-semibold text-white">
                       {tenant.name}
                     </h3>
-                    <p className="text-xs text-neutral-400 mt-0.5 font-mono">
+                    <p className="text-xs text-neutral-500 mt-0.5 font-mono">
                       {tenant.slug}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 text-xs text-neutral-500">
+                <div className="flex items-center gap-4 text-xs text-neutral-400">
                   <div className="flex items-center gap-1.5">
                     <Bot className="h-3.5 w-3.5" />
                     {tenant.agent_count} agents

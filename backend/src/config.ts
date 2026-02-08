@@ -34,8 +34,13 @@ const envSchema = z.object({
 
   // Email (optional - Resend for approval notifications)
   RESEND_API_KEY: z.string().startsWith('re_').optional(),
+  // Override "from" address (e.g. "Relynt <no-reply@relyntpolicy.com>"). Defaults to that if unset.
+  RESEND_FROM_EMAIL: z.string().min(1).optional(),
   // Comma-separated admin emails to notify when a new access request is submitted
   ADMIN_NOTIFICATION_EMAIL: z.string().min(1).optional(),
+
+  // Comma-separated emails allowed to use admin-signup and team invite (beyond @relyntpolicy.com)
+  ADMIN_WHITELIST_EMAILS: z.string().min(1).optional(),
 
   // Frontend URL (for email links)
   FRONTEND_URL: z.string().url().default('http://localhost:3000'),
@@ -101,6 +106,19 @@ export function getInternalAdminKey(): string {
  * Get admin emails to notify on new access requests (from ADMIN_NOTIFICATION_EMAIL env).
  * Comma-separated list, trimmed, empty strings filtered out.
  */
+/**
+ * Get whitelisted admin emails (from ADMIN_WHITELIST_EMAILS env).
+ * These emails are allowed to use admin-signup and team invite alongside @relyntpolicy.com.
+ */
+export function getAdminWhitelistEmails(): string[] {
+  const raw = config.ADMIN_WHITELIST_EMAILS;
+  if (!raw || !raw.trim()) return [];
+  return raw
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter((e) => e.length > 0);
+}
+
 export function getAdminNotificationEmails(): string[] {
   const raw = config.ADMIN_NOTIFICATION_EMAIL;
   if (!raw || !raw.trim()) return [];

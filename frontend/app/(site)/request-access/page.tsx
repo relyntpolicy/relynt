@@ -8,12 +8,8 @@ export const metadata = {
 
 export default function RequestAccessPage() {
   return (
-    <>
-      {/* Full-page white background (behind header and content) */}
-      <div className="fixed inset-0 bg-white z-0" aria-hidden />
-      <main className="relative z-10">
-        <RequestAccessSection />
-      </main>
-    </>
+    <main className="relative">
+      <RequestAccessSection />
+    </main>
   );
 }

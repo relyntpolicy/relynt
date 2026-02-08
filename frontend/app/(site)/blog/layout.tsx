@@ -9,9 +9,9 @@ export default function BlogLayout({
 }) {
   return (
     <>
-      {/* Single full-page background; z-0 sits above site layout (-z-10), below navbar (z-50) */}
+      <div className="fixed inset-0 z-0 bg-neutral-950" aria-hidden />
       <div
-        className="fixed inset-0 z-0 bg-[#F8F6F1]"
+        className="fixed inset-0 z-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,var(--color-neutral-800),transparent)]"
         aria-hidden
       />
       <div className="relative z-10">{children}</div>

@@ -17,22 +17,22 @@ export function BlogSection() {
 
   return (
     <section
-      className="relative overflow-hidden bg-[#F8F6F1] pt-section-mobile lg:pt-section pb-section-mobile lg:pb-section"
+      className="relative overflow-hidden bg-neutral-950 pt-section-mobile lg:pt-section pb-section-mobile lg:pb-section border-t border-white/[0.04]"
       aria-labelledby="blog-heading"
     >
       <Container size="wide" className="relative z-10">
-        {/* Header — full width to match blog pages */}
+        {/* Header */}
         <header className="text-center w-full">
           <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
             {SECTION_LABEL}
           </p>
           <h2
             id="blog-heading"
-            className="mt-3 font-display font-bold text-neutral-900 text-2xl sm:text-3xl lg:text-4xl leading-tight"
+            className="mt-3 font-display font-bold text-white text-2xl sm:text-3xl lg:text-4xl leading-tight"
           >
             {SECTION_HEADLINE}
           </h2>
-          <p className="mt-4 text-neutral-600 text-base sm:text-lg leading-relaxed w-full">
+          <p className="mt-4 text-neutral-400 text-base sm:text-lg leading-relaxed w-full">
             {SECTION_SUBHEAD}
           </p>
         </header>
@@ -43,7 +43,7 @@ export function BlogSection() {
           <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {posts.map((post) => (
               <li key={post.slug}>
-                <PostCard post={post} />
+                <PostCard post={post} variant="dark" />
               </li>
             ))}
           </ul>
@@ -51,7 +51,7 @@ export function BlogSection() {
 
         {/* Newsletter CTA */}
         <div className="mt-16 sm:mt-20">
-          <NewsletterCTA />
+          <NewsletterCTA variant="dark" />
         </div>
       </Container>
     </section>

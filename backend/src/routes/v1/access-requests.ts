@@ -59,14 +59,22 @@ export async function accessRequestRoutes(fastify: FastifyInstance) {
         .eq('id', existing.id);
 
       // Notify requester and admins (fire-and-forget; don't block response)
+      const adminEmailsResubmit = getAdminNotificationEmails();
       Promise.all([
         sendAccessRequestReceivedEmail(email, company_name),
-        sendNewAccessRequestNotificationToAdmin(getAdminNotificationEmails(), {
+        sendNewAccessRequestNotificationToAdmin(adminEmailsResubmit, {
           email,
           company_name,
           message: message ?? null,
         }),
-      ]).catch((err) => fastify.log.warn({ err }, 'Access request notification emails failed'));
+      ])
+        .then(([requesterOk, adminOk]) => {
+          fastify.log.info(
+            { email, requesterEmailSent: requesterOk, adminEmailSent: adminOk, adminCount: adminEmailsResubmit.length },
+            'Access request emails (resubmit)'
+          );
+        })
+        .catch((err) => fastify.log.warn({ err }, 'Access request notification emails failed'));
 
       return reply.status(200).send({
         message: 'Your request has been resubmitted. We\'ll email you when approved.',
@@ -91,14 +99,22 @@ export async function accessRequestRoutes(fastify: FastifyInstance) {
     fastify.log.info({ email, company_name }, 'Access request submitted');
 
     // Notify requester and admins (fire-and-forget; don't block response)
+    const adminEmails = getAdminNotificationEmails();
     Promise.all([
       sendAccessRequestReceivedEmail(email, company_name),
-      sendNewAccessRequestNotificationToAdmin(getAdminNotificationEmails(), {
+      sendNewAccessRequestNotificationToAdmin(adminEmails, {
         email,
         company_name,
         message: message ?? null,
       }),
-    ]).catch((err) => fastify.log.warn({ err }, 'Access request notification emails failed'));
+    ])
+      .then(([requesterOk, adminOk]) => {
+        fastify.log.info(
+          { email, requesterEmailSent: requesterOk, adminEmailSent: adminOk, adminCount: adminEmails.length },
+          'Access request emails'
+        );
+      })
+      .catch((err) => fastify.log.warn({ err }, 'Access request notification emails failed'));
 
     return reply.status(201).send({
       message: 'Request submitted successfully. We\'ll email you when approved.',

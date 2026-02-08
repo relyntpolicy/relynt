@@ -64,15 +64,17 @@ export function RequestAccessSection() {
 
   return (
     <section
-      className="relative overflow-hidden bg-white min-h-[80vh] py-section-mobile lg:py-section"
+      className="relative overflow-hidden min-h-[80vh] py-section-mobile lg:py-section border-t border-white/[0.04]"
       aria-labelledby="request-access-heading"
     >
+      <div className="pointer-events-none absolute inset-0" aria-hidden>
+        <div className="absolute right-[-10%] top-[10%] h-[50%] w-[40%] rounded-full bg-amber-400/[0.03] blur-[100px]" />
+      </div>
       <Container size="wide" className="relative z-10">
         <motion.div
           {...fadeIn}
-          className="grid grid-cols-1 lg:grid-cols-2 gap-0 lg:gap-0 min-h-[70vh] lg:min-h-[75vh] rounded-2xl overflow-hidden border border-neutral-200/80 shadow-xl"
+          className="grid grid-cols-1 lg:grid-cols-2 gap-0 min-h-[70vh] lg:min-h-[75vh] rounded-2xl overflow-hidden border border-white/[0.06] bg-white/[0.03] backdrop-blur-sm shadow-xl shadow-black/20"
         >
-          {/* Left: image background */}
           <div className="relative min-h-[40vh] lg:min-h-0 lg:min-w-0">
             <Image
               src="/images/nature1.jpeg"
@@ -82,39 +84,34 @@ export function RequestAccessSection() {
               sizes="(max-width: 1024px) 100vw, 50vw"
               priority={false}
             />
+            <div className="absolute inset-0 bg-neutral-950/50" aria-hidden />
           </div>
 
-          {/* Right: form */}
-          <div
-            className={cn(
-              "flex flex-col justify-center p-6 sm:p-8 lg:p-10",
-              "bg-white border-t lg:border-t-0 lg:border-l border-neutral-200/80"
-            )}
-          >
+          <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10 border-t lg:border-t-0 lg:border-l border-white/[0.06]">
             <div className="flex items-center gap-3 mb-4">
-              <span className="h-px w-8 bg-accent/60" aria-hidden />
-              <span className="text-xs font-medium uppercase tracking-[0.15em] text-neutral-600">
+              <span className="h-px w-8 bg-amber-400/60" aria-hidden />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-neutral-500">
                 Request access
               </span>
             </div>
             <h1
               id="request-access-heading"
-              className="font-display font-bold text-neutral-900 text-2xl sm:text-3xl lg:text-4xl leading-tight"
+              className="font-sans font-semibold tracking-tight text-white text-2xl sm:text-3xl lg:text-4xl leading-tight"
             >
               Get early access to Relynt
             </h1>
-            <p className="mt-3 text-neutral-600 text-sm sm:text-base leading-relaxed">
+            <p className="mt-3 text-neutral-400 text-sm sm:text-base leading-relaxed">
               Tell us a bit about your use case. We&apos;ll get back to you shortly.
             </p>
 
             {submitted ? (
-              <div className="mt-8 rounded-xl bg-emerald-50 border border-emerald-200/80 px-5 py-4">
-                <p className="text-emerald-800 text-sm font-medium">
+              <div className="mt-8 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-4">
+                <p className="text-emerald-300 text-sm font-medium">
                   {statusMessage || "Thanks — we've received your request and will email you when approved."}
                 </p>
                 <Link
                   href="/"
-                  className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-emerald-700 hover:text-emerald-800"
+                  className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-emerald-400 hover:text-emerald-300 transition-colors"
                 >
                   Back to home
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -125,14 +122,14 @@ export function RequestAccessSection() {
             ) : (
               <>
                 {error && (
-                  <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                  <div className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
                     {error}
                   </div>
                 )}
 
                 <form onSubmit={handleSubmit} className="mt-8 space-y-5">
                   <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-neutral-700 mb-1.5">
+                    <label htmlFor="email" className="block text-sm font-medium text-neutral-400 mb-1.5">
                       Email
                     </label>
                     <input
@@ -142,15 +139,14 @@ export function RequestAccessSection() {
                       required
                       autoComplete="email"
                       className={cn(
-                        "w-full rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm text-neutral-900",
-                        "placeholder:text-neutral-400",
-                        "focus:outline-none focus:ring-2 focus:ring-accent/50 focus:ring-offset-2 focus:border-transparent"
+                        "w-full rounded-lg border border-white/[0.1] bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-neutral-500",
+                        "focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:ring-offset-2 focus:ring-offset-neutral-950 focus:border-white/[0.15]"
                       )}
                       placeholder="you@company.com"
                     />
                   </div>
                   <div>
-                    <label htmlFor="company" className="block text-sm font-medium text-neutral-700 mb-1.5">
+                    <label htmlFor="company" className="block text-sm font-medium text-neutral-400 mb-1.5">
                       Company
                     </label>
                     <input
@@ -160,25 +156,23 @@ export function RequestAccessSection() {
                       required
                       autoComplete="organization"
                       className={cn(
-                        "w-full rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm text-neutral-900",
-                        "placeholder:text-neutral-400",
-                        "focus:outline-none focus:ring-2 focus:ring-accent/50 focus:ring-offset-2 focus:border-transparent"
+                        "w-full rounded-lg border border-white/[0.1] bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-neutral-500",
+                        "focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:ring-offset-2 focus:ring-offset-neutral-950 focus:border-white/[0.15]"
                       )}
                       placeholder="Your company"
                     />
                   </div>
                   <div>
-                    <label htmlFor="message" className="block text-sm font-medium text-neutral-700 mb-1.5">
-                      Message <span className="text-neutral-400 font-normal">(optional)</span>
+                    <label htmlFor="message" className="block text-sm font-medium text-neutral-400 mb-1.5">
+                      Message <span className="text-neutral-500 font-normal">(optional)</span>
                     </label>
                     <textarea
                       id="message"
                       name="message"
                       rows={4}
                       className={cn(
-                        "w-full rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm text-neutral-900 resize-y",
-                        "placeholder:text-neutral-400",
-                        "focus:outline-none focus:ring-2 focus:ring-accent/50 focus:ring-offset-2 focus:border-transparent"
+                        "w-full rounded-lg border border-white/[0.1] bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-neutral-500 resize-y",
+                        "focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:ring-offset-2 focus:ring-offset-neutral-950 focus:border-white/[0.15]"
                       )}
                       placeholder="What are you hoping to use Relynt for?"
                     />
@@ -188,8 +182,8 @@ export function RequestAccessSection() {
                       type="submit"
                       disabled={submitting}
                       className={cn(
-                        "inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-neutral-900 border border-neutral-200",
-                        "hover:bg-neutral-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-2",
+                        "inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-neutral-950",
+                        "hover:bg-neutral-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950",
                         "transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                       )}
                     >
@@ -202,7 +196,7 @@ export function RequestAccessSection() {
                     </button>
                     <Link
                       href="/"
-                      className="text-sm font-medium text-neutral-600 hover:text-neutral-900 transition-colors"
+                      className="text-sm font-medium text-neutral-500 hover:text-white transition-colors"
                     >
                       Back to home
                     </Link>

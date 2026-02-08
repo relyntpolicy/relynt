@@ -1,11 +1,10 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/cn";
 import { Container } from "@/components/ui/Container";
-import { HelpCircle, Layers, Lightbulb } from "lucide-react";
+import { HelpCircle, Layers, Lightbulb, AlertTriangle, X } from "lucide-react";
 
 const problems = [
   {
@@ -14,7 +13,7 @@ const problems = [
     description:
       "AI agents execute write operations directly against production systems. No policy evaluation. No human oversight. No audit trail.",
     icon: HelpCircle,
-    iconBg: "bg-emerald-500",
+    iconBg: "bg-amber-500/80",
   },
   {
     number: "02",
@@ -22,7 +21,7 @@ const problems = [
     description:
       "High-value transactions, sensitive data modifications, and irreversible actions happen without visibility into what agents are doing.",
     icon: Layers,
-    iconBg: "bg-violet-500",
+    iconBg: "bg-orange-500/80",
   },
   {
     number: "03",
@@ -30,8 +29,16 @@ const problems = [
     description:
       "When regulators ask for proof of authorization and decision lineage, there's no cryptographic evidence to provide.",
     icon: Lightbulb,
-    iconBg: "bg-sky-500",
+    iconBg: "bg-rose-500/80",
   },
+] as const;
+
+const AGENT_LOG_ROWS = [
+  { agent: "sales-copilot", action: "update_deal", resource: "crm:deal:891", risk: "high", policy: false, receipt: false },
+  { agent: "support-bot", action: "close_ticket", resource: "ticket:INC-4451", risk: "medium", policy: false, receipt: false },
+  { agent: "finance-agent", action: "approve_refund", resource: "txn:ref-2290", risk: "high", policy: false, receipt: false },
+  { agent: "sales-copilot", action: "delete_contact", resource: "crm:contact:302", risk: "critical", policy: false, receipt: false },
+  { agent: "ops-agent", action: "modify_config", resource: "infra:prod-db", risk: "critical", policy: false, receipt: false },
 ] as const;
 
 const transition = { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] as const };
@@ -64,20 +71,18 @@ export function ProblemsSection() {
 
   return (
     <section
-      className="relative overflow-hidden bg-[#F8F6F1] pt-section-mobile lg:pt-section pb-section-mobile lg:pb-section"
+      className="relative overflow-hidden bg-neutral-950 pt-section-mobile lg:pt-section pb-section-mobile lg:pb-section"
       aria-labelledby="problems-heading"
     >
-      {/* Section-wide dotted pattern (light) */}
+      {/* Subtle dot pattern */}
       <div className="absolute inset-0 z-0" aria-hidden>
         <svg className="absolute inset-0 h-full w-full" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <pattern id="problems-dots" width="20" height="20" patternUnits="userSpaceOnUse">
-              <circle cx="10" cy="10" r="0.6" fill="#d4d4d4" />
+            <pattern id="problems-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+              <circle cx="12" cy="12" r="0.5" fill="rgba(255,255,255,0.07)" />
             </pattern>
           </defs>
-          <rect width="100%" height="100%" fill="url(#problems-dots)" opacity={0.6} />
-          <ellipse cx="50%" cy="55%" rx="32%" ry="14%" fill="none" stroke="#d4d4d4" strokeWidth="0.5" strokeDasharray="4 8" opacity={0.5} />
-          <ellipse cx="50%" cy="55%" rx="24%" ry="10%" fill="none" stroke="#d4d4d4" strokeWidth="0.5" strokeDasharray="3 6" opacity={0.5} />
+          <rect width="100%" height="100%" fill="url(#problems-dots)" />
         </svg>
       </div>
 
@@ -89,37 +94,115 @@ export function ProblemsSection() {
         >
           <h2
             id="problems-heading"
-            className="font-display font-bold text-neutral-900 text-4xl sm:text-5xl lg:text-6xl leading-tight"
+            className="font-display font-bold text-white text-4xl sm:text-5xl lg:text-6xl leading-tight"
           >
             AI agents are powerful.
             <br />
-            <span className="text-neutral-600">
+            <span className="text-neutral-500">
               But power without governance is liability.
             </span>
           </h2>
         </motion.header>
 
-        {/* Two-column: image (left) + cards (right), same height */}
+        {/* Two-column: visual (left) + cards (right) */}
         <motion.div
           {...staggerContainer}
           className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-stretch"
         >
-          {/* Left part only: image alone — stretches to match cards height */}
+          {/* Left: Agent activity log mock */}
           <motion.div
             {...staggerItem}
-            className="lg:col-span-7 relative min-h-[320px] lg:min-h-0 rounded-2xl overflow-hidden"
+            className="lg:col-span-7 relative"
           >
-            <Image
-              src="/images/nature3.jpeg"
-              alt=""
-              fill
-              className="object-cover object-center"
-              sizes="(max-width: 1024px) 100vw, 58vw"
-              priority={false}
+            <div className="relative rounded-2xl border border-white/[0.06] bg-white/[0.02] overflow-hidden h-full">
+              {/* Panel header */}
+              <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/[0.06]">
+                <div className="flex items-center gap-3">
+                  <span className="relative flex h-2.5 w-2.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-60" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-500" />
+                  </span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
+                    Agent activity — no gateway
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full border border-red-500/20 bg-red-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-red-400">
+                    unmonitored
+                  </span>
+                </div>
+              </div>
+
+              {/* Column headers */}
+              <div className="grid grid-cols-[1fr_1fr_auto_auto] gap-3 px-5 py-2.5 border-b border-white/[0.04] text-[10px] font-semibold uppercase tracking-wider text-neutral-600">
+                <span>Agent / Action</span>
+                <span>Resource</span>
+                <span>Policy</span>
+                <span>Receipt</span>
+              </div>
+
+              {/* Log rows */}
+              <div className="divide-y divide-white/[0.03]">
+                {AGENT_LOG_ROWS.map((row, i) => (
+                  <div
+                    key={i}
+                    className={cn(
+                      "grid grid-cols-[1fr_1fr_auto_auto] gap-3 items-center px-5 py-3.5",
+                      row.risk === "critical" && "bg-red-500/[0.03]"
+                    )}
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-white truncate">{row.agent}</p>
+                      <p className="text-xs text-neutral-500 font-mono truncate">{row.action}</p>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs text-neutral-400 font-mono truncate">{row.resource}</p>
+                      <div className="mt-1 flex items-center gap-1.5">
+                        <AlertTriangle className="h-3 w-3 text-amber-500 shrink-0" />
+                        <span className={cn(
+                          "text-[10px] font-semibold uppercase tracking-wider",
+                          row.risk === "critical" ? "text-red-400" : row.risk === "high" ? "text-amber-400" : "text-yellow-500"
+                        )}>
+                          {row.risk}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-center w-16">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-red-500/20 bg-red-500/8 px-2 py-0.5 text-[10px] font-semibold text-red-400">
+                        <X className="h-2.5 w-2.5" strokeWidth={3} />
+                        none
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-center w-16">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-red-500/20 bg-red-500/8 px-2 py-0.5 text-[10px] font-semibold text-red-400">
+                        <X className="h-2.5 w-2.5" strokeWidth={3} />
+                        none
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Bottom status bar */}
+              <div className="flex items-center justify-between px-5 py-3 border-t border-white/[0.06] bg-red-500/[0.02]">
+                <div className="flex items-center gap-2 text-[11px] text-red-400">
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  <span className="font-medium">5 unverified writes in the last 60s</span>
+                </div>
+                <span className="text-[10px] text-neutral-600 font-mono">
+                  0 receipts generated
+                </span>
+              </div>
+            </div>
+
+            {/* Red ambient glow behind the panel */}
+            <div
+              className="absolute -inset-4 -z-10 rounded-3xl bg-gradient-to-br from-red-500/[0.06] via-transparent to-amber-500/[0.04] blur-2xl"
+              aria-hidden
             />
           </motion.div>
 
-          {/* Cards stack — right column (light background) */}
+          {/* Cards stack */}
           <div className="lg:col-span-5 space-y-6">
             {problems.map((problem) => {
               const Icon = problem.icon;
@@ -128,8 +211,9 @@ export function ProblemsSection() {
                   key={problem.number}
                   {...staggerItem}
                   className={cn(
-                    "rounded-xl bg-white border border-neutral-200 shadow-sm",
-                    "p-6 transition-shadow hover:shadow-md"
+                    "rounded-xl p-6",
+                    "bg-white/[0.04] border border-white/[0.06]",
+                    "transition-all hover:bg-white/[0.06] hover:border-white/[0.1]"
                   )}
                 >
                   <div className="flex gap-4">
@@ -142,10 +226,10 @@ export function ProblemsSection() {
                       <Icon className="w-5 h-5" strokeWidth={2} />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-lg text-neutral-900 mb-2">
+                      <h3 className="font-semibold text-lg text-white mb-2">
                         {problem.title}
                       </h3>
-                      <p className="text-neutral-600 text-sm leading-relaxed">
+                      <p className="text-neutral-400 text-sm leading-relaxed">
                         {problem.description}
                       </p>
                     </div>

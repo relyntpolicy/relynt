@@ -126,11 +126,15 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
     loadUser();
   }, []);
 
-  // Redirect: no orgs → no-workspace
+  // Redirect: no orgs → no-workspace (or /admin if user is Relynt admin)
   React.useEffect(() => {
     if (userInfo === null) return;
     if (userInfo.organizations.length > 0) return;
     if (pathname === "/app/no-workspace") return;
+    if (userInfo.is_relynt_admin) {
+      router.replace("/admin");
+      return;
+    }
     router.replace("/app/no-workspace");
   }, [userInfo, pathname, router]);
 

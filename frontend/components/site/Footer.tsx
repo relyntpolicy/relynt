@@ -3,57 +3,86 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { cn } from "@/lib/cn";
-import { Container } from "@/components/ui/Container";
 
-const FOOTER_LINKS = [
-  { label: "Docs", href: "/docs" },
-  { label: "API", href: "/docs/api" },
-  { label: "Blog", href: "/blog" },
-  { label: "Contact", href: "/#talk" },
+const FOOTER_COLUMNS = [
+  {
+    title: "Product",
+    links: [
+      { label: "How it works", href: "/#product" },
+      { label: "Security", href: "/#security" },
+      { label: "Pricing", href: "/#pricing" },
+    ],
+  },
+  {
+    title: "Resources",
+    links: [
+      { label: "Docs", href: "/docs" },
+      { label: "API Reference", href: "/docs/api" },
+      { label: "Blog", href: "/blog" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "About", href: "/#about" },
+      { label: "Contact", href: "/#talk" },
+      { label: "Request access", href: "/request-access" },
+    ],
+  },
 ] as const;
-
-const linkClass =
-  "text-sm text-neutral-700 hover:text-neutral-900 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-700 rounded";
 
 export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer
-      className={cn(
-        "rounded-2xl mx-4 sm:mx-6 lg:mx-8 mb-4 sm:mb-6 lg:mb-8",
-        "py-3 px-6 sm:py-4 sm:px-8",
-        "bg-neutral-700/85 backdrop-blur-xl shadow-lg shadow-black/20",
-        "border border-neutral-600/60"
-      )}
-      aria-label="Footer"
-    >
-      <Container size="wide" className="!max-w-none !px-0">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-6 sm:gap-8">
-            <Link href="/" className="shrink-0 overflow-hidden">
+    <footer aria-label="Footer">
+      {/* Main footer content */}
+      <div className="border-t border-white/[0.06] pt-12 pb-8 lg:pt-16 lg:pb-10">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_auto]">
+          {/* Left: logo */}
+          <div>
+            <Link href="/" className="inline-block">
               <Image
-                src="/images/logo-full-black.svg"
+                src="/images/logo-full-white.svg"
                 alt="Relynt"
                 width={800}
                 height={224}
-                className="block h-20 sm:h-24 w-auto object-contain -my-4 sm:-my-5"
+                className="block h-16 sm:h-20 w-auto object-contain"
               />
             </Link>
-            <nav aria-label="Footer links" className="flex flex-wrap items-center gap-6 sm:gap-8">
-              {FOOTER_LINKS.map(({ label, href }) => (
-                <Link key={label} href={href} className={linkClass}>
-                  {label}
-                </Link>
-              ))}
-            </nav>
           </div>
-          <p className="text-xs text-neutral-600 shrink-0">
-            © {year} Relynt
-          </p>
+
+          {/* Right: link columns */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-8 lg:gap-16">
+            {FOOTER_COLUMNS.map((col) => (
+              <div key={col.title}>
+                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-neutral-500 mb-4">
+                  {col.title}
+                </p>
+                <ul className="space-y-3">
+                  {col.links.map((link) => (
+                    <li key={link.label}>
+                      <Link
+                        href={link.href}
+                        className="text-sm text-neutral-400 hover:text-white transition-colors"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
-      </Container>
+      </div>
+
+      {/* Bottom bar */}
+      <div className="border-t border-white/[0.06] py-6 flex flex-wrap items-center justify-between gap-4">
+        <p className="text-xs text-neutral-600">
+          &copy; {year} Relynt
+        </p>
+      </div>
     </footer>
   );
 }
