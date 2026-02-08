@@ -86,34 +86,31 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="min-h-screen w-full bg-gradient-to-br from-[#f7f0df] via-[#f3f3f3] to-[#cfeeea] px-4 py-10 font-sans">
-      <div className="mx-auto max-w-5xl">
-        <div className="relative overflow-hidden rounded-3xl border border-white/40 bg-white/25 shadow-2xl backdrop-blur-xl">
-          <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-white/30 blur-3xl" />
-          <div className="pointer-events-none absolute -right-24 -bottom-24 h-72 w-72 rounded-full bg-white/20 blur-3xl" />
+    <main className="min-h-screen w-full bg-neutral-950 px-4 py-10 font-sans relative">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,var(--color-neutral-800),transparent)]" aria-hidden />
+      <div className="mx-auto max-w-5xl relative z-10">
+        <div className="relative overflow-hidden rounded-3xl border border-white/[0.06] bg-white/[0.03] shadow-2xl shadow-black/20 backdrop-blur-sm">
+          <div className="pointer-events-none absolute right-[-10%] top-[10%] h-[50%] w-[40%] rounded-full bg-amber-400/[0.04] blur-[100px]" />
 
           <div className="grid grid-cols-1 lg:grid-cols-2">
-            {/* Left */}
             <div className="relative z-10 p-8 sm:p-12">
-              <h1 className="text-3xl font-semibold tracking-tight text-zinc-900">
+              <h1 className="text-3xl font-semibold tracking-tight text-white">
                 Create your account
               </h1>
-              <p className="mt-2 text-sm text-zinc-600">
+              <p className="mt-2 text-sm text-neutral-400">
                 Sign up to get started.
               </p>
 
-              {/* Error message */}
               {error && (
-                <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
                   {error}
                 </div>
               )}
 
-              {/* Google button (disabled placeholder) */}
               <button
                 type="button"
                 disabled
-                className="mt-8 flex w-full items-center justify-center gap-3 rounded-xl border border-white/50 bg-white/50 px-4 py-3 text-sm font-medium text-zinc-400 shadow-sm backdrop-blur cursor-not-allowed opacity-50"
+                className="mt-8 flex w-full items-center justify-center gap-3 rounded-xl border border-white/[0.1] bg-white/[0.06] px-4 py-3 text-sm font-medium text-neutral-500 shadow-sm backdrop-blur cursor-not-allowed opacity-50"
               >
                 <span className="inline-flex h-5 w-5 items-center justify-center">
                   <svg viewBox="0 0 48 48" className="h-5 w-5">
@@ -127,14 +124,14 @@ export default function SignupPage() {
               </button>
 
               <div className="my-8 flex items-center gap-3">
-                <div className="h-px flex-1 bg-white/50" />
-                <span className="text-xs text-zinc-600">or</span>
-                <div className="h-px flex-1 bg-white/50" />
+                <div className="h-px flex-1 bg-white/[0.08]" />
+                <span className="text-xs text-neutral-500">or</span>
+                <div className="h-px flex-1 bg-white/[0.08]" />
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="text-sm font-medium text-zinc-800">
+                  <label className="text-sm font-medium text-neutral-400">
                     Email
                   </label>
                   <input
@@ -143,12 +140,12 @@ export default function SignupPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="mt-2 w-full rounded-xl border border-white/50 bg-white/35 px-4 py-3 text-sm text-zinc-900 placeholder:text-zinc-500 shadow-sm backdrop-blur outline-none focus:border-white/70 focus:bg-white/45"
+                    className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-neutral-500 outline-none focus:border-white/[0.2] focus:ring-2 focus:ring-amber-500/40 focus:ring-offset-2 focus:ring-offset-neutral-950"
                   />
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium text-zinc-800">
+                  <label className="text-sm font-medium text-neutral-400">
                     Password
                   </label>
                   <div className="relative mt-2">
@@ -158,12 +155,12 @@ export default function SignupPage() {
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full rounded-xl border border-white/50 bg-white/35 px-4 py-3 pr-10 text-sm text-zinc-900 placeholder:text-zinc-500 shadow-sm backdrop-blur outline-none focus:border-white/70 focus:bg-white/45"
+                      className="w-full rounded-xl border border-white/[0.12] bg-white/[0.06] px-4 py-3 pr-10 text-sm text-white placeholder:text-neutral-500 outline-none focus:border-white/[0.2] focus:ring-2 focus:ring-amber-500/40 focus:ring-offset-2 focus:ring-offset-neutral-950"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-600 hover:text-zinc-900 focus:outline-none"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 rounded"
                       aria-label={showPassword ? "Hide password" : "Show password"}
                     >
                       {showPassword ? (
@@ -176,7 +173,7 @@ export default function SignupPage() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium text-zinc-800">
+                  <label className="text-sm font-medium text-neutral-400">
                     Confirm Password
                   </label>
                   <div className="relative mt-2">
@@ -186,12 +183,12 @@ export default function SignupPage() {
                       required
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="w-full rounded-xl border border-white/50 bg-white/35 px-4 py-3 pr-10 text-sm text-zinc-900 placeholder:text-zinc-500 shadow-sm backdrop-blur outline-none focus:border-white/70 focus:bg-white/45"
+                      className="w-full rounded-xl border border-white/[0.12] bg-white/[0.06] px-4 py-3 pr-10 text-sm text-white placeholder:text-neutral-500 outline-none focus:border-white/[0.2] focus:ring-2 focus:ring-amber-500/40 focus:ring-offset-2 focus:ring-offset-neutral-950"
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-600 hover:text-zinc-900 focus:outline-none"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 rounded"
                       aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                     >
                       {showConfirmPassword ? (
@@ -204,7 +201,7 @@ export default function SignupPage() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-medium text-zinc-800">
+                  <label className="text-sm font-medium text-neutral-400">
                     Company / Organization Name
                   </label>
                   <input
@@ -213,37 +210,36 @@ export default function SignupPage() {
                     required
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
-                    className="mt-2 w-full rounded-xl border border-white/50 bg-white/35 px-4 py-3 text-sm text-zinc-900 placeholder:text-zinc-500 shadow-sm backdrop-blur outline-none focus:border-white/70 focus:bg-white/45"
+                    className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-neutral-500 outline-none focus:border-white/[0.2] focus:ring-2 focus:ring-amber-500/40 focus:ring-offset-2 focus:ring-offset-neutral-950"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={loading}
-                  className="mt-2 w-full rounded-xl bg-zinc-900 px-4 py-3 text-sm font-semibold text-white shadow-lg hover:bg-zinc-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="mt-2 w-full rounded-full bg-white px-4 py-3 text-sm font-medium text-neutral-950 hover:bg-neutral-200 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 transition-colors"
                 >
                   {loading ? "Creating account..." : "Create account"}
                 </button>
               </form>
 
-              <p className="mt-6 text-center text-sm text-zinc-700">
+              <p className="mt-6 text-center text-sm text-neutral-400">
                 Already have an account?{" "}
-                <Link href="/login" className="font-semibold text-zinc-900 hover:underline">
+                <Link href="/login" className="font-medium text-white hover:text-amber-400 transition-colors">
                   Log in
                 </Link>
               </p>
 
-              <p className="mt-2 text-center text-xs text-zinc-500">
+              <p className="mt-2 text-center text-xs text-neutral-500">
                 Don&apos;t have access?{" "}
-                <Link href="/request-access" className="text-zinc-700 hover:underline">
+                <Link href="/request-access" className="text-neutral-400 hover:text-white transition-colors">
                   Request access
                 </Link>
               </p>
             </div>
 
-            {/* Right */}
             <div className="relative hidden lg:block">
-              <div className="absolute inset-0 bg-gradient-to-tr from-black/20 via-transparent to-white/10" />
+              <div className="absolute inset-0 bg-neutral-950/60" />
               <Image
                 src="/images/mountain2.jpg"
                 alt="Auth hero"
@@ -262,21 +258,20 @@ export default function SignupPage() {
               className="object-cover"
               priority
             />
-            <div className="absolute inset-0 bg-gradient-to-tr from-black/25 via-transparent to-white/10" />
+            <div className="absolute inset-0 bg-neutral-950/50" />
           </div>
         </div>
       </div>
 
-      {/* Footer */}
-      <footer className="mt-12 flex flex-col items-center justify-center gap-2 pb-6">
+      <footer className="relative z-10 mt-12 flex flex-col items-center justify-center gap-2 pb-6">
         <Image
-          src="/images/logo-full-black.svg"
+          src="/images/logo-full-white.svg"
           alt="Relynt Logo"
           width={120}
           height={40}
-          className="opacity-60"
+          className="opacity-80"
         />
-        <p className="text-xs text-zinc-600">
+        <p className="text-xs text-neutral-500">
           &copy; {new Date().getFullYear()} Relynt. All rights reserved.
         </p>
       </footer>

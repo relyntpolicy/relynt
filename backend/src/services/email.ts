@@ -11,7 +11,16 @@ function getResend(): Resend | null {
   return resend;
 }
 
-const FROM_EMAIL = 'Relynt <no-reply@relyntpolicy.com>';
+/** Call at startup to log whether Resend is configured (for production debugging). */
+export function isResendConfigured(): boolean {
+  return !!config.RESEND_API_KEY;
+}
+
+const DEFAULT_FROM_EMAIL = 'Relynt <no-reply@relyntpolicy.com>';
+
+function getFromEmail(): string {
+  return config.RESEND_FROM_EMAIL ?? DEFAULT_FROM_EMAIL;
+}
 
 function escapeHtml(s: string): string {
   return s
@@ -30,12 +39,12 @@ export async function sendAccessRequestReceivedEmail(
 ): Promise<boolean> {
   const client = getResend();
   if (!client) {
-    console.warn('[email] Resend not configured, skipping request-received email to', to);
+    console.warn('[email] Resend not configured (RESEND_API_KEY missing or invalid). Skipping request-received email to', to);
     return false;
   }
 
   const { error } = await client.emails.send({
-    from: FROM_EMAIL,
+    from: getFromEmail(),
     to,
     subject: "We've received your Relynt access request",
     html: `
@@ -72,7 +81,7 @@ export async function sendNewAccessRequestNotificationToAdmin(
 
   const client = getResend();
   if (!client) {
-    console.warn('[email] Resend not configured, skipping admin notification');
+    console.warn('[email] Resend not configured (RESEND_API_KEY missing or invalid). Skipping admin notification.');
     return false;
   }
 
@@ -83,7 +92,7 @@ export async function sendNewAccessRequestNotificationToAdmin(
     : '';
 
   const { error } = await client.emails.send({
-    from: FROM_EMAIL,
+    from: getFromEmail(),
     to: adminEmails,
     subject: `New Relynt access request: ${company_name}`,
     html: `
@@ -129,7 +138,7 @@ export async function sendAccessApprovedEmail(
   }
 
   const { error } = await client.emails.send({
-    from: FROM_EMAIL,
+    from: getFromEmail(),
     to,
     subject: 'Your Relynt access has been approved',
     html: `
@@ -177,7 +186,7 @@ export async function sendAccessDeniedEmail(
   }
 
   const { error } = await client.emails.send({
-    from: FROM_EMAIL,
+    from: getFromEmail(),
     to,
     subject: 'Update on your Relynt access request',
     html: `
@@ -219,7 +228,7 @@ export async function sendAdminInviteEmail(
   }
 
   const { error } = await client.emails.send({
-    from: FROM_EMAIL,
+    from: getFromEmail(),
     to,
     subject: "You've been invited to Relynt Admin",
     html: `

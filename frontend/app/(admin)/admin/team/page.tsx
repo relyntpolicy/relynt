@@ -115,21 +115,21 @@ export default function AdminTeamPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-neutral-900">Team</h1>
-        <p className="text-sm text-neutral-500 mt-1">
+        <h1 className="text-xl font-semibold text-white">Team</h1>
+        <p className="text-sm text-neutral-400 mt-1">
           Manage Relynt admin users
         </p>
       </div>
 
       {/* Invite form */}
-      <div className="bg-white rounded-xl border border-neutral-200 p-5">
-        <h2 className="text-sm font-semibold text-neutral-900 flex items-center gap-2 mb-4">
-          <UserPlus className="h-4 w-4 text-neutral-500" />
+      <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] p-5">
+        <h2 className="text-sm font-semibold text-white flex items-center gap-2 mb-4">
+          <UserPlus className="h-4 w-4 text-neutral-400" />
           Invite Team Member
         </h2>
         <form onSubmit={handleInvite} className="flex items-end gap-3">
           <div className="flex-1 max-w-sm">
-            <label className="block text-xs font-medium text-neutral-600 mb-1.5">
+            <label className="block text-xs font-medium text-neutral-400 mb-1.5">
               Email address
             </label>
             <input
@@ -138,19 +138,19 @@ export default function AdminTeamPage() {
               value={inviteEmail}
               onChange={(e) => setInviteEmail(e.target.value)}
               required
-              className="w-full h-10 px-4 rounded-lg bg-neutral-50 border border-neutral-200 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-300"
+              className="w-full h-10 px-4 rounded-lg bg-white/[0.06] border border-white/[0.1] text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:ring-offset-2 focus:ring-offset-neutral-950"
             />
           </div>
           <button
             type="submit"
             disabled={inviting}
-            className="h-10 px-4 rounded-lg text-sm font-medium bg-neutral-900 text-white hover:bg-neutral-800 disabled:opacity-50 transition-colors"
+            className="h-10 px-4 rounded-lg text-sm font-medium bg-white text-neutral-950 hover:bg-neutral-200 disabled:opacity-50 transition-colors"
           >
             {inviting ? "Sending..." : "Send Invite"}
           </button>
         </form>
         {inviteMessage && (
-          <div className="mt-3 flex items-center gap-2 text-sm text-emerald-600">
+          <div className="mt-3 flex items-center gap-2 text-sm text-emerald-400">
             <CheckCircle2 className="h-4 w-4" />
             {inviteMessage}
           </div>
@@ -158,45 +158,45 @@ export default function AdminTeamPage() {
       </div>
 
       {error && (
-        <div className="flex items-start gap-3 p-4 rounded-xl bg-red-50 border border-red-200">
-          <AlertTriangle className="h-5 w-5 text-red-500 shrink-0" />
-          <p className="text-sm text-red-700">{error}</p>
+        <div className="flex items-start gap-3 p-4 rounded-xl bg-red-500/10 border border-red-500/30">
+          <AlertTriangle className="h-5 w-5 text-red-400 shrink-0" />
+          <p className="text-sm text-red-300">{error}</p>
         </div>
       )}
 
       {loading && (
         <div className="flex justify-center py-12">
-          <Loader2 className="h-6 w-6 text-neutral-400 animate-spin" />
+          <Loader2 className="h-6 w-6 text-neutral-500 animate-spin" />
         </div>
       )}
 
       {!loading && (
-        <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden">
-          <div className="px-5 py-3 border-b border-neutral-100">
-            <h2 className="text-sm font-semibold text-neutral-900 flex items-center gap-2">
-              <Users className="h-4 w-4 text-neutral-500" />
+        <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] overflow-hidden">
+          <div className="px-5 py-3 border-b border-white/[0.06]">
+            <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+              <Users className="h-4 w-4 text-neutral-400" />
               Admin Users ({admins.length})
             </h2>
           </div>
-          <div className="divide-y divide-neutral-100">
+          <div className="divide-y divide-white/[0.06]">
             {admins.map((admin) => (
               <div
                 key={admin.id}
-                className="flex items-center justify-between px-5 py-4 hover:bg-neutral-50 transition-colors"
+                className="flex items-center justify-between px-5 py-4 hover:bg-white/[0.04] transition-colors"
               >
                 <div className="flex items-center gap-3">
-                  <div className="h-9 w-9 rounded-full bg-neutral-100 flex items-center justify-center">
-                    <span className="text-sm font-semibold text-neutral-600">
+                  <div className="h-9 w-9 rounded-full bg-white/[0.08] flex items-center justify-center">
+                    <span className="text-sm font-semibold text-neutral-300">
                       {(admin.display_name?.[0] || admin.email?.[0] || "?").toUpperCase()}
                     </span>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-neutral-900">
+                    <p className="text-sm font-medium text-white">
                       {admin.display_name || admin.email?.split("@")[0]}
                     </p>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <Mail className="h-3 w-3 text-neutral-400" />
-                      <span className="text-xs text-neutral-500">
+                      <Mail className="h-3 w-3 text-neutral-500" />
+                      <span className="text-xs text-neutral-400">
                         {admin.email}
                       </span>
                     </div>
@@ -204,7 +204,7 @@ export default function AdminTeamPage() {
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700 border border-amber-200">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-medium text-amber-400 border border-amber-500/30">
                     <Shield className="h-3 w-3" />
                     Admin
                   </span>
@@ -214,7 +214,7 @@ export default function AdminTeamPage() {
                       onClick={() => handleRemove(admin.id)}
                       className={cn(
                         "p-1.5 rounded-lg",
-                        "text-neutral-400 hover:text-red-600 hover:bg-red-50",
+                        "text-neutral-500 hover:text-red-400 hover:bg-red-500/10",
                         "transition-colors"
                       )}
                       aria-label="Remove admin access"

@@ -4,7 +4,7 @@ import { supabaseAdmin } from '../../lib/supabase.js';
 import { requireAuth, requireRelyntAdmin } from '../../plugins/auth.js';
 import { Errors } from '../../lib/errors.js';
 import { sendAdminInviteEmail } from '../../services/email.js';
-import { config } from '../../config.js';
+import { config, getAdminWhitelistEmails } from '../../config.js';
 
 export async function adminTeamRoutes(fastify: FastifyInstance) {
   fastify.addHook('preHandler', requireAuth);
@@ -44,7 +44,8 @@ export async function adminTeamRoutes(fastify: FastifyInstance) {
 
     const { email } = schema.parse(request.body);
 
-    if (!email.endsWith('@relyntpolicy.com')) {
+    const whitelist = getAdminWhitelistEmails();
+    if (!email.endsWith('@relyntpolicy.com') && !whitelist.includes(email.toLowerCase())) {
       throw Errors.badRequest('Can only invite @relyntpolicy.com emails');
     }
 
@@ -69,8 +70,8 @@ export async function adminTeamRoutes(fastify: FastifyInstance) {
       });
     }
 
-    // Send invite email
-    const signupUrl = `${config.FRONTEND_URL}/signup?email=${encodeURIComponent(email)}`;
+    // Send invite email (admin-signup creates the auth account for whitelisted emails)
+    const signupUrl = `${config.FRONTEND_URL}/admin-signup?email=${encodeURIComponent(email)}`;
     const invitedBy = request.auth!.email ?? 'Relynt Admin';
     const emailSent = await sendAdminInviteEmail(email, invitedBy, signupUrl);
 

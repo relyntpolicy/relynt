@@ -52,11 +52,11 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="flex min-h-screen bg-neutral-50">
+    <div className="flex min-h-screen bg-neutral-950">
       {/* Mobile backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/20 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
           onClick={() => setSidebarOpen(false)}
           aria-hidden
         />
@@ -66,7 +66,7 @@ export default function AdminLayout({
       <aside
         className={cn(
           "fixed inset-y-0 left-0 z-50 flex w-64 flex-col",
-          "bg-neutral-900 text-white",
+          "bg-neutral-900 border-r border-white/[0.06] text-white",
           "transform transition-transform duration-200 ease-out",
           "lg:translate-x-0 lg:static",
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
@@ -117,8 +117,8 @@ export default function AdminLayout({
                       "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium",
                       "transition-all duration-150",
                       isActive
-                        ? "bg-white text-neutral-900"
-                        : "text-neutral-400 hover:text-white hover:bg-neutral-800"
+                        ? "bg-white/[0.12] text-white"
+                        : "text-neutral-400 hover:text-white hover:bg-white/[0.06]"
                     )}
                   >
                     <Icon className="h-[18px] w-[18px]" />
@@ -173,17 +173,17 @@ export default function AdminLayout({
       {/* Main */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top bar */}
-        <header className="sticky top-0 z-30 h-16 flex items-center gap-4 px-4 sm:px-6 bg-white/80 backdrop-blur-xl border-b border-neutral-200">
+        <header className="sticky top-0 z-30 h-16 flex items-center gap-4 px-4 sm:px-6 bg-neutral-950/90 backdrop-blur-xl border-b border-white/[0.06]">
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
-            className="lg:hidden p-2 -ml-2 rounded-lg text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
+            className="lg:hidden p-2 -ml-2 rounded-lg text-neutral-400 hover:text-white hover:bg-white/[0.06] transition-colors"
             aria-label="Open sidebar"
           >
             <Menu className="h-5 w-5" />
           </button>
 
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-xs font-medium text-amber-700">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-xs font-medium text-amber-400">
             <Shield className="h-3.5 w-3.5" />
             Admin Panel
           </div>

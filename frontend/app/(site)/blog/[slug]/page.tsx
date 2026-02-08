@@ -37,21 +37,22 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   return (
     <main className="min-h-screen">
       <article
-        className="relative overflow-hidden bg-[#F8F6F1] pt-section-mobile lg:pt-section pb-section-mobile lg:pb-section"
+        className="relative overflow-hidden bg-neutral-950 pt-section-mobile lg:pt-section pb-section-mobile lg:pb-section border-t border-white/[0.04]"
         aria-labelledby="post-title"
       >
+        <div className="pointer-events-none absolute inset-0" aria-hidden>
+          <div className="absolute right-[-10%] top-[5%] h-[40%] w-[40%] rounded-full bg-amber-400/[0.02] blur-[80px]" />
+        </div>
         <Container size="wide" className="relative z-10">
-          {/* Back link */}
           <Link
             href="/blog"
-            className="inline-flex items-center gap-2 text-sm font-medium text-neutral-600 hover:text-neutral-900 transition-colors mb-8"
+            className="inline-flex items-center gap-2 text-sm font-medium text-neutral-400 hover:text-white transition-colors mb-8"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden />
             Back to blog
           </Link>
 
-          {/* Hero image */}
-          <div className="relative w-full aspect-[21/9] rounded-2xl overflow-hidden border border-neutral-200/80 bg-neutral-200/80 mb-8">
+          <div className="relative w-full aspect-[21/9] rounded-2xl overflow-hidden border border-white/[0.06] bg-white/[0.03] mb-8 shadow-lg shadow-black/20">
             <Image
               src={imageSrc}
               alt=""
@@ -60,21 +61,21 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               sizes="(max-width: 1280px) 100vw, 1280px"
               priority
             />
+            <div className="absolute inset-0 bg-neutral-950/20" aria-hidden />
             {post.badge && (
-              <span className="absolute top-4 left-4 rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
+              <span className="absolute top-4 left-4 rounded-full border border-amber-500/20 bg-amber-500/20 px-3 py-1 text-xs font-medium text-amber-300">
                 {post.badge}
               </span>
             )}
           </div>
 
-          {/* Meta */}
           <header>
-            <span className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
               {post.category}
             </span>
             <h1
               id="post-title"
-              className="mt-3 font-display font-bold text-neutral-900 text-2xl sm:text-3xl lg:text-4xl leading-tight"
+              className="mt-4 font-sans font-semibold leading-tight tracking-tight text-white text-2xl sm:text-3xl lg:text-4xl"
             >
               {post.title}
             </h1>
@@ -84,28 +85,25 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             </div>
           </header>
 
-          {/* Excerpt */}
-          <p className="mt-6 text-lg text-neutral-600 leading-relaxed">
+          <p className="mt-6 text-lg text-neutral-400 leading-relaxed">
             {post.excerpt}
           </p>
 
-          {/* Body — full width: override prose default max-width */}
           {post.body ? (
             <div
-              className="mt-8 w-full !max-w-full max-w-none prose prose-neutral prose-headings:font-semibold prose-headings:text-neutral-900 prose-p:text-neutral-700 prose-p:leading-relaxed prose-ul:my-4 prose-li:my-0.5 prose-hr:border-neutral-200"
+              className="mt-8 w-full !max-w-full max-w-none prose prose-invert prose-neutral prose-headings:font-semibold prose-headings:text-white prose-headings:tracking-tight prose-p:text-neutral-300 prose-p:leading-relaxed prose-a:text-amber-400 prose-a:no-underline hover:prose-a:underline prose-strong:text-neutral-200 prose-ul:my-4 prose-li:my-0.5 prose-li:text-neutral-300 prose-hr:border-white/[0.08] prose-blockquote:border-amber-400/40 prose-blockquote:bg-white/[0.03] prose-blockquote:text-neutral-300 prose-blockquote:py-1 prose-pre:bg-white/[0.04] prose-pre:border prose-pre:border-white/[0.06]"
               dangerouslySetInnerHTML={{ __html: post.body }}
             />
           ) : (
-            <p className="mt-8 text-neutral-600 leading-relaxed">
+            <p className="mt-8 text-neutral-400 leading-relaxed">
               {post.excerpt}
             </p>
           )}
 
-          {/* Footer CTA */}
-          <div className="mt-12 pt-8 border-t border-neutral-200/80">
+          <div className="mt-12 pt-8 border-t border-white/[0.06]">
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 text-sm font-medium text-accent hover:underline"
+              className="inline-flex items-center gap-2 text-sm font-medium text-neutral-400 hover:text-white transition-colors"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden />
               All posts

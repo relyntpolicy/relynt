@@ -71,98 +71,72 @@ export function HowItWorksSection() {
 
   return (
     <section
-      className="relative overflow-hidden bg-[#F6F4EF] py-section-mobile lg:py-section border-t border-neutral-200/60"
+      className="relative overflow-hidden bg-neutral-950 py-section-mobile lg:py-section border-t border-white/[0.04]"
       aria-labelledby="how-it-works-heading"
     >
-      {/* Background glow + grid */}
-      <div className="absolute inset-0 -z-10" aria-hidden>
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_10%_15%,rgba(16,185,129,0.12),transparent_50%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_10%,rgba(59,130,246,0.08),transparent_45%)]" />
-        <svg className="absolute inset-0 h-full w-full" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="hiw-grid" width="36" height="36" patternUnits="userSpaceOnUse">
-              <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#e7e5df" strokeWidth="0.6" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#hiw-grid)" opacity={0.35} />
-        </svg>
+      {/* Ambient background glows */}
+      <div className="absolute inset-0" aria-hidden>
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_40%_at_25%_60%,rgba(251,146,60,0.04),transparent_70%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_40%_50%_at_80%_30%,rgba(251,146,60,0.03),transparent_60%)]" />
       </div>
+
       <Container size="wide" className="relative z-10">
         {/* Section header */}
         <motion.header {...fadeIn} className="max-w-3xl mb-12 lg:mb-16">
-          <span className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white/80 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-neutral-600">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.04] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-neutral-400">
             How it works
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden />
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden />
           </span>
           <h2
             id="how-it-works-heading"
-            className="mt-5 font-display font-bold text-neutral-900 text-3xl sm:text-4xl lg:text-5xl leading-tight"
+            className="mt-5 font-display font-bold text-white text-3xl sm:text-4xl lg:text-5xl leading-tight"
           >
             From request to receipt in four steps
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-neutral-600 leading-relaxed">
+          <p className="mt-4 text-base sm:text-lg text-neutral-400 leading-relaxed">
             A policy-first pipeline that turns agent intent into controlled execution and
             cryptographic receipts.
           </p>
         </motion.header>
 
-        {/* Card with background image — pipeline + sample request only */}
-        <div
-          className={cn(
-            "relative rounded-3xl overflow-hidden",
-            "bg-cover bg-center bg-no-repeat"
-          )}
-          style={{ backgroundImage: "url(/images/nature5.jpeg)" }}
-        >
-          <div
-            className="absolute inset-0 bg-neutral-900/60 backdrop-blur-[2px]"
-            aria-hidden
-          />
-          {/* Subtle grain overlay — SVG noise, low opacity, no quality loss */}
-          <div
-            className="absolute inset-0 z-[1] pointer-events-none opacity-[0.12] mix-blend-overlay"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
-              backgroundRepeat: "repeat",
-            }}
-            aria-hidden
-          />
-          <div className="relative z-10 p-8 sm:p-10 lg:p-12">
-            <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 items-start">
-              {/* Steps */}
-              <motion.div {...staggerContainer}>
+        {/* Two-column content */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 items-start">
+          {/* Steps — vertical timeline */}
+          <motion.div {...staggerContainer}>
             <div className="relative">
-              <div className="absolute left-4 top-2 bottom-2 w-px bg-neutral-200/80 lg:left-5" aria-hidden />
-              <div className="space-y-6">
+              {/* Connecting line */}
+              <div className="absolute left-5 top-5 bottom-5 w-px bg-gradient-to-b from-amber-500/30 via-white/[0.06] to-transparent" aria-hidden />
+              <div className="space-y-8">
                 {steps.map((step) => (
                   <motion.article
                     key={step.number}
                     {...staggerItem}
-                    className="relative pl-12 lg:pl-14"
+                    className="relative pl-14"
                   >
-                    <div className="absolute left-0 top-0 flex h-10 w-10 items-center justify-center rounded-full border border-neutral-200 bg-white shadow-sm">
-                      <span className="text-sm font-semibold text-neutral-700">
+                    {/* Step number circle */}
+                    <div
+                      className={cn(
+                        "absolute left-0 top-0 flex h-10 w-10 items-center justify-center rounded-full",
+                        "border border-white/[0.08] bg-neutral-950",
+                        step.number === 1 && "border-amber-500/40 shadow-[0_0_12px_rgba(251,146,60,0.15)]"
+                      )}
+                    >
+                      <span className={cn(
+                        "text-sm font-semibold",
+                        step.number === 1 ? "text-amber-400" : "text-neutral-500"
+                      )}>
                         {step.number}
                       </span>
                     </div>
-                    <div className="rounded-2xl border border-neutral-200/90 bg-white/95 p-6 shadow-sm">
-                      <div className="flex items-center justify-between gap-4">
-                        <h3 className="font-semibold text-neutral-900 text-base">
-                          {step.title}
-                        </h3>
-                        <span className="rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
-                          step {step.number}
-                        </span>
-                      </div>
-                      <p className="mt-3 text-sm text-neutral-600 leading-relaxed">
+
+                    {/* Step content */}
+                    <div>
+                      <h3 className="font-semibold text-white text-base">
+                        {step.title}
+                      </h3>
+                      <p className="mt-2 text-sm text-neutral-400 leading-relaxed">
                         {step.description}
                       </p>
-                      <div className="mt-4 flex items-center gap-2 text-xs text-neutral-500">
-                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-neutral-200 bg-white">
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </span>
-                        Policy signals propagate to the next stage
-                      </div>
                     </div>
                   </motion.article>
                 ))}
@@ -170,40 +144,63 @@ export function HowItWorksSection() {
             </div>
           </motion.div>
 
-          {/* Sample request */}
+          {/* Sample request panel */}
           <motion.div
             {...fadeIn}
             transition={{ ...transition, delay: 0.1 }}
+            className="lg:sticky lg:top-32"
           >
-            <div className="rounded-3xl border border-neutral-200/90 bg-white/95 shadow-sm overflow-hidden">
-              <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-100 bg-neutral-50/80">
-                <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
-                  Sample request
-                </span>
-                <span className="rounded-full border border-emerald-200/70 bg-emerald-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
+            <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] overflow-hidden">
+              {/* Panel header */}
+              <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.06]">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-amber-500" />
+                  <span className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
+                    Sample request
+                  </span>
+                </div>
+                <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-amber-400">
                   signed receipt
                 </span>
               </div>
+
+              {/* Tags */}
+              <div className="px-6 pt-5 flex flex-wrap gap-2">
+                {["policy: allow", "approval: optional", "receipt: hmac"].map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border border-white/[0.06] bg-white/[0.03] px-3 py-1 text-[11px] font-medium text-neutral-500"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              {/* Code block */}
               <div className="p-6">
-                <div className="flex flex-wrap gap-2 mb-4">
-                  <span className="rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
-                    policy: allow
-                  </span>
-                  <span className="rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
-                    approval: optional
-                  </span>
-                  <span className="rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
-                    receipt: hmac
-                  </span>
-                </div>
-                <pre className="text-[13px] font-mono text-neutral-600 leading-relaxed overflow-x-auto bg-neutral-50/60 rounded-2xl border border-neutral-200 p-4">
+                <pre className="text-[13px] font-mono text-neutral-300 leading-relaxed overflow-x-auto bg-neutral-950/60 rounded-xl border border-white/[0.04] p-5">
                   <code>{JSON.stringify(sampleRequest, null, 2)}</code>
                 </pre>
               </div>
+
+              {/* Flow indicator */}
+              <div className="px-6 pb-5 flex items-center gap-3">
+                {["Request", "Policy", "Approve", "Execute", "Receipt"].map((label, i, arr) => (
+                  <React.Fragment key={label}>
+                    <span className={cn(
+                      "text-[10px] font-semibold uppercase tracking-wider",
+                      i === 4 ? "text-amber-400" : "text-neutral-600"
+                    )}>
+                      {label}
+                    </span>
+                    {i < arr.length - 1 && (
+                      <ArrowRight className="h-3 w-3 text-neutral-700 shrink-0" />
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
             </div>
           </motion.div>
-            </div>
-          </div>
         </div>
       </Container>
     </section>

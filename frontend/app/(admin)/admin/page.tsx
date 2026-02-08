@@ -106,19 +106,19 @@ export default function AdminAccessRequestsPage() {
     switch (status) {
       case "pending":
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-700 border border-amber-200">
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-400 border border-amber-500/30">
             <Clock className="h-3 w-3" /> Pending
           </span>
         );
       case "approved":
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 border border-emerald-200">
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-400 border border-emerald-500/30">
             <CheckCircle2 className="h-3 w-3" /> Approved
           </span>
         );
       case "denied":
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700 border border-red-200">
+          <span className="inline-flex items-center gap-1 rounded-full bg-red-500/15 px-2.5 py-0.5 text-xs font-medium text-red-400 border border-red-500/30">
             <XCircle className="h-3 w-3" /> Denied
           </span>
         );
@@ -132,15 +132,15 @@ export default function AdminAccessRequestsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-neutral-900">Access Requests</h1>
-          <p className="text-sm text-neutral-500 mt-1">
+          <h1 className="text-xl font-semibold text-white">Access Requests</h1>
+          <p className="text-sm text-neutral-400 mt-1">
             Review and manage incoming access requests
           </p>
         </div>
         <button
           type="button"
           onClick={fetchRequests}
-          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium bg-neutral-100 text-neutral-700 hover:bg-neutral-200 transition-colors"
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium bg-white/[0.06] text-neutral-300 hover:bg-white/[0.1] border border-white/[0.08] transition-colors"
         >
           <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
           Refresh
@@ -148,7 +148,7 @@ export default function AdminAccessRequestsPage() {
       </div>
 
       {/* Filter tabs */}
-      <div className="flex items-center gap-1 bg-neutral-100 rounded-lg p-1">
+      <div className="flex items-center gap-1 bg-white/[0.04] rounded-lg p-1 border border-white/[0.06]">
         {TABS.map(({ key, label }) => (
           <button
             key={key}
@@ -157,8 +157,8 @@ export default function AdminAccessRequestsPage() {
             className={cn(
               "relative px-4 py-2 rounded-md text-sm font-medium transition-all",
               filter === key
-                ? "bg-white text-neutral-900 shadow-sm"
-                : "text-neutral-500 hover:text-neutral-700"
+                ? "bg-white/[0.12] text-white shadow-sm"
+                : "text-neutral-400 hover:text-neutral-200"
             )}
           >
             {label}
@@ -173,75 +173,75 @@ export default function AdminAccessRequestsPage() {
 
       {/* Error */}
       {error && (
-        <div className="flex items-start gap-3 p-4 rounded-xl bg-red-50 border border-red-200">
-          <AlertTriangle className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
-          <p className="text-sm text-red-700">{error}</p>
+        <div className="flex items-start gap-3 p-4 rounded-xl bg-red-500/10 border border-red-500/30">
+          <AlertTriangle className="h-5 w-5 text-red-400 shrink-0 mt-0.5" />
+          <p className="text-sm text-red-300">{error}</p>
         </div>
       )}
 
       {/* Loading */}
       {loading && (
         <div className="flex justify-center py-12">
-          <Loader2 className="h-6 w-6 text-neutral-400 animate-spin" />
+          <Loader2 className="h-6 w-6 text-neutral-500 animate-spin" />
         </div>
       )}
 
       {/* Empty state */}
       {!loading && requests.length === 0 && (
-        <div className="text-center py-16 bg-white rounded-xl border border-neutral-200">
-          <Mail className="h-10 w-10 text-neutral-300 mx-auto mb-3" />
-          <p className="text-sm text-neutral-500">No {filter === "all" ? "" : filter} access requests yet</p>
+        <div className="text-center py-16 rounded-xl border border-white/[0.06] bg-white/[0.03]">
+          <Mail className="h-10 w-10 text-neutral-500 mx-auto mb-3" />
+          <p className="text-sm text-neutral-400">No {filter === "all" ? "" : filter} access requests yet</p>
         </div>
       )}
 
       {/* Table */}
       {!loading && requests.length > 0 && (
-        <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden">
+        <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-neutral-100">
-                  <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
+                <tr className="border-b border-white/[0.06]">
+                  <th className="text-left text-xs font-medium text-neutral-400 uppercase tracking-wider px-6 py-3">
                     Email
                   </th>
-                  <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
+                  <th className="text-left text-xs font-medium text-neutral-400 uppercase tracking-wider px-6 py-3">
                     Company
                   </th>
-                  <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
+                  <th className="text-left text-xs font-medium text-neutral-400 uppercase tracking-wider px-6 py-3">
                     Status
                   </th>
-                  <th className="text-left text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
+                  <th className="text-left text-xs font-medium text-neutral-400 uppercase tracking-wider px-6 py-3">
                     Submitted
                   </th>
-                  <th className="text-right text-xs font-medium text-neutral-500 uppercase tracking-wider px-6 py-3">
+                  <th className="text-right text-xs font-medium text-neutral-400 uppercase tracking-wider px-6 py-3">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100">
+              <tbody className="divide-y divide-white/[0.06]">
                 {requests.map((req) => (
-                  <tr key={req.id} className="hover:bg-neutral-50 transition-colors">
+                  <tr key={req.id} className="hover:bg-white/[0.04] transition-colors">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
-                        <Mail className="h-4 w-4 text-neutral-400 shrink-0" />
-                        <span className="text-sm font-medium text-neutral-900">{req.email}</span>
+                        <Mail className="h-4 w-4 text-neutral-500 shrink-0" />
+                        <span className="text-sm font-medium text-white">{req.email}</span>
                       </div>
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
-                        <Building2 className="h-4 w-4 text-neutral-400 shrink-0" />
-                        <span className="text-sm text-neutral-700">{req.company_name}</span>
+                        <Building2 className="h-4 w-4 text-neutral-500 shrink-0" />
+                        <span className="text-sm text-neutral-300">{req.company_name}</span>
                       </div>
                       {req.message && (
                         <div className="flex items-start gap-2 mt-1 ml-6">
-                          <MessageSquare className="h-3 w-3 text-neutral-300 mt-0.5 shrink-0" />
-                          <span className="text-xs text-neutral-400 line-clamp-1">{req.message}</span>
+                          <MessageSquare className="h-3 w-3 text-neutral-500 mt-0.5 shrink-0" />
+                          <span className="text-xs text-neutral-500 line-clamp-1">{req.message}</span>
                         </div>
                       )}
                     </td>
                     <td className="px-6 py-4">{statusBadge(req.status)}</td>
                     <td className="px-6 py-4">
-                      <span className="text-sm text-neutral-500">
+                      <span className="text-sm text-neutral-400">
                         {new Date(req.created_at).toLocaleDateString()}
                       </span>
                     </td>
@@ -252,7 +252,7 @@ export default function AdminAccessRequestsPage() {
                             type="button"
                             onClick={() => handleAction(req.id, "approve")}
                             disabled={actionLoading === req.id}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors"
                           >
                             {actionLoading === req.id ? (
                               <Loader2 className="h-3 w-3 animate-spin" />
@@ -265,7 +265,7 @@ export default function AdminAccessRequestsPage() {
                             type="button"
                             onClick={() => handleAction(req.id, "deny")}
                             disabled={actionLoading === req.id}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-neutral-100 text-neutral-700 hover:bg-neutral-200 disabled:opacity-50 transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.08] text-neutral-300 hover:bg-white/[0.12] border border-white/[0.1] disabled:opacity-50 transition-colors"
                           >
                             <XCircle className="h-3 w-3" />
                             Deny
@@ -273,7 +273,7 @@ export default function AdminAccessRequestsPage() {
                         </div>
                       )}
                       {req.status !== "pending" && req.reviewed_at && (
-                        <span className="text-xs text-neutral-400">
+                        <span className="text-xs text-neutral-500">
                           {new Date(req.reviewed_at).toLocaleDateString()}
                         </span>
                       )}
