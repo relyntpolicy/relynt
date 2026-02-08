@@ -47,7 +47,7 @@ export function Footer() {
                 alt="Relynt"
                 width={800}
                 height={224}
-                className="block h-16 sm:h-20 w-auto object-contain"
+                className="block h-32 sm:h-40 w-auto object-contain"
               />
             </Link>
           </div>
