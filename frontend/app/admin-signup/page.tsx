@@ -2,13 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 import { API_URL } from "@/lib/api-url";
 
-export default function AdminSignupPage() {
+function AdminSignupForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [email, setEmail] = useState("");
@@ -216,5 +216,40 @@ export default function AdminSignupPage() {
         </p>
       </footer>
     </main>
+  );
+}
+
+function AdminSignupFallback() {
+  return (
+    <main className="min-h-screen w-full bg-neutral-950 px-4 py-10 font-sans relative">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,var(--color-neutral-800),transparent)]" aria-hidden />
+      <div className="mx-auto max-w-md relative z-10">
+        <div className="relative overflow-hidden rounded-3xl border border-white/[0.06] bg-white/[0.03] shadow-2xl shadow-black/20 backdrop-blur-sm p-8 sm:p-10">
+          <div className="relative z-10 flex flex-col items-center justify-center py-12 text-neutral-500 text-sm">
+            Loading…
+          </div>
+        </div>
+      </div>
+      <footer className="relative z-10 flex flex-col items-center justify-center mt-10 gap-2">
+        <Image
+          src="/images/logo-full-white.svg"
+          alt="Relynt Logo"
+          width={120}
+          height={40}
+          className="opacity-80"
+        />
+        <p className="text-xs text-neutral-500">
+          &copy; {new Date().getFullYear()} Relynt. All rights reserved.
+        </p>
+      </footer>
+    </main>
+  );
+}
+
+export default function AdminSignupPage() {
+  return (
+    <Suspense fallback={<AdminSignupFallback />}>
+      <AdminSignupForm />
+    </Suspense>
   );
 }
