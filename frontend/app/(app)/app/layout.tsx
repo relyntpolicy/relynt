@@ -33,7 +33,7 @@ const NAV_ITEMS = [
   { label: "Policies", href: "/app/policies", icon: Shield },
   { label: "Receipts", href: "/app/receipts", icon: Receipt },
   { label: "Demo", href: "/app/demo", icon: Play },
-  { label: "Settings", href: "/app/settings/onboarding", icon: Settings },
+  { label: "Settings", href: "/app/settings", icon: Settings },
 ] as const;
 
 function ThemeToggle() {
@@ -97,7 +97,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
 
   const hasCheckedFirstLogin = React.useRef(false);
 
-  // Load user info and session for dashboard API
+  // Load user info and session for dashboard API (only set accessToken after backend accepts it)
   React.useEffect(() => {
     async function loadUser() {
       try {
@@ -105,26 +105,30 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) return;
 
-        setAccessToken(session.access_token);
-
         const res = await fetch(`${API_URL}/v1/auth/me`, {
           headers: { Authorization: `Bearer ${session.access_token}` },
         });
-        if (res.ok) {
-          const data = await res.json();
-          setUserInfo({
-            email: data.email,
-            display_name: data.display_name,
-            is_relynt_admin: data.is_relynt_admin,
-            organizations: data.organizations,
-          });
+        if (res.status === 401) {
+          await supabase.auth.signOut();
+          router.replace("/login");
+          return;
         }
+        if (!res.ok) return;
+
+        const data = await res.json();
+        setAccessToken(session.access_token);
+        setUserInfo({
+          email: data.email,
+          display_name: data.display_name,
+          is_relynt_admin: data.is_relynt_admin,
+          organizations: data.organizations,
+        });
       } catch {
         // Silently fail - user info is for display only
       }
     }
     loadUser();
-  }, []);
+  }, [router]);
 
   // Redirect: no orgs → no-workspace (or /admin if user is Relynt admin)
   React.useEffect(() => {
@@ -183,8 +187,18 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
   const currentOrg = userInfo?.organizations?.[0];
   const organizationId = currentOrg?.id ?? null;
 
+  const onUnauthorized = React.useCallback(async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.replace("/login");
+  }, [router]);
+
   return (
-    <AppAuthProvider accessToken={accessToken} organizationId={organizationId}>
+    <AppAuthProvider
+      accessToken={accessToken}
+      organizationId={organizationId}
+      onUnauthorized={onUnauthorized}
+    >
     <div className="flex min-h-screen bg-neutral-50 dark:bg-[#0a0a0a] transition-colors">
       {/* Mobile sidebar backdrop */}
       {sidebarOpen && (

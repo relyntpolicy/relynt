@@ -29,6 +29,11 @@ const envSchema = z.object({
   SLACK_SIGNING_SECRET: z.string().min(1).optional(),
   SLACK_CHANNEL_ID: z.string().min(1).optional(),
 
+  // Slack OAuth (for per-tenant Slack app installs)
+  SLACK_CLIENT_ID: z.string().min(1).optional(),
+  SLACK_CLIENT_SECRET: z.string().min(1).optional(),
+  SLACK_REDIRECT_URI: z.string().url().optional(),
+
   // Internal admin (optional - for manual onboarding)
   RELYNT_INTERNAL_ADMIN_KEY: z.string().min(32, 'RELYNT_INTERNAL_ADMIN_KEY must be at least 32 characters').optional(),
 
@@ -126,4 +131,26 @@ export function getAdminNotificationEmails(): string[] {
     .split(',')
     .map((e) => e.trim())
     .filter((e) => e.length > 0);
+}
+
+/**
+ * Check if Slack OAuth (per-tenant install) is configured
+ */
+export function isSlackOAuthEnabled(): boolean {
+  return !!(config.SLACK_CLIENT_ID && config.SLACK_CLIENT_SECRET && config.SLACK_SIGNING_SECRET);
+}
+
+/**
+ * Get Slack OAuth config (throws if not enabled)
+ */
+export function getSlackOAuthConfig() {
+  if (!isSlackOAuthEnabled()) {
+    throw new Error('Slack OAuth is not configured. Set SLACK_CLIENT_ID, SLACK_CLIENT_SECRET, and SLACK_SIGNING_SECRET.');
+  }
+  return {
+    clientId: config.SLACK_CLIENT_ID!,
+    clientSecret: config.SLACK_CLIENT_SECRET!,
+    signingSecret: config.SLACK_SIGNING_SECRET!,
+    redirectUri: config.SLACK_REDIRECT_URI,
+  };
 }

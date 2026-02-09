@@ -77,7 +77,7 @@ interface ApiPolicy {
 }
 
 export default function PoliciesPage() {
-  const { getDashboardHeaders } = useAppAuth();
+  const { getDashboardHeaders, onUnauthorized } = useAppAuth();
   const [policies, setPolicies] = React.useState<PolicyRow[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
@@ -93,11 +93,15 @@ export default function PoliciesPage() {
     setError(null);
     fetch(`${API_URL}/v1/dashboard/policies?limit=50&offset=0`, { headers })
       .then((res) => {
+        if (res.status === 401) {
+          onUnauthorized();
+          return null;
+        }
         if (!res.ok) throw new Error(`Failed to fetch policies: ${res.status}`);
         return res.json();
       })
-      .then((data: { policies: ApiPolicy[] }) => {
-        if (cancelled) return;
+      .then((data: { policies: ApiPolicy[] } | null) => {
+        if (cancelled || data == null) return;
         const rows: PolicyRow[] = data.policies.map((p) => {
           const ver = p.active_version ?? p.latest_version;
           const status: PolicyStatus = p.is_active
@@ -124,7 +128,7 @@ export default function PoliciesPage() {
     return () => {
       cancelled = true;
     };
-  }, [getDashboardHeaders]);
+  }, [getDashboardHeaders, onUnauthorized]);
 
   return (
     <div className="space-y-8">

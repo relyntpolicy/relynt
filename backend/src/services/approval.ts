@@ -1,5 +1,5 @@
 import { supabaseAdmin } from '../lib/supabase.js';
-import { buildApprovalMessage, postSlackMessage } from './slack.js';
+import { buildApprovalMessage, postSlackMessage, getOrgSlackConfig } from './slack.js';
 import type { RiskLevel } from '../types/index.js';
 
 export interface CreateApprovalInput {
@@ -88,38 +88,44 @@ export async function createApproval(input: CreateApprovalInput): Promise<Approv
     throw new Error(`Failed to create approval: ${approvalError?.message ?? 'Unknown error'}`);
   }
 
-  // Try to post Slack message
+  // Try to post Slack message using per-tenant config
   let slackMessageTs: string | undefined;
   try {
-    // Build the Slack message
-    const slackMessage = buildApprovalMessage(
-      {
-        agent_id: input.agentId,
-        instance_id: 'approval',
-        action: input.action,
-        resource: input.resource,
-        payload: input.payload,
-      },
-      input.riskLevel,
-      input.reason,
-      approval.id
-    );
+    const slackConfig = await getOrgSlackConfig(input.organizationId);
 
-    const slackResult = await postSlackMessage(slackMessage);
+    if (slackConfig && slackConfig.approvalsEnabled) {
+      const slackMessage = buildApprovalMessage(
+        {
+          agent_id: input.agentId,
+          instance_id: 'approval',
+          action: input.action,
+          resource: input.resource,
+          payload: input.payload,
+        },
+        input.riskLevel,
+        input.reason,
+        approval.id,
+        slackConfig.channelId
+      );
 
-    if (slackResult.ok && slackResult.ts) {
-      slackMessageTs = slackResult.ts;
+      const slackResult = await postSlackMessage(slackMessage, slackConfig.botToken);
 
-      // Update approval with Slack message reference
-      await supabaseAdmin
-        .from('approvals')
-        .update({
-          slack_message_ts: slackResult.ts,
-          slack_channel_id: slackMessage.channel,
-        })
-        .eq('id', approval.id);
+      if (slackResult.ok && slackResult.ts) {
+        slackMessageTs = slackResult.ts;
+
+        // Update approval with Slack message reference
+        await supabaseAdmin
+          .from('approvals')
+          .update({
+            slack_message_ts: slackResult.ts,
+            slack_channel_id: slackMessage.channel,
+          })
+          .eq('id', approval.id);
+      } else {
+        console.error('[Approval] Slack message not posted; check [Slack] log above for reason.');
+      }
     } else {
-      console.error('[Approval] Slack message not posted; check [Slack] log above for reason.');
+      console.warn(`[Approval] Slack not configured or disabled for org ${input.organizationId}, skipping notification`);
     }
   } catch (err) {
     // Log but don't fail - approval is created, Slack is optional
@@ -315,13 +321,21 @@ export async function processApprovalDecision(
     };
   }
 
-  // Get policy version from related receipt if exists
+  // Get policy version from related receipt and update its decision
+  const receiptDecision = decision === 'approved' ? 'allow' : 'deny';
   const { data: pendingReceipt } = await supabaseAdmin
     .from('receipts')
-    .select('policy_version')
+    .select('id, policy_version')
     .eq('approval_id', approvalId)
     .eq('decision', 'pending_approval')
     .single();
+
+  if (pendingReceipt) {
+    await supabaseAdmin
+      .from('receipts')
+      .update({ decision: receiptDecision })
+      .eq('id', pendingReceipt.id);
+  }
 
   return {
     success: true,

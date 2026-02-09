@@ -76,7 +76,7 @@ const STATS_CONFIG = [
 ] as const;
 
 export default function DashboardOverviewPage() {
-  const { getDashboardHeaders } = useAppAuth();
+  const { getDashboardHeaders, onUnauthorized } = useAppAuth();
   const [summary, setSummary] = React.useState<Summary | null>(null);
   const [activity, setActivity] = React.useState<ActivityItem[]>([]);
   const [loading, setLoading] = React.useState(true);
@@ -95,6 +95,10 @@ export default function DashboardOverviewPage() {
           fetch(`${API_URL}/v1/dashboard/receipts?limit=5&offset=0`, { headers }),
         ]);
 
+        if (summaryRes.status === 401 || receiptsRes.status === 401) {
+          onUnauthorized();
+          return;
+        }
         if (!summaryRes.ok) throw new Error(`Failed to fetch summary: ${summaryRes.status}`);
         const summaryData = await summaryRes.json();
         setSummary(summaryData.summary ?? null);
@@ -123,7 +127,7 @@ export default function DashboardOverviewPage() {
     fetchData();
     const interval = setInterval(fetchData, 30000);
     return () => clearInterval(interval);
-  }, [getDashboardHeaders]);
+  }, [getDashboardHeaders, onUnauthorized]);
 
   if (loading && !summary) {
     return (

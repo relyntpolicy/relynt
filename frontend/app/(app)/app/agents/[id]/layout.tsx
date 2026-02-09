@@ -34,7 +34,7 @@ export default function AgentDetailLayout({
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
-  const { getDashboardHeaders } = useAppAuth();
+  const { getDashboardHeaders, onUnauthorized } = useAppAuth();
 
   const fetchAgent = React.useCallback(async () => {
     const headers = getDashboardHeaders();
@@ -48,6 +48,10 @@ export default function AgentDetailLayout({
         { headers }
       );
 
+      if (response.status === 401) {
+        onUnauthorized();
+        return;
+      }
       if (!response.ok) {
         if (response.status === 404) throw new Error("Agent not found");
         throw new Error(`Failed to fetch agent: ${response.status}`);
@@ -61,7 +65,7 @@ export default function AgentDetailLayout({
     } finally {
       setLoading(false);
     }
-  }, [agentId, getDashboardHeaders]);
+  }, [agentId, getDashboardHeaders, onUnauthorized]);
 
   React.useEffect(() => {
     fetchAgent();

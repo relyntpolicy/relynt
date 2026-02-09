@@ -13,12 +13,12 @@ import {
   Receipt,
   ChevronDown,
   ChevronUp,
+  MessageSquare,
 } from "lucide-react";
 
 interface FlowDiagramProps {
   className?: string;
   defaultExpanded?: boolean;
-  /** When true, approval node shows "Slack Approval" instead of "Approval UI" */
   approvalLabel?: string;
 }
 
@@ -65,10 +65,10 @@ const flowNodes = {
     icon: Zap,
     color: "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/30",
   },
-  approval: {
-    label: "Approval UI",
+  slack: {
+    label: "Slack",
     description: "Human decision",
-    icon: Clock,
+    icon: MessageSquare,
     color: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30",
   },
   receipt: {
@@ -93,12 +93,7 @@ function FlowNode({
   const label = labelOverride ?? node.label;
 
   return (
-    <div
-      className={cn(
-        "flex flex-col items-center",
-        size === "sm" ? "gap-1" : "gap-2"
-      )}
-    >
+    <div className={cn("flex flex-col items-center", size === "sm" ? "gap-1" : "gap-1.5")}>
       <div
         className={cn(
           "rounded-xl border-2 flex items-center justify-center",
@@ -112,7 +107,7 @@ function FlowNode({
         <p
           className={cn(
             "font-semibold text-neutral-900 dark:text-white",
-            size === "sm" ? "text-xs" : "text-sm"
+            size === "sm" ? "text-[11px]" : "text-sm"
           )}
         >
           {label}
@@ -130,66 +125,29 @@ function FlowNode({
   );
 }
 
-function Arrow({
-  direction = "right",
-  className,
-}: {
-  direction?: "right" | "down";
-  className?: string;
-}) {
+function HArrow() {
   return (
-    <div className={cn("flex items-center justify-center", className)}>
-      {direction === "right" ? (
-        <svg
-          className="w-8 h-4 text-neutral-300 dark:text-neutral-600"
-          viewBox="0 0 32 16"
-          fill="none"
-        >
-          <path
-            d="M0 8h28M28 8l-6-6M28 8l-6 6"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ) : (
-        <svg
-          className="w-4 h-8 text-neutral-300 dark:text-neutral-600"
-          viewBox="0 0 16 32"
-          fill="none"
-        >
-          <path
-            d="M8 0v28M8 28l-6-6M8 28l6-6"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )}
+    <div className="flex items-center px-1">
+      <div className="w-6 h-px bg-neutral-300 dark:bg-neutral-600" />
+      <div className="w-0 h-0 border-t-[4px] border-t-transparent border-b-[4px] border-b-transparent border-l-[6px] border-l-neutral-300 dark:border-l-neutral-600" />
     </div>
   );
 }
 
-function BranchConnector() {
+function VArrow({ className }: { className?: string }) {
   return (
-    <div className="flex items-center justify-center py-2">
-      <svg
-        className="w-full h-12 text-neutral-300 dark:text-neutral-600"
-        viewBox="0 0 300 48"
-        fill="none"
-        preserveAspectRatio="xMidYMid meet"
-      >
-        {/* Center line down */}
-        <path d="M150 0v12" stroke="currentColor" strokeWidth="2" />
-        {/* Horizontal line */}
-        <path d="M50 12h200" stroke="currentColor" strokeWidth="2" />
-        {/* Three lines down to decisions */}
-        <path d="M50 12v24M50 36l-4-4M50 36l4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <path d="M150 12v24M150 36l-4-4M150 36l4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <path d="M250 12v24M250 36l-4-4M250 36l4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      </svg>
+    <div className={cn("flex flex-col items-center", className)}>
+      <div className="h-4 w-px bg-neutral-300 dark:bg-neutral-600" />
+      <div className="w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[6px] border-t-neutral-300 dark:border-t-neutral-600" />
+    </div>
+  );
+}
+
+/** Vertical line only (no arrowhead) */
+function VLine({ className }: { className?: string }) {
+  return (
+    <div className={cn("flex justify-center", className)}>
+      <div className="h-4 w-px bg-neutral-300 dark:bg-neutral-600" />
     </div>
   );
 }
@@ -230,49 +188,62 @@ export function FlowDiagram({ className, defaultExpanded = true, approvalLabel }
       {isExpanded && (
         <div className="px-6 pb-6 pt-2">
           <div className="bg-neutral-50 dark:bg-neutral-800/30 rounded-lg p-6 overflow-x-auto">
-            {/* Top row: Agent -> Gateway -> Policy */}
-            <div className="flex items-center justify-center gap-4 mb-4">
+            {/* ── Top row: Agent → Gateway → Policy ── */}
+            <div className="flex items-center justify-center gap-1">
               <FlowNode type="agent" />
-              <Arrow direction="right" />
+              <HArrow />
               <FlowNode type="gateway" />
-              <Arrow direction="right" />
+              <HArrow />
               <FlowNode type="policy" />
             </div>
 
-            {/* Branch connector */}
-            <BranchConnector />
+            {/* ── Branch: vertical line from Policy, then horizontal spread ── */}
+            <VLine className="my-0" />
 
-            {/* Decision row */}
-            <div className="flex items-start justify-around gap-4 mb-4">
-              <div className="flex-1 flex flex-col items-center">
+            {/* Horizontal rail with three drops */}
+            <div className="relative mx-auto" style={{ maxWidth: 480 }}>
+              {/* Horizontal line across all three columns */}
+              <div className="absolute top-0 left-[16.67%] right-[16.67%] h-px bg-neutral-300 dark:bg-neutral-600" />
+              {/* Three vertical drops with arrowheads */}
+              <div className="flex justify-between">
+                <div className="flex-1 flex justify-center">
+                  <VArrow />
+                </div>
+                <div className="flex-1 flex justify-center">
+                  <VArrow />
+                </div>
+                <div className="flex-1 flex justify-center">
+                  <VArrow />
+                </div>
+              </div>
+            </div>
+
+            {/* ── Three outcome columns ── */}
+            <div className="flex justify-between mx-auto" style={{ maxWidth: 480 }}>
+              {/* ALLOW path */}
+              <div className="flex-1 flex flex-col items-center gap-0">
                 <FlowNode type="allow" size="sm" />
-                <Arrow direction="down" className="my-2" />
+                <VArrow />
                 <FlowNode type="connector" size="sm" />
-                <Arrow direction="down" className="my-2" />
+                <VArrow />
                 <FlowNode type="receipt" size="sm" />
               </div>
 
-              <div className="flex-1 flex flex-col items-center">
+              {/* PENDING → Approval path */}
+              <div className="flex-1 flex flex-col items-center gap-0">
                 <FlowNode type="pending" size="sm" />
-                <Arrow direction="down" className="my-2" />
-                <FlowNode type="approval" size="sm" labelOverride={approvalLabel} />
-                <Arrow direction="down" className="my-2" />
-                <div className="text-xs text-neutral-500 dark:text-neutral-400 text-center">
-                  Decision
-                </div>
-                <Arrow direction="down" className="my-1" />
-                <div className="flex items-center gap-4">
-                  <div className="flex flex-col items-center">
-                    <FlowNode type="connector" size="sm" />
-                    <Arrow direction="down" className="my-1" />
-                    <FlowNode type="receipt" size="sm" />
-                  </div>
-                </div>
+                <VArrow />
+                <FlowNode type="slack" size="sm" labelOverride={approvalLabel ?? "Slack"} />
+                <VArrow />
+                <FlowNode type="connector" size="sm" labelOverride="Execute" />
+                <VArrow />
+                <FlowNode type="receipt" size="sm" />
               </div>
 
-              <div className="flex-1 flex flex-col items-center">
+              {/* DENY path */}
+              <div className="flex-1 flex flex-col items-center gap-0">
                 <FlowNode type="deny" size="sm" />
-                <Arrow direction="down" className="my-2" />
+                <VArrow />
                 <FlowNode type="receipt" size="sm" />
               </div>
             </div>

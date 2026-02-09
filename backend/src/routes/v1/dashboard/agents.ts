@@ -314,7 +314,7 @@ const agentsRoutes: FastifyPluginAsync = async (fastify) => {
     Body?: { idempotency_key?: string };
   }>(
     '/:id/test-request',
-    { preHandler: [requireAuth, requireOrg] },
+    { preHandler: [requireAuth, requireOrg, requireRole('admin')] },
     async (request, reply) => {
       const { id: agentId } = uuidParamSchema.parse(request.params);
       const body = (request.body || {}) as { idempotency_key?: string };

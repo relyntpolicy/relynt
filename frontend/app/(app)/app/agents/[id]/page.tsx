@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import { cn } from "@/lib/cn";
 import {
   Key,
@@ -9,6 +11,8 @@ import {
   Calendar,
   ShieldCheck,
   ShieldOff,
+  RotateCcw,
+  Activity,
 } from "lucide-react";
 import { useAgent } from "./agent-context";
 
@@ -20,6 +24,25 @@ function formatDate(timestamp: string) {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+function RelativeTime({ timestamp }: { timestamp: string }) {
+  const diff = Date.now() - new Date(timestamp).getTime();
+  const minutes = Math.floor(diff / 60000);
+  const hours = Math.floor(diff / 3600000);
+  const days = Math.floor(diff / 86400000);
+
+  let text: string;
+  if (minutes < 1) text = "just now";
+  else if (minutes < 60) text = `${minutes}m ago`;
+  else if (hours < 24) text = `${hours}h ago`;
+  else text = `${days}d ago`;
+
+  return (
+    <span title={formatDate(timestamp)} className="text-xs text-neutral-500">
+      {text}
+    </span>
+  );
 }
 
 function CopyInline({ text }: { text: string }) {
@@ -43,6 +66,8 @@ function CopyInline({ text }: { text: string }) {
 
 export default function AgentOverviewPage() {
   const { agent } = useAgent();
+  const params = useParams();
+  const agentId = params.id as string;
 
   if (!agent) return null;
 
@@ -108,18 +133,38 @@ export default function AgentOverviewPage() {
             "bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800"
           )}
         >
-          <h2 className="text-base font-semibold text-neutral-900 dark:text-white mb-4">
-            Credentials
-          </h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-base font-semibold text-neutral-900 dark:text-white">
+              Credentials
+            </h2>
+            <Link
+              href={`/app/agents/${agentId}/integration`}
+              className={cn(
+                "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg",
+                "text-xs font-medium",
+                "bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300",
+                "hover:bg-neutral-200 dark:hover:bg-neutral-700",
+                "transition-colors"
+              )}
+            >
+              <RotateCcw className="h-3 w-3" />
+              Rotate
+            </Link>
+          </div>
+
           {activeCredentials.length === 0 ? (
             <div className="text-center py-6">
               <Key className="h-8 w-8 text-neutral-300 dark:text-neutral-700 mx-auto" />
               <p className="mt-2 text-sm text-neutral-500">
                 No active credentials
               </p>
-              <p className="text-xs text-neutral-400 mt-1">
-                Go to the Integration tab to rotate credentials.
-              </p>
+              <Link
+                href={`/app/agents/${agentId}/integration`}
+                className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition-colors"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Generate a credential on the Integration tab
+              </Link>
             </div>
           ) : (
             <div className="space-y-3">
@@ -127,21 +172,37 @@ export default function AgentOverviewPage() {
                 <div
                   key={cred.id}
                   className={cn(
-                    "flex items-center gap-3 p-3 rounded-lg",
+                    "p-3 rounded-lg",
                     "bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-100 dark:border-neutral-800"
                   )}
                 >
-                  <ShieldCheck className="h-4 w-4 text-emerald-500 flex-shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-neutral-900 dark:text-white">
-                      {cred.name}
-                    </p>
-                    <p className="text-xs text-neutral-500 mt-0.5">
-                      Created {formatDate(cred.created_at)}
-                      {cred.expires_at && (
-                        <> · Expires {formatDate(cred.expires_at)}</>
+                  <div className="flex items-center gap-3">
+                    <ShieldCheck className="h-4 w-4 text-emerald-500 flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-neutral-900 dark:text-white">
+                        {cred.name}
+                      </p>
+                      <p className="text-xs text-neutral-500 mt-0.5">
+                        Created {formatDate(cred.created_at)}
+                        {cred.expires_at && (
+                          <> &middot; Expires {formatDate(cred.expires_at)}</>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                  {/* Credential metadata */}
+                  <div className="mt-2 pt-2 border-t border-neutral-100 dark:border-neutral-700/50 flex items-center gap-4">
+                    <div className="flex items-center gap-1.5">
+                      <Activity className="h-3 w-3 text-neutral-400" />
+                      <span className="text-xs text-neutral-400">Last used:</span>
+                      {cred.last_used_at ? (
+                        <RelativeTime timestamp={cred.last_used_at} />
+                      ) : (
+                        <span className="text-xs text-neutral-400 italic">
+                          never
+                        </span>
                       )}
-                    </p>
+                    </div>
                   </div>
                 </div>
               ))}

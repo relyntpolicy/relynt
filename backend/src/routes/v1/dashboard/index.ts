@@ -3,9 +3,11 @@ import agentsRoutes from './agents.js';
 import policiesRoutes from './policies.js';
 import receiptsRoutes from './receipts.js';
 import connectorsRoutes from './connectors.js';
+import slackSettingsRoutes from './slack.js';
+import demoRoutes from './demo.js';
 import { requireAuth, requireOrg, getCurrentOrgId } from '../../../plugins/auth.js';
 import { supabaseAdmin } from '../../../lib/supabase.js';
-import { isSlackEnabled } from '../../../config.js';
+
 
 /**
  * Dashboard API routes
@@ -157,7 +159,18 @@ const dashboardRoutes: FastifyPluginAsync = async (fastify) => {
         hasCredential = !!(creds && creds.length > 0);
       }
 
-      const slackDone = isSlackEnabled();
+      // Check Slack: channel configured + approvals enabled
+      // All tenants share the global Relynt Slack App — no per-tenant install required.
+      const { data: slackSettings } = await supabaseAdmin
+        .from('organization_slack_settings')
+        .select('approvals_enabled, slack_channel_id')
+        .eq('organization_id', orgId)
+        .maybeSingle();
+
+      const slackConnected = !!(
+        slackSettings?.slack_channel_id &&
+        slackSettings?.approvals_enabled
+      );
 
       const checklist = {
         organization: {
@@ -165,6 +178,12 @@ const dashboardRoutes: FastifyPluginAsync = async (fastify) => {
           label: 'Organization created',
           detail: 'Your workspace is set up',
           href: '/app',
+        },
+        slack: {
+          done: slackConnected,
+          label: 'Slack connected',
+          detail: slackConnected ? 'Workspace connected and channel configured' : 'Connect Slack for approval notifications',
+          href: '/app/settings/slack',
         },
         agent: {
           done: agentsCount > 0,
@@ -189,11 +208,6 @@ const dashboardRoutes: FastifyPluginAsync = async (fastify) => {
           label: 'Connector configured',
           detail: connectorsCount > 0 ? `${connectorsCount} connector(s)` : 'Set up a tool connector',
           href: '/app/policies',
-        },
-        slack: {
-          done: slackDone,
-          label: 'Slack connected',
-          detail: slackDone ? 'Channel configured' : 'Optional: set Slack for approvals',
         },
         test_request: {
           done: receiptsCount > 0,
@@ -222,6 +236,8 @@ const dashboardRoutes: FastifyPluginAsync = async (fastify) => {
   await fastify.register(policiesRoutes, { prefix: '/policies' });
   await fastify.register(receiptsRoutes, { prefix: '/receipts' });
   await fastify.register(connectorsRoutes, { prefix: '/connectors' });
+  await fastify.register(slackSettingsRoutes, { prefix: '/slack' });
+  await fastify.register(demoRoutes, { prefix: '/demo' });
 };
 
 export default dashboardRoutes;
