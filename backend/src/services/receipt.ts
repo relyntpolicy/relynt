@@ -2,6 +2,8 @@ import crypto from 'node:crypto';
 import { supabaseAdmin } from '../lib/supabase.js';
 import { config } from '../config.js';
 import type { Decision, RiskLevel } from '../types/index.js';
+import { hashPayload } from './hash.js';
+export { hashPayload } from './hash.js';
 
 /**
  * Receipt data structure (matches database schema)
@@ -50,14 +52,6 @@ export interface CreateReceiptInput {
  */
 export function generateReceiptId(): string {
   return crypto.randomUUID();
-}
-
-/**
- * Hash a payload for integrity verification
- */
-export function hashPayload(payload: Record<string, unknown>): string {
-  const canonical = JSON.stringify(payload, Object.keys(payload).sort());
-  return crypto.createHash('sha256').update(canonical).digest('hex');
 }
 
 /**
@@ -242,18 +236,24 @@ export async function getReceiptById(receiptId: string): Promise<ReceiptData | n
 }
 
 /**
- * Find existing receipt by idempotency key
+ * Find existing receipt by idempotency key, scoped to organization and agent.
  */
 export async function findReceiptByIdempotencyKey(
   organizationId: string,
-  idempotencyKey: string
+  idempotencyKey: string,
+  agentId?: string,
 ): Promise<ReceiptData | null> {
-  const { data, error } = await supabaseAdmin
+  let query = supabaseAdmin
     .from('receipts')
     .select('*')
     .eq('organization_id', organizationId)
-    .eq('idempotency_key', idempotencyKey)
-    .single();
+    .eq('idempotency_key', idempotencyKey);
+
+  if (agentId) {
+    query = query.eq('agent_id', agentId);
+  }
+
+  const { data, error } = await query.order('created_at', { ascending: true }).limit(1).single();
 
   if (error) {
     if (error.code === 'PGRST116') return null;

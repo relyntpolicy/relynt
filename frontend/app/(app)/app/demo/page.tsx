@@ -18,17 +18,13 @@ import {
 import { FlowDiagram } from "@/components/demo/FlowDiagram";
 import { SlackSimulator, type PendingApproval } from "@/components/demo/SlackSimulator";
 import { SlackLiveStatus } from "@/components/demo/SlackLiveStatus";
-import { CrmStatePanel } from "@/components/demo/CrmStatePanel";
 import { DiffViewer, InlineDiff } from "@/components/demo/DiffViewer";
-
-// Demo configuration
-const DEMO_AGENT_ID = "de000000-0000-4000-a000-000000000002";
-// Credential derived from SHA256 of agent ID (first 32 chars) — fallback if backend doesn't return one
-const DEMO_CREDENTIAL = "rlyt_demo_64621d12859f694142ca2e423a638d6a";
-const DEMO_CREDENTIAL_STORAGE_KEY = "relynt_demo_credential";
+import { useAppAuth } from "../auth-context";
 
 import { API_URL } from "@/lib/api-url";
-const ADMIN_KEY = process.env.NEXT_PUBLIC_ADMIN_KEY || "dev-admin-key-change-me";
+
+const DEMO_CREDENTIAL_STORAGE_KEY = "relynt_demo_credential";
+const DEMO_AGENT_ID_STORAGE_KEY = "relynt_demo_agent_id";
 
 type DemoStatus = "idle" | "loading" | "success" | "error";
 type Decision = "allow" | "deny" | "pending_approval";
@@ -136,27 +132,31 @@ const decisionConfig = {
 } as const;
 
 export default function DemoPage() {
+  const { getDashboardHeaders, onUnauthorized } = useAppAuth();
+
   const [setupStatus, setSetupStatus] = React.useState<DemoStatus>("idle");
   const [setupMessage, setSetupMessage] = React.useState<string>("");
-  /** Credential from Setup Demo response; used for Run Action. Persisted in sessionStorage so it survives refresh. */
+
+  // Demo agent ID and credential from bootstrap (per-tenant)
+  const [demoAgentId, setDemoAgentId] = React.useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    try { return sessionStorage.getItem(DEMO_AGENT_ID_STORAGE_KEY); } catch { return null; }
+  });
   const [demoCredential, setDemoCredential] = React.useState<string | null>(() => {
     if (typeof window === "undefined") return null;
-    try {
-      return sessionStorage.getItem(DEMO_CREDENTIAL_STORAGE_KEY);
-    } catch {
-      return null;
-    }
+    try { return sessionStorage.getItem(DEMO_CREDENTIAL_STORAGE_KEY); } catch { return null; }
   });
+
   const [actionResults, setActionResults] = React.useState<Record<string, ActionResult>>({});
   const [actionLoading, setActionLoading] = React.useState<Record<string, boolean>>({});
 
-  const persistDemoCredential = React.useCallback((cred: string) => {
+  const persistDemo = React.useCallback((agentId: string, cred: string) => {
+    setDemoAgentId(agentId);
     setDemoCredential(cred);
     try {
+      sessionStorage.setItem(DEMO_AGENT_ID_STORAGE_KEY, agentId);
       sessionStorage.setItem(DEMO_CREDENTIAL_STORAGE_KEY, cred);
-    } catch {
-      // ignore
-    }
+    } catch { /* ignore */ }
   }, []);
 
   // Pending approvals state
@@ -167,103 +167,79 @@ export default function DemoPage() {
   const [slackStatus, setSlackStatus] = React.useState<{ enabled: boolean; channel_id?: string }>({ enabled: false });
   const [crmRefreshTrigger, setCrmRefreshTrigger] = React.useState(0);
 
-  // Fetch pending approvals
+  // Fetch pending approvals (dashboard auth)
   const fetchPendingApprovals = React.useCallback(async () => {
     try {
-      const response = await fetch(`${API_URL}/internal/demo/approvals/pending`, {
-        headers: {
-          "X-Admin-Key": ADMIN_KEY,
-        },
-      });
-
+      const headers = getDashboardHeaders();
+      const response = await fetch(`${API_URL}/v1/dashboard/demo/approvals/pending`, { headers });
+      if (response.status === 401) { onUnauthorized(); return; }
       if (response.ok) {
         const data = await response.json();
         setPendingApprovals(data.approvals || []);
       }
-    } catch {
-      // Silently fail for polling
-    }
-  }, []);
+    } catch { /* silently fail for polling */ }
+  }, [getDashboardHeaders, onUnauthorized]);
 
   // Poll for pending approvals when setup is complete
   React.useEffect(() => {
     if (setupStatus !== "success") return;
-
-    // Initial fetch
     fetchPendingApprovals();
-
-    // Start polling
     setIsPolling(true);
     const interval = setInterval(fetchPendingApprovals, 5000);
-
-    return () => {
-      setIsPolling(false);
-      clearInterval(interval);
-    };
+    return () => { setIsPolling(false); clearInterval(interval); };
   }, [setupStatus, fetchPendingApprovals]);
 
-  // Fetch Slack status when setup succeeds (for real Slack vs simulator)
+  // Fetch Slack status when setup succeeds
   React.useEffect(() => {
     if (setupStatus !== "success") return;
     let cancelled = false;
-    fetch(`${API_URL}/internal/demo/slack-status`, {
-      headers: { "X-Admin-Key": ADMIN_KEY },
-    })
+    const headers = getDashboardHeaders();
+    fetch(`${API_URL}/v1/dashboard/demo/slack-status`, { headers })
       .then((r) => r.ok ? r.json() : { enabled: false })
       .then((data) => { if (!cancelled) setSlackStatus({ enabled: !!data.enabled, channel_id: data.channel_id }); })
       .catch(() => { if (!cancelled) setSlackStatus({ enabled: false }); });
     return () => { cancelled = true; };
-  }, [setupStatus]);
+  }, [setupStatus, getDashboardHeaders]);
 
   const pollApprovalStatus = React.useCallback(async (approvalId: string) => {
-    const res = await fetch(`${API_URL}/internal/demo/approvals/${approvalId}`, {
-      headers: { "X-Admin-Key": ADMIN_KEY },
-    });
+    const headers = getDashboardHeaders();
+    const res = await fetch(`${API_URL}/v1/dashboard/demo/approvals/${approvalId}`, { headers });
     if (!res.ok) throw new Error("Failed to fetch");
     const data = await res.json();
     return { status: data.status, decided_by: data.decided_by, decided_at: data.decided_at };
-  }, []);
+  }, [getDashboardHeaders]);
 
   const handleSetup = async () => {
     setSetupStatus("loading");
     setSetupMessage("");
-    // Clear any old credential so Run Action uses the one from this setup
+    setDemoAgentId(null);
     setDemoCredential(null);
     try {
       sessionStorage.removeItem(DEMO_CREDENTIAL_STORAGE_KEY);
-    } catch {
-      /* ignore */
-    }
+      sessionStorage.removeItem(DEMO_AGENT_ID_STORAGE_KEY);
+    } catch { /* ignore */ }
 
     try {
-      const response = await fetch(`${API_URL}/internal/demo/bootstrap`, {
+      const headers = getDashboardHeaders();
+      const response = await fetch(`${API_URL}/v1/dashboard/demo/bootstrap`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Admin-Key": ADMIN_KEY,
-        },
+        headers: { ...headers, "Content-Type": "application/json" },
         body: JSON.stringify({
           fake_crm_url: process.env.NEXT_PUBLIC_FAKE_CRM_URL || "http://localhost:4000",
         }),
       });
 
+      if (response.status === 401) { onUnauthorized(); return; }
       const data = await response.json();
 
       if (data.success) {
         setSetupStatus("success");
-        setSetupMessage(
-          data.already_existed
-            ? "Demo tenant already configured"
-            : "Demo tenant created successfully"
-        );
-        // Use credential from backend so Run Action succeeds (backend always returns it for demo)
-        if (data.agent_credential) {
-          persistDemoCredential(data.agent_credential);
+        setSetupMessage("Demo environment ready");
+        if (data.agent_id && data.agent_credential) {
+          persistDemo(data.agent_id, data.agent_credential);
         }
-        // Clear previous results when re-setting up
         setActionResults({});
         setApprovalResults({});
-        // Fetch pending approvals immediately
         fetchPendingApprovals();
       } else {
         setSetupStatus("error");
@@ -276,15 +252,15 @@ export default function DemoPage() {
   };
 
   const handleAction = async (action: DemoAction) => {
+    if (!demoAgentId || !demoCredential) return;
     setActionLoading((prev) => ({ ...prev, [action.id]: true }));
 
-    const credential = demoCredential ?? DEMO_CREDENTIAL;
     try {
       const response = await fetch(`${API_URL}/v1/agent-tool-call`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${DEMO_AGENT_ID}:${credential}`,
+          Authorization: `Bearer ${demoAgentId}:${demoCredential}`,
         },
         body: JSON.stringify(action.payload),
       });
@@ -324,18 +300,14 @@ export default function DemoPage() {
     setApprovalLoading((prev) => ({ ...prev, [approvalId]: true }));
 
     try {
-      const response = await fetch(`${API_URL}/internal/demo/approvals/${approvalId}/decide`, {
+      const headers = getDashboardHeaders();
+      const response = await fetch(`${API_URL}/v1/dashboard/demo/approvals/${approvalId}/decide`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Admin-Key": ADMIN_KEY,
-        },
-        body: JSON.stringify({
-          decision,
-          decided_by: "Demo User",
-        }),
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ decision, decided_by: "Demo User" }),
       });
 
+      if (response.status === 401) { onUnauthorized(); return; }
       const data = await response.json();
 
       setApprovalResults((prev) => ({
@@ -349,7 +321,6 @@ export default function DemoPage() {
         },
       }));
 
-      // Remove from pending list after a short delay
       if (data.success !== false) {
         setCrmRefreshTrigger((t) => t + 1);
         setTimeout(() => {
@@ -376,16 +347,12 @@ export default function DemoPage() {
         `${process.env.NEXT_PUBLIC_FAKE_CRM_URL || "http://localhost:4000"}/reset`,
         {
           method: "POST",
-          headers: {
-            "X-API-Key": "demo-api-key-12345",
-          },
+          headers: { "X-API-Key": "demo-api-key-12345" },
         }
       );
       setActionResults({});
       setApprovalResults({});
-    } catch {
-      // Ignore errors
-    }
+    } catch { /* Ignore errors */ }
   };
 
   return (
@@ -399,11 +366,11 @@ export default function DemoPage() {
           Demo Mode
         </h1>
         <p className="mt-1 text-neutral-500 dark:text-neutral-400">
-          Experience Relynt&apos;s authorization flow with real Slack approvals and live CRM state.
+          Experience Relynt&apos;s authorization flow with your Slack channel and live CRM state.
         </p>
       </div>
 
-      {/* Status bar: Backend / CRM / Slack */}
+      {/* Status bar: Backend / Slack */}
       {setupStatus === "success" && (
         <div className="flex flex-wrap items-center gap-4 px-4 py-2 rounded-lg bg-neutral-100 dark:bg-neutral-800/50 border border-neutral-200 dark:border-neutral-700">
           <span className="flex items-center gap-1.5 text-sm text-neutral-600 dark:text-neutral-300">
@@ -436,7 +403,7 @@ export default function DemoPage() {
               1. Setup Demo Environment
             </h2>
             <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-              Bootstrap the demo tenant with pre-configured agent, policy, and connector.
+              Creates a demo agent, policy, and connector within your organization.
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -661,7 +628,7 @@ export default function DemoPage() {
                               </p>
                             )}
 
-                            {/* CRM / tool response (DiffViewer when object) */}
+                            {/* CRM / tool response */}
                             {result.tool_response && (
                               <div className="mt-2">
                                 <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400 mb-1.5">
@@ -817,13 +784,82 @@ export default function DemoPage() {
         {setupStatus === "success" && (
           <div className="lg:col-span-1">
             <div className="lg:sticky lg:top-4">
-              <CrmStatePanel
+              <CrmStatePanelDashboard
                 apiUrl={API_URL}
-                adminKey={ADMIN_KEY}
+                getDashboardHeaders={getDashboardHeaders}
                 refreshTrigger={crmRefreshTrigger}
                 className="rounded-xl border border-neutral-200 dark:border-neutral-800 overflow-hidden bg-white dark:bg-neutral-900"
               />
             </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Wrapper for CrmStatePanel that uses dashboard auth instead of admin key
+function CrmStatePanelDashboard({
+  apiUrl,
+  getDashboardHeaders,
+  refreshTrigger,
+  className,
+}: {
+  apiUrl: string;
+  getDashboardHeaders: () => Record<string, string>;
+  refreshTrigger: number;
+  className?: string;
+}) {
+  const [deals, setDeals] = React.useState<unknown[] | null>(null);
+  const [loading, setLoading] = React.useState(true);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    const headers = getDashboardHeaders();
+    fetch(`${apiUrl}/v1/dashboard/demo/crm-state`, { headers })
+      .then((r) => r.ok ? r.json() : null)
+      .then((data) => {
+        if (!cancelled) {
+          setDeals(Array.isArray(data) ? data : data?.deals ?? null);
+          setLoading(false);
+        }
+      })
+      .catch(() => { if (!cancelled) { setDeals(null); setLoading(false); } });
+    return () => { cancelled = true; };
+  }, [apiUrl, getDashboardHeaders, refreshTrigger]);
+
+  return (
+    <div className={className}>
+      <div className="px-4 py-3 border-b border-neutral-200 dark:border-neutral-800">
+        <h3 className="text-sm font-semibold text-neutral-900 dark:text-white">
+          Live CRM State
+        </h3>
+      </div>
+      <div className="p-4">
+        {loading ? (
+          <div className="flex items-center justify-center py-8">
+            <Loader2 className="h-5 w-5 animate-spin text-neutral-400" />
+          </div>
+        ) : !deals ? (
+          <p className="text-xs text-neutral-400 text-center py-4">CRM unavailable</p>
+        ) : deals.length === 0 ? (
+          <p className="text-xs text-neutral-400 text-center py-4">No deals</p>
+        ) : (
+          <div className="space-y-3">
+            {deals.map((deal: unknown, i: number) => {
+              const d = deal as Record<string, unknown>;
+              return (
+                <div key={String(d.id ?? i)} className="p-3 rounded-lg bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200 dark:border-neutral-700">
+                  <p className="text-sm font-medium text-neutral-900 dark:text-white">{String(d.name ?? d.id ?? `Deal ${i + 1}`)}</p>
+                  <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
+                    {d.amount !== undefined && <span>Amount: ${String(d.amount)}</span>}
+                    {d.stage !== undefined && <span>Stage: {String(d.stage)}</span>}
+                    {d.owner !== undefined && <span>Owner: {String(d.owner)}</span>}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

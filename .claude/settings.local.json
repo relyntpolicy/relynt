@@ -14,7 +14,12 @@
       "Bash(curl -s -H \"X-Admin-Key: dev_internal_admin_key_for_v0_testing\" http://localhost:3001/internal/demo/status)",
       "Bash(head:*)",
       "Bash(pnpm install:*)",
-      "Bash(npx next build:*)"
+      "Bash(npx next build:*)",
+      "Bash(ls:*)",
+      "mcp__supabase__list_extensions",
+      "mcp__supabase__list_tables",
+      "Bash(find:*)",
+      "Bash(pnpm test:*)"
     ]
   }
 }

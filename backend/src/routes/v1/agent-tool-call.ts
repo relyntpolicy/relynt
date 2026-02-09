@@ -3,8 +3,10 @@ import { agentToolCallRequestSchema, type AgentToolCallRequest, type AgentToolCa
 import { authenticateAgent } from '../../services/agent-auth.js';
 import { evaluatePolicyForOrg } from '../../services/policy.js';
 import { createReceipt, findReceiptByIdempotencyKey } from '../../services/receipt.js';
+import { hashPayload } from '../../services/hash.js';
 import { createApproval, findExistingApproval } from '../../services/approval.js';
 import { executeConnector, hasConnector } from '../../services/connector.js';
+import { getOrgSlackConfig } from '../../services/slack.js';
 
 /**
  * Agent Tool Call Gateway
@@ -78,20 +80,42 @@ export async function agentToolCallRoutes(fastify: FastifyInstance) {
 
     const body = parseResult.data;
 
+    // Resolve idempotency key: prefer Idempotency-Key header, fall back to body field
+    const idempotencyKey =
+      (request.headers['idempotency-key'] as string | undefined) ??
+      body.idempotency_key ??
+      undefined;
+
     request.log.info({
       action: body.action,
       resource: body.resource,
       instanceId: body.instance_id,
-      hasIdempotencyKey: !!body.idempotency_key,
+      hasIdempotencyKey: !!idempotencyKey,
     }, 'Processing tool call request');
 
     // =========================================================================
     // Step 3: Check idempotency key for duplicate requests
     // =========================================================================
-    if (body.idempotency_key) {
-      const existingReceipt = await findReceiptByIdempotencyKey(organizationId, body.idempotency_key);
+    if (idempotencyKey) {
+      const existingReceipt = await findReceiptByIdempotencyKey(organizationId, idempotencyKey, agentId);
 
       if (existingReceipt) {
+        // Verify request hash matches — reject if the same key is reused with a different payload
+        const currentRequestHash = hashPayload(body.payload);
+        if (existingReceipt.requestHash !== currentRequestHash) {
+          request.log.warn(
+            { idempotencyKey, existingReceiptId: existingReceipt.id },
+            'Idempotency key reused with different request payload'
+          );
+          return reply.status(409).send({
+            error: {
+              code: 'IDEMPOTENCY_CONFLICT',
+              message:
+                'This Idempotency-Key has already been used with a different request payload. Use a new key for different requests.',
+            },
+          });
+        }
+
         request.log.info({ receiptId: existingReceipt.id }, 'Returning cached response for idempotency key');
 
         const response: AgentToolCallResponse = {
@@ -137,7 +161,7 @@ export async function agentToolCallRoutes(fastify: FastifyInstance) {
         policyVersion: policyResult.policyVersion,
         decision: 'deny',
         riskLevel: policyResult.riskLevel,
-        idempotencyKey: body.idempotency_key,
+        idempotencyKey,
         metadata: {
           agentName,
           evaluationTimeMs: Date.now() - startTime,
@@ -161,10 +185,45 @@ export async function agentToolCallRoutes(fastify: FastifyInstance) {
     // Step 6: Handle PENDING_APPROVAL decision
     // =========================================================================
     if (policyResult.decision === 'pending_approval') {
+      // Verify Slack is configured for this org before creating an approval
+      // that cannot be delivered. Fail closed: deny if Slack is not available.
+      const orgSlackConfig = await getOrgSlackConfig(organizationId);
+      if (!orgSlackConfig || !orgSlackConfig.approvalsEnabled) {
+        const receipt = await createReceipt({
+          organizationId,
+          agentId,
+          instanceId: body.instance_id,
+          action: body.action,
+          resource: body.resource,
+          payload: body.payload,
+          policyVersion: policyResult.policyVersion,
+          decision: 'deny',
+          riskLevel: policyResult.riskLevel,
+          idempotencyKey,
+          metadata: {
+            agentName,
+            evaluationTimeMs: Date.now() - startTime,
+            deny_reason: 'slack_not_configured',
+          },
+        });
+
+        request.log.warn({ receiptId: receipt.id }, 'Approval required but Slack not configured — denied');
+
+        const response: AgentToolCallResponse = {
+          decision: 'deny',
+          receipt_id: receipt.id,
+          reason: 'Approval required but Slack approvals are not configured for this organization',
+          policy_version: policyResult.policyVersion,
+          risk_level: policyResult.riskLevel,
+        };
+
+        return reply.status(200).send(response);
+      }
+
       // Check for existing pending approval with same idempotency key
       let approval;
-      if (body.idempotency_key) {
-        const existingApproval = await findExistingApproval(organizationId, body.idempotency_key);
+      if (idempotencyKey) {
+        const existingApproval = await findExistingApproval(organizationId, idempotencyKey);
         if (existingApproval && existingApproval.status === 'pending') {
           approval = existingApproval;
           request.log.info({ approvalId: approval.id }, 'Using existing pending approval');
@@ -181,7 +240,7 @@ export async function agentToolCallRoutes(fastify: FastifyInstance) {
           payload: body.payload,
           riskLevel: policyResult.riskLevel,
           reason: policyResult.reason,
-          idempotencyKey: body.idempotency_key,
+          idempotencyKey,
           expiresInMinutes: 24 * 60, // 24 hours
         });
 
@@ -200,7 +259,7 @@ export async function agentToolCallRoutes(fastify: FastifyInstance) {
         decision: 'pending_approval',
         riskLevel: policyResult.riskLevel,
         approvalId: approval.id,
-        idempotencyKey: body.idempotency_key,
+        idempotencyKey,
         metadata: {
           agentName,
           evaluationTimeMs: Date.now() - startTime,
@@ -245,7 +304,7 @@ export async function agentToolCallRoutes(fastify: FastifyInstance) {
         policyVersion: policyResult.policyVersion,
         decision: 'allow',
         riskLevel: policyResult.riskLevel,
-        idempotencyKey: body.idempotency_key,
+        idempotencyKey,
         metadata: {
           agentName,
           evaluationTimeMs: Date.now() - startTime,
@@ -274,7 +333,7 @@ export async function agentToolCallRoutes(fastify: FastifyInstance) {
       action: body.action,
       resource: body.resource,
       payload: body.payload,
-      idempotencyKey: body.idempotency_key,
+      idempotencyKey,
     });
 
     request.log.info({
@@ -295,7 +354,7 @@ export async function agentToolCallRoutes(fastify: FastifyInstance) {
       policyVersion: policyResult.policyVersion,
       decision: connectorResult.success ? 'allow' : 'deny',
       riskLevel: policyResult.riskLevel,
-      idempotencyKey: body.idempotency_key,
+      idempotencyKey,
       metadata: {
         agentName,
         evaluationTimeMs: Date.now() - startTime,

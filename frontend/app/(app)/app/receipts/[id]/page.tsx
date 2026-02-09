@@ -182,7 +182,7 @@ export default function ReceiptDetailPage() {
   const [verifying, setVerifying] = React.useState(false);
   const [signatureValid, setSignatureValid] = React.useState<boolean | null>(null);
 
-  const { getDashboardHeaders } = useAppAuth();
+  const { getDashboardHeaders, onUnauthorized } = useAppAuth();
 
   React.useEffect(() => {
     async function fetchReceipt() {
@@ -199,6 +199,10 @@ export default function ReceiptDetailPage() {
           headers,
         });
 
+        if (response.status === 401) {
+          onUnauthorized();
+          return;
+        }
         if (!response.ok) {
           if (response.status === 404) {
             throw new Error("Receipt not found");
@@ -216,7 +220,7 @@ export default function ReceiptDetailPage() {
     }
 
     fetchReceipt();
-  }, [id, getDashboardHeaders]);
+  }, [id, getDashboardHeaders, onUnauthorized]);
 
   const handleVerifySignature = async () => {
     setVerifying(true);

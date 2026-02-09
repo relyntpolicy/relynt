@@ -102,7 +102,7 @@ export default function ReceiptsPage() {
   const [error, setError] = React.useState<string | null>(null);
   const [pagination, setPagination] = React.useState({ total: 0, limit: 20, offset: 0 });
 
-  const { getDashboardHeaders } = useAppAuth();
+  const { getDashboardHeaders, onUnauthorized } = useAppAuth();
 
   const fetchReceipts = React.useCallback(async (offset = 0) => {
     const headers = getDashboardHeaders();
@@ -119,6 +119,10 @@ export default function ReceiptsPage() {
         { headers }
       );
 
+      if (response.status === 401) {
+        onUnauthorized();
+        return;
+      }
       if (!response.ok) {
         throw new Error(`Failed to fetch receipts: ${response.status}`);
       }
@@ -131,7 +135,7 @@ export default function ReceiptsPage() {
     } finally {
       setLoading(false);
     }
-  }, [getDashboardHeaders]);
+  }, [getDashboardHeaders, onUnauthorized]);
 
   React.useEffect(() => {
     fetchReceipts();

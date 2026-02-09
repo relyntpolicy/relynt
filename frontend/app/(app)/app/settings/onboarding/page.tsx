@@ -37,11 +37,11 @@ interface ChecklistItem {
 interface ChecklistData {
   checklist: {
     organization: ChecklistItem;
+    slack: ChecklistItem;
     agent: ChecklistItem;
     credential: ChecklistItem;
     policy: ChecklistItem;
     connector: ChecklistItem;
-    slack: ChecklistItem;
     test_request: ChecklistItem;
   };
   progress: {
@@ -66,11 +66,11 @@ const STEP_ICONS: Record<string, typeof Building2> = {
 
 const STEP_ORDER: Array<keyof ChecklistData["checklist"]> = [
   "organization",
+  "slack",
   "agent",
   "credential",
   "policy",
   "connector",
-  "slack",
   "test_request",
 ];
 
@@ -232,7 +232,7 @@ function ChecklistRow({
 // Main page
 // ---------------------------------------------------------------------------
 export default function OnboardingPage() {
-  const { getDashboardHeaders } = useAppAuth();
+  const { getDashboardHeaders, onUnauthorized } = useAppAuth();
   const [data, setData] = React.useState<ChecklistData | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
@@ -259,6 +259,10 @@ export default function OnboardingPage() {
         { headers }
       );
 
+      if (response.status === 401) {
+        onUnauthorized();
+        return;
+      }
       if (!response.ok) {
         const body = await response.json().catch(() => ({}));
         throw new Error(body.error || `Failed: ${response.status}`);
@@ -274,7 +278,7 @@ export default function OnboardingPage() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [getDashboardHeaders]);
+  }, [getDashboardHeaders, onUnauthorized]);
 
   React.useEffect(() => {
     fetchChecklist();

@@ -87,17 +87,71 @@ function CodeBlock({
   code: string;
   language?: string;
 }) {
-  return (
-    <div className="relative group rounded-lg overflow-hidden border border-neutral-200 dark:border-neutral-800">
-      <div className="flex items-center justify-between px-4 py-2 bg-neutral-100 dark:bg-neutral-800/80 border-b border-neutral-200 dark:border-neutral-800">
-        <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-          {language || "text"}
+  // Simple syntax highlighting for display
+  const highlightCode = (src: string) => {
+    return src.split("\n").map((line, i) => {
+      // Comment lines
+      if (/^\s*(\/\/|#)/.test(line)) {
+        return (
+          <span key={i}>
+            <span className="text-neutral-500 italic">{line}</span>
+            {"\n"}
+          </span>
+        );
+      }
+      // Highlight strings, keywords, and values
+      const parts = line.split(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)/g);
+      return (
+        <span key={i}>
+          {parts.map((part, j) =>
+            /^["'`]/.test(part) ? (
+              <span key={j} className="text-emerald-400">{part}</span>
+            ) : (
+              <span key={j}>
+                {part
+                  .replace(
+                    /\b(const|let|var|import|from|export|async|await|function|return|if|new|process)\b/g,
+                    "%%KW%%$1%%/KW%%"
+                  )
+                  .replace(
+                    /\b(def|os|uuid|time|requests|print|int|str|raise_for_status)\b/g,
+                    "%%KW%%$1%%/KW%%"
+                  )
+                  .split(/%%KW%%(.*?)%%\/KW%%/g)
+                  .map((seg, k) =>
+                    k % 2 === 1 ? (
+                      <span key={k} className="text-blue-400">{seg}</span>
+                    ) : (
+                      <span key={k}>{seg}</span>
+                    )
+                  )}
+              </span>
+            )
+          )}
+          {"\n"}
         </span>
+      );
+    });
+  };
+
+  return (
+    <div className="relative group rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-700/60 shadow-sm">
+      <div className="flex items-center justify-between px-4 py-2.5 bg-neutral-100 dark:bg-neutral-800/90 border-b border-neutral-200 dark:border-neutral-700/60">
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-neutral-300 dark:bg-neutral-600" />
+            <span className="h-2.5 w-2.5 rounded-full bg-neutral-300 dark:bg-neutral-600" />
+            <span className="h-2.5 w-2.5 rounded-full bg-neutral-300 dark:bg-neutral-600" />
+          </div>
+          <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider ml-2">
+            {language || "text"}
+          </span>
+        </div>
         <CopyButton text={code} />
       </div>
-      <pre className="p-4 overflow-x-auto bg-neutral-50 dark:bg-neutral-900/50 text-sm leading-relaxed">
-        <code className="text-neutral-800 dark:text-neutral-200 font-mono text-[13px]">
-          {code}
+      <pre className="p-5 overflow-x-auto bg-[#0d1117] text-sm leading-relaxed">
+        <code className="text-neutral-200 font-mono text-[13px]">
+          {highlightCode(code)}
         </code>
       </pre>
     </div>
@@ -355,7 +409,7 @@ function DetailItem({
 // ---------------------------------------------------------------------------
 export default function IntegrationPage() {
   const { agent, refetch } = useAgent();
-  const { getDashboardHeaders } = useAppAuth();
+  const { getDashboardHeaders, organizationId, onUnauthorized } = useAppAuth();
 
   // Credential rotation state
   const [rotating, setRotating] = React.useState(false);
@@ -396,6 +450,9 @@ export default function IntegrationPage() {
   if (!agent) return null;
 
   const apiBaseUrl = API_URL;
+  const hasActiveCredential = agent.agent_credentials.some(
+    (c) => c.is_active && !c.revoked_at
+  );
 
   // Rotate credential handler
   const handleRotate = async () => {
@@ -413,6 +470,10 @@ export default function IntegrationPage() {
         }
       );
 
+      if (response.status === 401) {
+        onUnauthorized();
+        return;
+      }
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
         throw new Error(data.error || `Failed to rotate: ${response.status}`);
@@ -462,6 +523,10 @@ export default function IntegrationPage() {
         }
       );
 
+      if (response.status === 401) {
+        onUnauthorized();
+        return;
+      }
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
         throw new Error(data.error || `Test failed: ${response.status}`);
@@ -494,60 +559,77 @@ export default function IntegrationPage() {
     }
   };
 
-  // Snippet code
-  const nodeSnippet = `import { RelyntClient } from "@relynt/sdk";
+  // Snippet code — raw HTTP (no SDK required for v0)
+  const nodeSnippet = `// No SDK required — works with any Node.js 18+ / TypeScript runtime
+import { randomUUID } from "crypto";
 
-const client = new RelyntClient({
-  baseUrl: "${apiBaseUrl}",
-  agentSecret: process.env.RELYNT_AGENT_SECRET!,
-});
+const RELYNT_API = process.env.RELYNT_API_BASE_URL!;
+const AGENT_ID   = "${agent.id}";
+const SECRET     = process.env.RELYNT_AGENT_SECRET!;
 
-const result = await client.requestAction({
-  action: "update_deal",
-  resource: "crm:deal:123",
-  payload: {
-    amount: 52000,
-    previous_amount: 50000,
-  },
-});
-
-console.log(result.decision);  // "allow" | "deny" | "pending_approval"
-console.log(result.receiptId); // UUID
-
-if (result.decision === "pending_approval") {
-  const approval = await client.pollApproval({
-    approvalId: result.approvalId!,
-    timeoutMs: 300_000,
-  });
-  console.log("Approval result:", approval);
-}`;
-
-  const pythonSnippet = `import os
-from relynt import RelyntClient
-
-client = RelyntClient(
-    base_url="${apiBaseUrl}",
-    agent_secret=os.environ["RELYNT_AGENT_SECRET"],
-)
-
-result = client.request_action(
-    action="update_deal",
-    resource="crm:deal:123",
-    payload={
-        "amount": 52000,
-        "previous_amount": 50000,
+async function callRelynt() {
+  const res = await fetch(\`\${RELYNT_API}/v1/agent-tool-call\`, {
+    method: "POST",
+    headers: {
+      "Authorization": \`Bearer \${AGENT_ID}:\${SECRET}\`,
+      "Content-Type": "application/json",
+      "Idempotency-Key": randomUUID(),        // safe retries
     },
-)
+    body: JSON.stringify({
+      instance_id: \`run-\${Date.now()}\`,       // unique per execution
+      action: "update_deal",
+      resource: "crm:deal:123",
+      payload: { amount: 52000, previous_amount: 50000 },
+    }),
+  });
 
-print(result.decision)   # "allow" | "deny" | "pending_approval"
-print(result.receipt_id)
+  const data = await res.json();
+  console.log("Decision:", data.decision);   // "allow" | "deny" | "pending_approval"
+  console.log("Receipt:", data.receipt_id);
 
-if result.decision == "pending_approval":
-    approval = client.poll_approval(
-        approval_id=result.approval_id,
-        timeout_ms=300_000,
+  if (data.decision === "pending_approval") {
+    console.log("Approval pending — check Slack or poll approval_id:", data.approval_id);
+  }
+
+  return data;
+}
+
+callRelynt();`;
+
+  const pythonSnippet = `# No SDK required — uses the requests library
+import os, uuid, time, requests
+
+RELYNT_API = os.environ["RELYNT_API_BASE_URL"]
+AGENT_ID   = "${agent.id}"
+SECRET     = os.environ["RELYNT_AGENT_SECRET"]
+
+def call_relynt():
+    res = requests.post(
+        f"{RELYNT_API}/v1/agent-tool-call",
+        headers={
+            "Authorization": f"Bearer {AGENT_ID}:{SECRET}",
+            "Content-Type": "application/json",
+            "Idempotency-Key": str(uuid.uuid4()),       # safe retries
+        },
+        json={
+            "instance_id": f"run-{int(time.time())}",   # unique per execution
+            "action": "update_deal",
+            "resource": "crm:deal:123",
+            "payload": {"amount": 52000, "previous_amount": 50000},
+        },
     )
-    print("Approval result:", approval)`;
+    res.raise_for_status()
+    data = res.json()
+
+    print("Decision:", data["decision"])   # "allow" | "deny" | "pending_approval"
+    print("Receipt:", data["receipt_id"])
+
+    if data["decision"] == "pending_approval":
+        print("Approval pending — check Slack or poll approval_id:", data.get("approval_id"))
+
+    return data
+
+call_relynt()`;
 
   const curlSnippet = `curl -X POST ${apiBaseUrl}/v1/agent-tool-call \\
   -H "Authorization: Bearer ${agent.id}:\${RELYNT_AGENT_SECRET}" \\
@@ -572,6 +654,22 @@ if result.decision == "pending_approval":
 
   return (
     <div className="space-y-8 pt-2">
+      {/* Docs link */}
+      <div className="flex items-center justify-end">
+        <Link
+          href="/docs/quickstart"
+          className={cn(
+            "inline-flex items-center gap-1.5 text-xs font-medium",
+            "text-neutral-500 hover:text-neutral-900 dark:hover:text-white",
+            "transition-colors"
+          )}
+        >
+          <FileText className="h-3.5 w-3.5" />
+          Full integration guide
+          <ExternalLink className="h-3 w-3" />
+        </Link>
+      </div>
+
       {/* Agent info bar */}
       <div
         className={cn(
@@ -621,8 +719,26 @@ if result.decision == "pending_approval":
               Rotate the agent secret. The new secret is shown exactly once.
               Previous credentials are automatically revoked.
             </p>
+            <div className="mt-2 flex items-center gap-1.5">
+              <span
+                className={cn(
+                  "h-2 w-2 rounded-full",
+                  hasActiveCredential ? "bg-emerald-500" : "bg-amber-500"
+                )}
+              />
+              <span
+                className={cn(
+                  "text-xs font-medium",
+                  hasActiveCredential
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-amber-600 dark:text-amber-400"
+                )}
+              >
+                {hasActiveCredential ? "Active credential" : "No active credential"}
+              </span>
+            </div>
             {hasRotatedRecently && (
-              <p className="mt-2 text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+              <p className="mt-1 text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 Credential rotated this session
               </p>
@@ -700,49 +816,156 @@ if result.decision == "pending_approval":
             }
             isSecret
           />
-          <EnvVarRow name="RELYNT_ORG_ID" value="de000000-0000-4000-a000-000000000001" />
+          <EnvVarRow name="RELYNT_ORG_ID" value={organizationId ?? "(no organization)"} />
         </div>
       </div>
 
-      {/* Quickstart snippets */}
+      {/* Required request shape */}
       <div
         className={cn(
           "rounded-xl p-6",
           "bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800"
         )}
       >
-        <h2 className="text-base font-semibold text-neutral-900 dark:text-white mb-1">
-          Quickstart Snippets
-        </h2>
-        <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-5">
-          Integrate your agent with Relynt using one of the SDKs or a direct HTTP call.
+        <div className="flex items-center gap-2 mb-1">
+          <FileText className="h-4 w-4 text-neutral-400" />
+          <h2 className="text-base font-semibold text-neutral-900 dark:text-white">
+            Request Shape
+          </h2>
+        </div>
+        <p className="text-sm text-neutral-500 dark:text-neutral-400 mb-4">
+          Every call to the gateway must include these fields.
         </p>
 
-        {/* Snippet tabs */}
-        <div className="flex gap-1 p-1 rounded-lg bg-neutral-100 dark:bg-neutral-800/50 mb-4 w-fit">
-          {(Object.keys(snippetLabels) as Array<keyof typeof snippetLabels>).map(
-            (key) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setActiveSnippet(key)}
-                className={cn(
-                  "px-3.5 py-1.5 rounded-md text-sm font-medium transition-colors",
-                  activeSnippet === key
-                    ? "bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white shadow-sm"
-                    : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-300"
-                )}
-              >
-                {snippetLabels[key]}
-              </button>
-            )
-          )}
+        <div className="space-y-0 divide-y divide-neutral-100 dark:divide-neutral-800">
+          {[
+            {
+              field: "instance_id",
+              type: "string",
+              required: true,
+              desc: "Unique identifier per agent execution or run. Use a new value each time your agent starts.",
+            },
+            {
+              field: "action",
+              type: "string",
+              required: true,
+              desc: "The operation to perform, e.g. update_deal, close_ticket.",
+            },
+            {
+              field: "resource",
+              type: "string",
+              required: true,
+              desc: "Target identifier, e.g. crm:deal:123, ticket:INC-4451.",
+            },
+            {
+              field: "payload",
+              type: "object",
+              required: false,
+              desc: "Arbitrary data for the action. Passed to connectors and logged in receipts.",
+            },
+          ].map((row) => (
+            <div key={row.field} className="flex items-start gap-3 py-3">
+              <code className="text-sm font-mono font-medium text-neutral-900 dark:text-white min-w-[120px] shrink-0 pt-0.5">
+                {row.field}
+              </code>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-0.5">
+                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-500">
+                    {row.type}
+                  </span>
+                  {row.required && (
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-red-500">
+                      required
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                  {row.desc}
+                </p>
+              </div>
+            </div>
+          ))}
         </div>
 
-        <CodeBlock
-          code={snippets[activeSnippet]}
-          language={activeSnippet === "curl" ? "bash" : activeSnippet === "node" ? "typescript" : "python"}
-        />
+        <div className="mt-4 pt-4 border-t border-neutral-100 dark:border-neutral-800">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400 mb-2 font-medium">
+            Headers
+          </p>
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <code className="text-xs font-mono bg-neutral-100 dark:bg-neutral-800 px-2 py-1 rounded text-neutral-700 dark:text-neutral-300">
+                Authorization: Bearer {'<agent_id>:<agent_secret>'}
+              </code>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-red-500">
+                required
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <code className="text-xs font-mono bg-neutral-100 dark:bg-neutral-800 px-2 py-1 rounded text-neutral-700 dark:text-neutral-300">
+                Idempotency-Key: {'<uuid>'}
+              </code>
+              <span className="text-[10px] font-medium uppercase tracking-wider text-neutral-400">
+                recommended
+              </span>
+            </div>
+          </div>
+          <p className="text-xs text-neutral-400 mt-2">
+            Send the same Idempotency-Key to safely retry without re-executing the action.
+          </p>
+        </div>
+      </div>
+
+      {/* Quickstart snippets */}
+      <div
+        className={cn(
+          "rounded-xl overflow-hidden",
+          "bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800"
+        )}
+      >
+        <div className="p-6 pb-5">
+          <div className="flex items-center gap-2 mb-1">
+            <Terminal className="h-4 w-4 text-neutral-400" />
+            <h2 className="text-base font-semibold text-neutral-900 dark:text-white">
+              Quickstart Snippets
+            </h2>
+          </div>
+          <p className="text-sm text-neutral-500 dark:text-neutral-400">
+            Drop-in integration for any runtime. No SDK required &mdash; just HTTP.
+          </p>
+        </div>
+
+        {/* Snippet tabs as a top border-style tab bar */}
+        <div className="px-6">
+          <div className="flex gap-0 border-b border-neutral-200 dark:border-neutral-700/60">
+            {(Object.keys(snippetLabels) as Array<keyof typeof snippetLabels>).map(
+              (key) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setActiveSnippet(key)}
+                  className={cn(
+                    "relative px-4 py-2.5 text-sm font-medium transition-colors",
+                    activeSnippet === key
+                      ? "text-neutral-900 dark:text-white"
+                      : "text-neutral-500 dark:text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+                  )}
+                >
+                  {snippetLabels[key]}
+                  {activeSnippet === key && (
+                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500 rounded-t" />
+                  )}
+                </button>
+              )
+            )}
+          </div>
+        </div>
+
+        <div className="p-6 pt-4">
+          <CodeBlock
+            code={snippets[activeSnippet]}
+            language={activeSnippet === "curl" ? "bash" : activeSnippet === "node" ? "typescript" : "python"}
+          />
+        </div>
       </div>
 
       {/* Test integration */}
@@ -769,40 +992,44 @@ if result.decision == "pending_approval":
         <div className="px-6 pt-5 pb-4">
           <div
             className={cn(
-              "rounded-lg p-4",
-              "bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200/60 dark:border-neutral-700/60"
+              "rounded-xl overflow-hidden",
+              "border border-neutral-200 dark:border-neutral-700/60"
             )}
           >
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-[10px] uppercase tracking-widest font-semibold text-neutral-400">
-                Request Preview
-              </span>
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 uppercase">
+            {/* Endpoint bar */}
+            <div className="flex items-center gap-3 px-4 py-3 bg-neutral-50 dark:bg-neutral-800/60 border-b border-neutral-200 dark:border-neutral-700/60">
+              <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-500/15 text-blue-600 dark:text-blue-400 uppercase tracking-wide border border-blue-500/20">
                 POST
               </span>
-              <span className="text-xs font-mono text-neutral-500">
+              <span className="text-sm font-mono text-neutral-700 dark:text-neutral-200">
                 /v1/agent-tool-call
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-x-6 gap-y-2">
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-neutral-400 w-16 shrink-0">action</span>
-                <code className="text-xs font-mono text-neutral-700 dark:text-neutral-300 bg-neutral-100 dark:bg-neutral-700/50 px-1.5 py-0.5 rounded">
-                  update_deal
-                </code>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-neutral-400 w-16 shrink-0">resource</span>
-                <code className="text-xs font-mono text-neutral-700 dark:text-neutral-300 bg-neutral-100 dark:bg-neutral-700/50 px-1.5 py-0.5 rounded">
-                  crm:deal:test
-                </code>
-              </div>
-              <div className="flex items-center gap-2 col-span-2">
-                <span className="text-xs text-neutral-400 w-16 shrink-0">payload</span>
-                <code className="text-xs font-mono text-neutral-500 dark:text-neutral-400">
-                  {"{"} amount: 52000, previous_amount: 50000 {"}"}
-                </code>
+            {/* Body fields */}
+            <div className="px-4 py-3.5 bg-white dark:bg-[#0d1117]">
+              <div className="grid grid-cols-2 gap-x-8 gap-y-2.5">
+                <div className="flex items-baseline gap-3">
+                  <span className="text-[11px] font-mono text-neutral-500 dark:text-neutral-500 w-16 shrink-0">action</span>
+                  <code className="text-[13px] font-mono text-emerald-600 dark:text-emerald-400">
+                    &quot;update_deal&quot;
+                  </code>
+                </div>
+                <div className="flex items-baseline gap-3">
+                  <span className="text-[11px] font-mono text-neutral-500 dark:text-neutral-500 w-16 shrink-0">resource</span>
+                  <code className="text-[13px] font-mono text-emerald-600 dark:text-emerald-400">
+                    &quot;crm:deal:test&quot;
+                  </code>
+                </div>
+                <div className="flex items-baseline gap-3 col-span-2">
+                  <span className="text-[11px] font-mono text-neutral-500 dark:text-neutral-500 w-16 shrink-0">payload</span>
+                  <code className="text-[13px] font-mono text-neutral-600 dark:text-neutral-300">
+                    {"{"}{" "}
+                    <span className="text-blue-600 dark:text-blue-400">amount</span>: 52000,{" "}
+                    <span className="text-blue-600 dark:text-blue-400">previous_amount</span>: 50000{" "}
+                    {"}"}
+                  </code>
+                </div>
               </div>
             </div>
           </div>
@@ -810,13 +1037,14 @@ if result.decision == "pending_approval":
 
         {/* Action bar: idempotency key + send button */}
         <div className="px-6 pb-5">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             {/* Idempotency key display */}
-            <div className="flex-1 flex items-center gap-2 min-w-0">
+            <div className="flex-1 flex items-center gap-2 min-w-0 px-3 py-2 rounded-lg bg-neutral-50 dark:bg-neutral-800/40 border border-neutral-200/60 dark:border-neutral-700/40">
               <Fingerprint className="h-3.5 w-3.5 text-neutral-400 shrink-0" />
-              <span className="text-xs text-neutral-400 shrink-0">Key:</span>
+              <span className="text-[11px] font-medium text-neutral-400 shrink-0 uppercase tracking-wide">Key</span>
+              <span className="text-neutral-300 dark:text-neutral-600">|</span>
               {currentIdempotencyKey ? (
-                <code className="text-xs font-mono text-neutral-500 dark:text-neutral-400 truncate">
+                <code className="text-xs font-mono text-neutral-600 dark:text-neutral-400 truncate">
                   {currentIdempotencyKey}
                 </code>
               ) : (
@@ -825,7 +1053,7 @@ if result.decision == "pending_approval":
                 </span>
               )}
               {currentIdempotencyKey && (
-                <CopyButton text={currentIdempotencyKey} className="shrink-0" />
+                <CopyButton text={currentIdempotencyKey} className="shrink-0 ml-auto" />
               )}
             </div>
 
@@ -837,11 +1065,11 @@ if result.decision == "pending_approval":
               className={cn(
                 "inline-flex items-center gap-2 px-5 py-2.5 rounded-lg shrink-0",
                 "text-sm font-medium",
-                "bg-neutral-900 dark:bg-white text-white dark:text-neutral-900",
-                "hover:bg-neutral-800 dark:hover:bg-neutral-100",
+                "bg-blue-600 text-white",
+                "hover:bg-blue-500",
                 "disabled:opacity-50 disabled:cursor-not-allowed",
-                "transition-all",
-                "focus:outline-none focus:ring-2 focus:ring-neutral-900/20 dark:focus:ring-white/20"
+                "transition-all shadow-sm",
+                "focus:outline-none focus:ring-2 focus:ring-blue-500/30"
               )}
             >
               {testStage === "sending" || testStage === "evaluating" || testStage === "receipt" ? (

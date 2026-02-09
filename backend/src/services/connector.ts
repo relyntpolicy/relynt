@@ -183,11 +183,31 @@ export async function getConnectorSecret(
     }
   }
 
+  // Handle JSON-serialized Buffer objects ({"type":"Buffer","data":[...]})
+  // This happens when Node.js Buffer is passed to Supabase client for BYTEA columns
+  function unwrapSerializedBuffer(s: string): string | null {
+    if (s.startsWith('{"type":"Buffer","data":[')) {
+      try {
+        const parsed = JSON.parse(s);
+        if (parsed?.type === 'Buffer' && Array.isArray(parsed.data)) {
+          return Buffer.from(parsed.data).toString('utf-8');
+        }
+      } catch {
+        // Not valid JSON, ignore
+      }
+    }
+    return null;
+  }
+
   if (typeof value === 'string') {
     const hex = value.replace(/^\\x/i, '');
     if (/^[0-9a-f]+$/i.test(hex) && hex.length % 2 === 0) {
       const decoded = decodeToUtf8(Buffer.from(hex, 'hex'));
-      if (decoded != null) return decoded;
+      if (decoded != null) {
+        const unwrapped = unwrapSerializedBuffer(decoded);
+        if (unwrapped != null) return unwrapped;
+        return decoded;
+      }
     }
     try {
       const decoded = decodeToUtf8(Buffer.from(value, 'base64'));

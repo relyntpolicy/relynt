@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { supabaseAdmin } from '../lib/supabase.js';
 import { clearPolicyCache } from './policy.js';
+import { config, isSlackEnabled } from '../config.js';
 
 // ============================================================================
 // Deterministic Demo IDs
@@ -331,6 +332,9 @@ export async function bootstrapDemoTenant(options: {
       }
       clearPolicyCache(orgId);
 
+      // Ensure Slack settings exist so approval-required actions can be delivered
+      await ensureDemoSlackSettings(orgId);
+
       return result;
     }
 
@@ -578,6 +582,11 @@ export async function bootstrapDemoTenant(options: {
     result.ids.connector_id = connectorId;
 
     // =========================================================================
+    // Step 7: Ensure Slack settings for demo org
+    // =========================================================================
+    await ensureDemoSlackSettings(orgId);
+
+    // =========================================================================
     // Final Result
     // =========================================================================
     result.success = result.errors.length === 0;
@@ -591,6 +600,36 @@ export async function bootstrapDemoTenant(options: {
     const message = err instanceof Error ? err.message : 'Unknown error';
     result.errors.push(`Bootstrap failed: ${message}`);
     return result;
+  }
+}
+
+// ============================================================================
+// Ensure Slack Settings for Demo Org
+// When the global Relynt Slack App is configured (SLACK_BOT_TOKEN + SLACK_CHANNEL_ID),
+// auto-configure the demo org's Slack settings so approval flows work end-to-end.
+// ============================================================================
+
+async function ensureDemoSlackSettings(orgId: string): Promise<void> {
+  if (!isSlackEnabled()) return;
+
+  const channelId = config.SLACK_CHANNEL_ID!;
+
+  const { error } = await supabaseAdmin
+    .from('organization_slack_settings')
+    .upsert(
+      {
+        organization_id: orgId,
+        slack_channel_id: channelId,
+        approvals_enabled: true,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'organization_id' }
+    );
+
+  if (error) {
+    console.warn('[demo-bootstrap] Failed to ensure Slack settings for demo org:', error.message);
+  } else {
+    console.info('[demo-bootstrap] Ensured Slack settings for demo org (channel:', channelId, ')');
   }
 }
 

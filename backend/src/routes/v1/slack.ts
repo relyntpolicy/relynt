@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
-import { isSlackEnabled } from '../../config.js';
-import { verifySlackSignature, updateSlackMessage } from '../../services/slack.js';
+import { config } from '../../config.js';
+import { verifySlackSignature, updateSlackMessage, getOrgSlackConfig } from '../../services/slack.js';
 import { processApprovalDecision, getApproval } from '../../services/approval.js';
 import { createReceipt } from '../../services/receipt.js';
 import { executeConnector, hasConnector } from '../../services/connector.js';
@@ -10,10 +10,15 @@ import { executeConnector, hasConnector } from '../../services/connector.js';
  */
 interface SlackInteractivePayload {
   type: string;
+  team?: {
+    id: string;
+    domain?: string;
+  };
   user: {
     id: string;
     username: string;
     name?: string;
+    team_id?: string;
   };
   actions: Array<{
     action_id: string;
@@ -29,6 +34,8 @@ interface SlackInteractivePayload {
     name: string;
   };
 }
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Verify Slack request signature
@@ -61,9 +68,10 @@ function verifySlackRequest(
 }
 
 export async function slackRoutes(fastify: FastifyInstance) {
-  // Check if Slack is enabled
-  if (!isSlackEnabled()) {
-    fastify.log.warn('Slack is not configured, slack routes will return 503');
+  // Signing secret is required for interactive callbacks (shared across all tenants)
+  const hasSigningSecret = !!config.SLACK_SIGNING_SECRET;
+  if (!hasSigningSecret) {
+    fastify.log.warn('SLACK_SIGNING_SECRET not set — Slack interactive callbacks will return 503');
   }
 
   /**
@@ -73,9 +81,9 @@ export async function slackRoutes(fastify: FastifyInstance) {
    * Slack sends the payload as application/x-www-form-urlencoded with a 'payload' field
    */
   fastify.post('/v1/slack/interactive', async (request: FastifyRequest, reply: FastifyReply) => {
-      // Check if Slack is enabled
-      if (!isSlackEnabled()) {
-        return reply.status(503).send({ error: 'Slack integration not configured' });
+      // Check signing secret is available
+      if (!hasSigningSecret) {
+        return reply.status(503).send({ error: 'Slack signing secret not configured' });
       }
 
       // Get raw body for signature verification
@@ -118,16 +126,58 @@ export async function slackRoutes(fastify: FastifyInstance) {
       }
 
       const approvalId = action.value;
+
+      // Validate approval_id is a proper UUID to prevent injection
+      if (!UUID_RE.test(approvalId)) {
+        fastify.log.warn({ approvalId }, 'Invalid approval_id format in Slack action');
+        return reply.status(200).send({
+          response_type: 'ephemeral',
+          text: 'Invalid approval reference',
+        });
+      }
+
       const isApproved = action.action_id === 'approve_action';
       const decision = isApproved ? 'approved' : 'denied';
       const decidedBy = `slack:${payload.user.id}`;
+      const slackTeamId = payload.team?.id ?? payload.user.team_id;
 
       fastify.log.info({
         approvalId,
         decision,
         decidedBy,
+        slackTeamId,
+        slackUserId: payload.user.id,
+        slackUsername: payload.user.username,
         actionId: action.action_id,
       }, 'Processing Slack approval decision');
+
+      // -----------------------------------------------------------------------
+      // Verify the Slack workspace matches the approval's org installation.
+      // This prevents cross-tenant button click attacks.
+      // -----------------------------------------------------------------------
+      const preApproval = await getApproval(approvalId);
+      if (!preApproval) {
+        return reply.status(200).send({
+          response_type: 'ephemeral',
+          text: 'Approval not found',
+        });
+      }
+
+      if (slackTeamId) {
+        const orgSlack = await getOrgSlackConfig(preApproval.organizationId);
+        if (orgSlack && orgSlack.teamId !== 'global' && orgSlack.teamId !== slackTeamId) {
+          fastify.log.warn({
+            approvalId,
+            expectedTeam: orgSlack.teamId,
+            actualTeam: slackTeamId,
+            organizationId: preApproval.organizationId,
+          }, 'Slack team mismatch — rejecting cross-tenant button click');
+          return reply.status(200).send({
+            response_type: 'ephemeral',
+            text: 'This approval belongs to a different workspace',
+          });
+        }
+      }
 
       // Process the approval decision
       const result = await processApprovalDecision(
@@ -139,6 +189,7 @@ export async function slackRoutes(fastify: FastifyInstance) {
       if (!result.success) {
         fastify.log.warn({
           approvalId,
+          organizationId: preApproval.organizationId,
           error: result.error,
         }, 'Approval decision failed');
 
@@ -167,6 +218,8 @@ export async function slackRoutes(fastify: FastifyInstance) {
             metadata: {
               slack_user_id: payload.user.id,
               slack_username: payload.user.username,
+              slack_user_name: payload.user.name ?? null,
+              slack_team_id: slackTeamId ?? null,
               approval_source: 'slack_interactive',
             },
           });
@@ -176,17 +229,21 @@ export async function slackRoutes(fastify: FastifyInstance) {
           fastify.log.error({ err, approvalId }, 'Failed to create denial receipt');
         }
 
-        // Update Slack message and return
+        // Update Slack message using per-tenant config
         try {
           const approval = await getApproval(approvalId);
           if (approval && payload.channel?.id && payload.message?.ts) {
-            await updateSlackMessage(
-              payload.channel.id,
-              payload.message.ts,
-              'denied',
-              `<@${payload.user.id}>`,
-              approval.requestSummary ?? `${result.approval.action} on ${result.approval.resource}`
-            );
+            const orgSlack = await getOrgSlackConfig(result.approval.organizationId);
+            if (orgSlack) {
+              await updateSlackMessage(
+                payload.channel.id,
+                payload.message.ts,
+                'denied',
+                `<@${payload.user.id}>`,
+                approval.requestSummary ?? `${result.approval.action} on ${result.approval.resource}`,
+                orgSlack.botToken
+              );
+            }
           }
         } catch (err) {
           fastify.log.error({ err }, 'Failed to update Slack message');
@@ -265,6 +322,8 @@ export async function slackRoutes(fastify: FastifyInstance) {
           metadata: {
             slack_user_id: payload.user.id,
             slack_username: payload.user.username,
+            slack_user_name: payload.user.name ?? null,
+            slack_team_id: slackTeamId ?? null,
             approval_source: 'slack_interactive',
             connector_executed: connectorExists,
             connector_id: connectorResult?.connectorId,
@@ -284,17 +343,21 @@ export async function slackRoutes(fastify: FastifyInstance) {
         fastify.log.error({ err, approvalId }, 'Failed to create execution receipt');
       }
 
-      // Update Slack message
+      // Update Slack message using per-tenant config
       try {
         const approval = await getApproval(approvalId);
         if (approval && payload.channel?.id && payload.message?.ts) {
-          await updateSlackMessage(
-            payload.channel.id,
-            payload.message.ts,
-            'approved',
-            `<@${payload.user.id}>`,
-            approval.requestSummary ?? `${result.approval.action} on ${result.approval.resource}`
-          );
+          const orgSlack = await getOrgSlackConfig(result.approval.organizationId);
+          if (orgSlack) {
+            await updateSlackMessage(
+              payload.channel.id,
+              payload.message.ts,
+              'approved',
+              `<@${payload.user.id}>`,
+              approval.requestSummary ?? `${result.approval.action} on ${result.approval.resource}`,
+              orgSlack.botToken
+            );
+          }
         }
       } catch (err) {
         fastify.log.error({ err }, 'Failed to update Slack message');
@@ -331,8 +394,8 @@ export async function slackRoutes(fastify: FastifyInstance) {
    * Handles URL verification challenge and other events
    */
   fastify.post('/v1/slack/events', async (request: FastifyRequest, reply: FastifyReply) => {
-    if (!isSlackEnabled()) {
-      return reply.status(503).send({ error: 'Slack integration not configured' });
+    if (!hasSigningSecret) {
+      return reply.status(503).send({ error: 'Slack signing secret not configured' });
     }
 
     const rawBody = request.rawBody;

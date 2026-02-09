@@ -62,7 +62,7 @@ export default function AgentsPage() {
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
-  const { getDashboardHeaders } = useAppAuth();
+  const { getDashboardHeaders, onUnauthorized } = useAppAuth();
 
   React.useEffect(() => {
     async function fetchAgents() {
@@ -76,6 +76,10 @@ export default function AgentsPage() {
           headers,
         });
 
+        if (response.status === 401) {
+          onUnauthorized();
+          return;
+        }
         if (!response.ok) {
           throw new Error(`Failed to fetch agents: ${response.status}`);
         }
@@ -91,7 +95,7 @@ export default function AgentsPage() {
     }
 
     fetchAgents();
-  }, [getDashboardHeaders]);
+  }, [getDashboardHeaders, onUnauthorized]);
 
   return (
     <div className="space-y-8">
@@ -105,8 +109,8 @@ export default function AgentsPage() {
             Manage and monitor your registered AI agents.
           </p>
         </div>
-        <button
-          type="button"
+        <Link
+          href="/app/agents/new"
           className={cn(
             "inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg",
             "bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-medium text-sm",
@@ -116,7 +120,7 @@ export default function AgentsPage() {
         >
           <Plus className="h-4 w-4" />
           Register Agent
-        </button>
+        </Link>
       </div>
 
       {/* Error banner */}

@@ -8,6 +8,7 @@ import errorHandlerPlugin from './plugins/error-handler.js';
 import { agentToolCallRoutes } from './routes/v1/agent-tool-call.js';
 import { receiptsRoutes } from './routes/v1/receipts.js';
 import { slackRoutes } from './routes/v1/slack.js';
+import { slackOAuthRoutes } from './routes/v1/slack-oauth.js';
 import { healthRoutes } from './routes/health.js';
 import dashboardRoutesV1 from './routes/v1/dashboard/index.js';
 import { internalRoutes } from './routes/internal/index.js';
@@ -64,6 +65,7 @@ export async function buildServer(options: BuildServerOptions = {}): Promise<Fas
   await fastify.register(agentToolCallRoutes);
   await fastify.register(receiptsRoutes);
   await fastify.register(slackRoutes);
+  await fastify.register(slackOAuthRoutes);
 
   // Dashboard API routes (authenticated) under /v1
   await fastify.register(dashboardRoutesV1, { prefix: '/v1/dashboard' });
