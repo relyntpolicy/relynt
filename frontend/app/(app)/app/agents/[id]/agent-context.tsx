@@ -7,6 +7,8 @@ interface AgentData {
   name: string;
   description: string | null;
   is_active: boolean;
+  policy_id: string | null;
+  policies?: { id: string; name: string } | null;
   created_at: string;
   updated_at: string;
   agent_credentials: Array<{

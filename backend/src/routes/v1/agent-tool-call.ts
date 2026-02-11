@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { agentToolCallRequestSchema, type AgentToolCallRequest, type AgentToolCallResponse } from '../../schemas/gateway.js';
 import { authenticateAgent } from '../../services/agent-auth.js';
-import { evaluatePolicyForOrg } from '../../services/policy.js';
+import { evaluatePolicyForAgent } from '../../services/policy.js';
 import { createReceipt, findReceiptByIdempotencyKey } from '../../services/receipt.js';
 import { hashPayload } from '../../services/hash.js';
 import { createApproval, findExistingApproval } from '../../services/approval.js';
@@ -134,7 +134,7 @@ export async function agentToolCallRoutes(fastify: FastifyInstance) {
     // =========================================================================
     // Step 4: Load and evaluate organization policy
     // =========================================================================
-    const policyResult = await evaluatePolicyForOrg(organizationId, {
+    const policyResult = await evaluatePolicyForAgent(agentId, organizationId, {
       action: body.action,
       resource: body.resource,
       payload: body.payload,
