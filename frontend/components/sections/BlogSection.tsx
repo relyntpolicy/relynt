@@ -2,7 +2,7 @@
 
 import { Container } from "@/components/ui/Container";
 import { PostCard } from "@/components/blog/PostCard";
-import { NewsletterCTA } from "@/components/blog/NewsletterCTA";
+
 import { getPostsByCategory } from "@/lib/blog-data";
 
 const SECTION_LABEL = "Blog";
@@ -49,10 +49,7 @@ export function BlogSection() {
           </ul>
         </div>
 
-        {/* Newsletter CTA */}
-        <div className="mt-16 sm:mt-20">
-          <NewsletterCTA variant="dark" />
-        </div>
+
       </Container>
     </section>
   );

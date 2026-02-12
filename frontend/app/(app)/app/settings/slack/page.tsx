@@ -311,11 +311,11 @@ function SlackSettingsPage() {
         <div
           className={cn(
             "flex items-center gap-3 p-4 rounded-xl",
-            "bg-emerald-500/10 border border-emerald-500/20"
+            "bg-orange-500/10 border border-orange-500/20"
           )}
         >
-          <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <p className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
+          <CheckCircle2 className="h-5 w-5 text-orange-600 dark:text-orange-400 shrink-0" />
+          <p className="text-sm font-medium text-orange-700 dark:text-orange-300">
             Slack workspace connected successfully. Now configure a channel
             below.
           </p>
@@ -361,7 +361,7 @@ function SlackSettingsPage() {
               className={cn(
                 "h-10 w-10 rounded-lg flex items-center justify-center shrink-0",
                 slackReady
-                  ? "bg-emerald-500/15"
+                  ? "bg-orange-500/15"
                   : "bg-neutral-100 dark:bg-neutral-800"
               )}
             >
@@ -369,7 +369,7 @@ function SlackSettingsPage() {
                 className={cn(
                   "h-5 w-5",
                   slackReady
-                    ? "text-emerald-600 dark:text-emerald-400"
+                    ? "text-orange-600 dark:text-orange-400"
                     : "text-neutral-400"
                 )}
               />
@@ -383,14 +383,14 @@ function SlackSettingsPage() {
                   className={cn(
                     "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium",
                     slackReady
-                      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                      ? "bg-orange-500/10 text-orange-700 dark:text-orange-400"
                       : "bg-neutral-100 dark:bg-neutral-800 text-neutral-500"
                   )}
                 >
                   <span
                     className={cn(
                       "h-1.5 w-1.5 rounded-full",
-                      slackReady ? "bg-emerald-500" : "bg-neutral-400"
+                      slackReady ? "bg-orange-500" : "bg-neutral-400"
                     )}
                   />
                   {slackReady ? "Available" : "Not configured"}
@@ -471,7 +471,7 @@ function SlackSettingsPage() {
               className="shrink-0"
             >
               {approvalsEnabled ? (
-                <ToggleRight className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
+                <ToggleRight className="h-8 w-8 text-orange-600 dark:text-orange-400" />
               ) : (
                 <ToggleLeft className="h-8 w-8 text-neutral-400" />
               )}
@@ -575,7 +575,7 @@ function SlackSettingsPage() {
 
             {/* Save success */}
             {saveSuccess && (
-              <span className="inline-flex items-center gap-1.5 text-sm text-emerald-600 dark:text-emerald-400">
+              <span className="inline-flex items-center gap-1.5 text-sm text-orange-600 dark:text-orange-400">
                 <CheckCircle2 className="h-4 w-4" />
                 Saved
               </span>
@@ -588,7 +588,7 @@ function SlackSettingsPage() {
               className={cn(
                 "flex items-center gap-3 p-3 rounded-lg text-sm",
                 testResult.ok
-                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                  ? "bg-orange-500/10 text-orange-700 dark:text-orange-300"
                   : "bg-red-500/10 text-red-600 dark:text-red-400"
               )}
             >

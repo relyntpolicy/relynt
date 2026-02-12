@@ -136,14 +136,14 @@ export default function AgentDetailLayout({
                 className={cn(
                   "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium",
                   agent.is_active
-                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                    ? "bg-orange-500/10 text-orange-600 dark:text-orange-400"
                     : "bg-neutral-100 dark:bg-neutral-800 text-neutral-500"
                 )}
               >
                 <span
                   className={cn(
                     "h-1.5 w-1.5 rounded-full",
-                    agent.is_active ? "bg-emerald-500" : "bg-neutral-400"
+                    agent.is_active ? "bg-orange-500" : "bg-neutral-400"
                   )}
                 />
                 {agent.is_active ? "Active" : "Inactive"}

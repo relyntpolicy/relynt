@@ -89,7 +89,7 @@ export function RequestAccessSection() {
 
           <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10 border-t lg:border-t-0 lg:border-l border-white/[0.06]">
             <div className="flex items-center gap-3 mb-4">
-              <span className="h-px w-8 bg-amber-400/60" aria-hidden />
+              <span className="h-px w-8 bg-orange-400/60" aria-hidden />
               <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-neutral-500">
                 Request access
               </span>
@@ -105,13 +105,13 @@ export function RequestAccessSection() {
             </p>
 
             {submitted ? (
-              <div className="mt-8 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-4">
-                <p className="text-emerald-300 text-sm font-medium">
+              <div className="mt-8 rounded-xl border border-orange-500/30 bg-orange-500/10 px-5 py-4">
+                <p className="text-orange-300 text-sm font-medium">
                   {statusMessage || "Thanks — we've received your request and will email you when approved."}
                 </p>
                 <Link
                   href="/"
-                  className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-emerald-400 hover:text-emerald-300 transition-colors"
+                  className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-orange-400 hover:text-orange-300 transition-colors"
                 >
                   Back to home
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -140,7 +140,7 @@ export function RequestAccessSection() {
                       autoComplete="email"
                       className={cn(
                         "w-full rounded-lg border border-white/[0.1] bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-neutral-500",
-                        "focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:ring-offset-2 focus:ring-offset-neutral-950 focus:border-white/[0.15]"
+                        "focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:ring-offset-2 focus:ring-offset-neutral-950 focus:border-white/[0.15]"
                       )}
                       placeholder="you@company.com"
                     />
@@ -157,7 +157,7 @@ export function RequestAccessSection() {
                       autoComplete="organization"
                       className={cn(
                         "w-full rounded-lg border border-white/[0.1] bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-neutral-500",
-                        "focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:ring-offset-2 focus:ring-offset-neutral-950 focus:border-white/[0.15]"
+                        "focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:ring-offset-2 focus:ring-offset-neutral-950 focus:border-white/[0.15]"
                       )}
                       placeholder="Your company"
                     />
@@ -172,7 +172,7 @@ export function RequestAccessSection() {
                       rows={4}
                       className={cn(
                         "w-full rounded-lg border border-white/[0.1] bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-neutral-500 resize-y",
-                        "focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:ring-offset-2 focus:ring-offset-neutral-950 focus:border-white/[0.15]"
+                        "focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:ring-offset-2 focus:ring-offset-neutral-950 focus:border-white/[0.15]"
                       )}
                       placeholder="What are you hoping to use Relynt for?"
                     />

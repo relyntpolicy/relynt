@@ -115,7 +115,7 @@ function ProgressRing({
           className={cn(
             "transition-all duration-700 ease-out",
             percentage === 100
-              ? "text-emerald-500"
+              ? "text-orange-500"
               : percentage >= 50
               ? "text-blue-500"
               : "text-amber-500"
@@ -127,7 +127,7 @@ function ProgressRing({
           className={cn(
             "text-3xl font-bold",
             percentage === 100
-              ? "text-emerald-600 dark:text-emerald-400"
+              ? "text-orange-600 dark:text-orange-400"
               : "text-neutral-900 dark:text-white"
           )}
         >
@@ -158,18 +158,18 @@ function ChecklistRow({
       className={cn(
         "group flex items-start gap-4 p-4 rounded-xl transition-all duration-200",
         item.done
-          ? "bg-emerald-500/[0.04] dark:bg-emerald-500/[0.06]"
+          ? "bg-orange-500/[0.04] dark:bg-orange-500/[0.06]"
           : "bg-white dark:bg-neutral-900 hover:bg-neutral-50 dark:hover:bg-neutral-800/50",
         "border",
         item.done
-          ? "border-emerald-500/20 dark:border-emerald-500/15"
+          ? "border-orange-500/20 dark:border-orange-500/15"
           : "border-neutral-200 dark:border-neutral-800"
       )}
     >
       <div className="pt-0.5 shrink-0">
         {item.done ? (
-          <div className="h-8 w-8 rounded-full bg-emerald-500/15 flex items-center justify-center">
-            <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+          <div className="h-8 w-8 rounded-full bg-orange-500/15 flex items-center justify-center">
+            <CheckCircle2 className="h-5 w-5 text-orange-600 dark:text-orange-400" />
           </div>
         ) : (
           <div className="h-8 w-8 rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center">
@@ -186,7 +186,7 @@ function ChecklistRow({
             className={cn(
               "h-4 w-4 shrink-0",
               item.done
-                ? "text-emerald-600 dark:text-emerald-400"
+                ? "text-orange-600 dark:text-orange-400"
                 : "text-neutral-400"
             )}
           />
@@ -194,7 +194,7 @@ function ChecklistRow({
             className={cn(
               "text-sm font-medium",
               item.done
-                ? "text-emerald-700 dark:text-emerald-300"
+                ? "text-orange-700 dark:text-orange-300"
                 : "text-neutral-900 dark:text-white"
             )}
           >
@@ -205,7 +205,7 @@ function ChecklistRow({
           className={cn(
             "mt-1 text-sm pl-6",
             item.done
-              ? "text-emerald-600/70 dark:text-emerald-400/60"
+              ? "text-orange-600/70 dark:text-orange-400/60"
               : "text-neutral-500 dark:text-neutral-400"
           )}
         >
@@ -447,8 +447,8 @@ export default function OnboardingPage() {
             {allDone ? (
               <>
                 <div className="flex items-center justify-center sm:justify-start gap-2 mb-1">
-                  <PartyPopper className="h-5 w-5 text-emerald-500" />
-                  <h2 className="text-lg font-semibold text-emerald-600 dark:text-emerald-400">
+                  <PartyPopper className="h-5 w-5 text-orange-500" />
+                  <h2 className="text-lg font-semibold text-orange-600 dark:text-orange-400">
                     All set!
                   </h2>
                 </div>
@@ -462,7 +462,7 @@ export default function OnboardingPage() {
                   className={cn(
                     "inline-flex items-center gap-2 mt-4 px-4 py-2.5 rounded-lg",
                     "text-sm font-medium",
-                    "bg-emerald-600 text-white hover:bg-emerald-700",
+                    "bg-orange-600 text-white hover:bg-orange-700",
                     "transition-colors"
                   )}
                 >

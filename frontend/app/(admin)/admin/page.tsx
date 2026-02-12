@@ -112,7 +112,7 @@ export default function AdminAccessRequestsPage() {
         );
       case "approved":
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-400 border border-emerald-500/30">
+          <span className="inline-flex items-center gap-1 rounded-full bg-orange-500/15 px-2.5 py-0.5 text-xs font-medium text-orange-400 border border-orange-500/30">
             <CheckCircle2 className="h-3 w-3" /> Approved
           </span>
         );
@@ -252,7 +252,7 @@ export default function AdminAccessRequestsPage() {
                             type="button"
                             onClick={() => handleAction(req.id, "approve")}
                             disabled={actionLoading === req.id}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-orange-600 text-white hover:bg-orange-500 disabled:opacity-50 transition-colors"
                           >
                             {actionLoading === req.id ? (
                               <Loader2 className="h-3 w-3 animate-spin" />

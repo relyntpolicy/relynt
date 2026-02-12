@@ -67,7 +67,7 @@ const decisionConfig = {
   allow: {
     label: "Allowed",
     icon: CheckCircle2,
-    className: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10",
+    className: "text-orange-600 dark:text-orange-400 bg-orange-500/10",
     description: "This action was authorized and executed successfully.",
   },
   deny: {
@@ -87,7 +87,7 @@ const decisionConfig = {
 const riskConfig = {
   low: {
     label: "Low Risk",
-    className: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10",
+    className: "text-orange-600 dark:text-orange-400 bg-orange-500/10",
   },
   medium: {
     label: "Medium Risk",
@@ -131,7 +131,7 @@ function CopyButton({ text }: { text: string }) {
       )}
       title="Copy to clipboard"
     >
-      {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+      {copied ? <Check className="h-3.5 w-3.5 text-orange-500" /> : <Copy className="h-3.5 w-3.5" />}
     </button>
   );
 }
@@ -311,7 +311,7 @@ export default function ReceiptDetailPage() {
       timeline.push({
         icon: receipt.approval.status === "approved" ? CheckCircle2 : XCircle,
         iconClassName: receipt.approval.status === "approved"
-          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+          ? "bg-orange-500/10 text-orange-600 dark:text-orange-400"
           : "bg-red-500/10 text-red-600 dark:text-red-400",
         title: receipt.approval.status === "approved" ? "Approved" : "Rejected",
         description: receipt.approval.decided_by
@@ -325,7 +325,7 @@ export default function ReceiptDetailPage() {
   if (receipt.decision === "allow" && receipt.response_hash) {
     timeline.push({
       icon: Zap,
-      iconClassName: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+      iconClassName: "bg-orange-500/10 text-orange-600 dark:text-orange-400",
       title: "Action Executed",
       description: "The tool action was executed via the configured connector",
     });
@@ -373,7 +373,7 @@ export default function ReceiptDetailPage() {
         {/* Signature verification */}
         <div className="flex items-center gap-3">
           {signatureValid === true && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-sm font-medium">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 text-sm font-medium">
               <CheckCheck className="h-4 w-4" />
               Signature Valid
             </span>
@@ -612,7 +612,7 @@ export default function ReceiptDetailPage() {
                   <span className={cn(
                     "px-2 py-0.5 rounded text-xs font-medium capitalize",
                     receipt.approval.status === "approved"
-                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                      ? "bg-orange-500/10 text-orange-600 dark:text-orange-400"
                       : receipt.approval.status === "rejected"
                       ? "bg-red-500/10 text-red-600 dark:text-red-400"
                       : "bg-amber-500/10 text-amber-600 dark:text-amber-400"

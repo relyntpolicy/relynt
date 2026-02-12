@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { cn } from "@/lib/cn";
 import { Container } from "@/components/ui/Container";
 import { Footer } from "@/components/site/Footer";
 
@@ -25,44 +24,71 @@ export function CTASection() {
       aria-labelledby="cta-heading"
     >
       <Container size="wide" className="relative z-10">
-        {/* CTA block — two columns */}
+        {/* CTA card */}
         <motion.div
           {...fadeIn}
           className="py-section-mobile lg:py-section"
         >
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-20 items-start">
-            {/* Left: label + headline */}
-            <div>
-              <div className="flex items-center gap-2.5 mb-6">
-                <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden />
-                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-400">
-                  Get started
-                </span>
-              </div>
-              <h2
-                id="cta-heading"
-                className="font-display font-bold text-white text-3xl sm:text-4xl lg:text-[2.75rem] xl:text-5xl leading-[1.15]"
-              >
-                Ready to ship agents that can write?
-              </h2>
-            </div>
+          <div
+            className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.03] px-8 py-14 sm:px-12 sm:py-16 lg:px-16 lg:py-20"
+          >
+            {/* Subtle brand-tinted gradient */}
+            <div
+              className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_70%_50%,oklch(0.70_0.11_55_/_0.08),transparent_70%)]"
+              aria-hidden
+            />
+            <div
+              className="absolute inset-0 bg-gradient-to-br from-white/[0.02] to-transparent"
+              aria-hidden
+            />
 
-            {/* Right: description + button */}
-            <div className="lg:pt-12">
-              <p className="text-neutral-400 text-base sm:text-lg leading-relaxed max-w-lg">
-                Policy-driven authorization, optional human approval in Slack, and a signed receipt for every decision. Get the gateway your AI agents need.
-              </p>
-              <div className="mt-8">
-                <Link
-                  href="/request-access"
-                  className={cn(
-                    "inline-flex h-12 items-center gap-2 rounded-full bg-white px-7 text-sm font-medium text-neutral-950",
-                    "hover:bg-neutral-200 transition-colors",
-                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950"
-                  )}
+            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-center">
+              {/* Left: text + CTA */}
+              <div>
+                <h2
+                  id="cta-heading"
+                  className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl leading-[1.1] text-white"
                 >
-                  Talk to us
-                </Link>
+                  Ready to govern your AI agents?
+                </h2>
+                <p className="mt-5 text-base sm:text-lg leading-relaxed max-w-lg text-neutral-400">
+                  Policy-driven authorization, optional human approval in Slack, and a signed receipt for every decision. Get the gateway your AI agents need.
+                </p>
+                <div className="mt-8">
+                  <Link
+                    href="/request-access"
+                    className="inline-flex h-12 items-center gap-2 rounded-full px-7 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2"
+                    style={{
+                      backgroundColor: "var(--color-brand)",
+                      color: "var(--color-brand-foreground)",
+                    }}
+                  >
+                    Talk to us
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
+                  </Link>
+                </div>
+              </div>
+
+              {/* Right: decorative SVG blob */}
+              <div className="hidden lg:flex items-center justify-center" aria-hidden>
+                <svg
+                  viewBox="0 0 400 320"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="w-full max-w-sm opacity-[0.06]"
+                >
+                  <path
+                    d="M320 40c40 30 60 80 50 130s-50 100-100 130-110 30-160 10S30 250 20 200s0-110 30-150S110 10 160 5s120 5 160 35Z"
+                    fill="var(--color-brand)"
+                  />
+                  <path
+                    d="M280 80c30 25 50 60 45 100s-35 80-75 105-85 25-125 10S55 240 45 200s5-85 25-115 55-55 85-60 95 30 125 55Z"
+                    fill="var(--color-brand)"
+                    opacity="0.5"
+                  />
+                </svg>
               </div>
             </div>
           </div>

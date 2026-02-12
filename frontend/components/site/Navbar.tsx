@@ -4,10 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { cn } from "@/lib/cn";
-import { Container } from "@/components/ui/Container";
 
 const NAV_LINKS = [
-  { label: "Product", href: "/#product" },
   { label: "Security", href: "/#security" },
   { label: "Docs", href: "/docs" },
   { label: "Blog", href: "/blog" },
@@ -15,13 +13,6 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = React.useState(false);
-  const shellClasses = cn(
-    "rounded-full py-2.5 px-5 sm:px-6",
-    "bg-neutral-900/80 backdrop-blur-xl shadow-lg shadow-black/30 border border-white/[0.06]"
-  );
-  const ringOffsetClass = "focus-visible:ring-offset-neutral-900";
-  const textClass = "text-white/90";
-  const hoverBgClass = "hover:bg-white/10";
 
   React.useEffect(() => {
     if (mobileOpen) {
@@ -36,96 +27,98 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 px-4 pt-4 sm:px-6 sm:pt-5">
-        {/* Pill-shaped bar — grayish frosted background, visible but not too dark */}
-        <Container
-          size="wide"
-          as="div"
-          className={shellClasses}
+      <header className="sticky top-0 z-50 flex justify-center px-4 pt-4 sm:px-6 sm:pt-5">
+        {/* Floating glass pill — relative so logo can be absolutely positioned; shrink-0 so all links stay visible */}
+        <nav
+          className={cn(
+            "relative inline-flex items-center gap-0.5 rounded-full shrink-0",
+            "md:min-w-[36rem]",
+            "pl-36 sm:pl-40 pr-3 py-2.5 sm:pr-4 sm:py-3",
+            "bg-white/[0.06] backdrop-blur-2xl",
+            "border border-white/[0.10]",
+            "shadow-lg shadow-black/20"
+          )}
         >
-          <div className="flex h-12 sm:h-14 items-center justify-between gap-6">
-            {/* Left: logo — blend so black bg disappears */}
-            <Link
-              href="/"
-              className={cn(
-                "flex items-center rounded-full py-2 pr-2 -ml-1",
-                "focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2",
-                ringOffsetClass
-              )}
-            >
-              <Image
-                src="/images/logo-full-white.svg"
-                alt="Relynt"
-                width={1000}
-                height={280}
-                className="block h-32 sm:h-40 w-auto object-contain"
-                priority
-              />
-            </Link>
+          {/* Logo — absolutely positioned, vertically centered, doesn't affect pill width */}
+          <Link
+            href="/"
+            className="absolute left-3 top-1/2 -translate-y-1/2 z-10 flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 rounded-full"
+          >
+            <Image
+              src="/images/logo-full-white.svg"
+              alt="Relynt"
+              width={1000}
+              height={280}
+              className="block h-32 sm:h-40 w-auto object-contain [filter:drop-shadow(0_2px_4px_rgba(0,0,0,0.9))]"
+              priority
+            />
+          </Link>
 
-            {/* Center: desktop nav — black text */}
-            <nav
-              aria-label="Main"
-              className="hidden md:flex md:items-center md:gap-0.5"
-            >
-              {NAV_LINKS.map(({ label, href }) => (
-                <Link
-                  key={label}
-                  href={href}
-                  className={cn(
-                    "rounded-full px-3 py-2 text-sm font-medium",
-                    textClass,
-                    hoverBgClass,
-                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2",
-                    ringOffsetClass,
-                    "transition-colors"
-                  )}
-                >
-                  {label}
-                </Link>
-              ))}
-            </nav>
-
-            {/* Right: primary CTA */}
-            <div className="hidden md:flex md:items-center md:gap-2">
+          {/* Desktop nav links */}
+          <div className="hidden md:flex items-center gap-0.5 shrink-0">
+            {NAV_LINKS.map(({ label, href }) => (
               <Link
-                href="/request-access"
-                className={cn(
-                  "inline-flex h-10 items-center gap-2 rounded-full px-4 py-2 text-sm font-medium",
-                  "bg-white text-neutral-950 hover:bg-neutral-200",
-                  "focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2",
-                  ringOffsetClass,
-                  "transition-colors"
-                )}
+                key={label}
+                href={href}
+                className="rounded-full px-2.5 py-2 text-sm font-medium text-white/70 hover:text-white hover:bg-white/[0.08] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 whitespace-nowrap"
               >
-                Request access
-                <svg className="h-4 w-4 text-neutral-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M5 12h14M12 5l7 7-7 7" />
-                </svg>
+                {label}
               </Link>
-            </div>
-
-            {/* Mobile: hamburger */}
-            <button
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open menu"
-              className={cn(
-                "flex h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-full md:hidden",
-                textClass,
-                hoverBgClass,
-                "focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-              )}
-            >
-              <span className="h-0.5 w-5 rounded-full bg-current" />
-              <span className="h-0.5 w-5 rounded-full bg-current" />
-              <span className="h-0.5 w-5 rounded-full bg-current" />
-            </button>
+            ))}
           </div>
-        </Container>
+
+          {/* CTA button */}
+          <Link
+            href="/request-access"
+            className={cn(
+              "hidden md:inline-flex items-center gap-1.5 rounded-full shrink-0",
+              "h-10 px-4 ml-2",
+              "text-sm font-semibold",
+              "transition-all duration-150",
+              "focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+            )}
+            style={{
+              backgroundColor: "var(--color-brand)",
+              color: "var(--color-brand-foreground)",
+            }}
+            onMouseEnter={(e) =>
+              (e.currentTarget.style.backgroundColor =
+                "var(--color-brand-muted)")
+            }
+            onMouseLeave={(e) =>
+              (e.currentTarget.style.backgroundColor =
+                "var(--color-brand)")
+            }
+          >
+            Request access
+            <svg
+              className="h-3.5 w-3.5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </Link>
+
+          {/* Mobile hamburger */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open menu"
+            className="flex h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-full text-white/80 hover:bg-white/[0.08] md:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+          >
+            <span className="h-0.5 w-5 rounded-full bg-current" />
+            <span className="h-0.5 w-5 rounded-full bg-current" />
+            <span className="h-0.5 w-5 rounded-full bg-current" />
+          </button>
+        </nav>
       </header>
 
-      {/* Mobile sheet — frosted glass */}
+      {/* Mobile sheet */}
       <div
         className={cn(
           "fixed inset-0 z-50 md:hidden",
@@ -144,7 +137,7 @@ export function Navbar() {
         <div
           className={cn(
             "absolute right-0 top-0 bottom-0 w-full max-w-sm",
-            "rounded-l-3xl bg-neutral-900/95 backdrop-blur-xl shadow-2xl border-l border-white/[0.06]",
+            "rounded-l-3xl bg-neutral-900/95 backdrop-blur-xl shadow-2xl border-l border-white/[0.08]",
             "flex flex-col transition-transform duration-200 ease-out",
             mobileOpen ? "translate-x-0" : "translate-x-full"
           )}
@@ -178,13 +171,14 @@ export function Navbar() {
             <Link
               href="/request-access"
               onClick={() => setMobileOpen(false)}
-              className={cn(
-                "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white text-base font-medium text-neutral-950",
-                "hover:bg-neutral-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2"
-              )}
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full text-base font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2"
+              style={{
+                backgroundColor: "var(--color-brand)",
+                color: "var(--color-brand-foreground)",
+              }}
             >
               Request access
-              <svg className="h-4 w-4 text-neutral-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M12 5l7 7-7 7" />
               </svg>
             </Link>

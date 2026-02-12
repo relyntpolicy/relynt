@@ -15,10 +15,10 @@ const variants = {
     iconColor: "text-amber-400",
   },
   tip: {
-    border: "border-emerald-500/30",
-    bg: "bg-emerald-500/5",
+    border: "border-orange-500/30",
+    bg: "bg-orange-500/5",
     icon: Lightbulb,
-    iconColor: "text-emerald-400",
+    iconColor: "text-orange-400",
   },
   danger: {
     border: "border-red-500/30",

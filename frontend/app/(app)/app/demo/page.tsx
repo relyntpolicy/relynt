@@ -68,7 +68,7 @@ const DEMO_ACTIONS: DemoAction[] = [
     description: "Update deal amount by $2,000 (under $5,000 threshold)",
     expectedDecision: "allow",
     icon: Zap,
-    iconColor: "text-emerald-500",
+    iconColor: "text-orange-500",
     payload: {
       instance_id: "demo-allow-test",
       action: "update_deal",
@@ -117,7 +117,7 @@ const decisionConfig = {
   allow: {
     label: "Allowed",
     icon: CheckCircle2,
-    className: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10",
+    className: "text-orange-600 dark:text-orange-400 bg-orange-500/10",
   },
   pending_approval: {
     label: "Pending Approval",
@@ -374,7 +374,7 @@ export default function DemoPage() {
       {setupStatus === "success" && (
         <div className="flex flex-wrap items-center gap-4 px-4 py-2 rounded-lg bg-neutral-100 dark:bg-neutral-800/50 border border-neutral-200 dark:border-neutral-700">
           <span className="flex items-center gap-1.5 text-sm text-neutral-600 dark:text-neutral-300">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span className="w-2 h-2 rounded-full bg-orange-500" />
             Backend
           </span>
           <span className="flex items-center gap-1.5 text-sm text-neutral-600 dark:text-neutral-300">
@@ -458,7 +458,7 @@ export default function DemoPage() {
             className={cn(
               "mt-4 px-4 py-3 rounded-lg text-sm",
               setupStatus === "success"
-                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                ? "bg-orange-500/10 text-orange-600 dark:text-orange-400"
                 : "bg-red-500/10 text-red-600 dark:text-red-400"
             )}
           >
@@ -683,7 +683,7 @@ export default function DemoPage() {
               </div>
               {isPolling && !slackStatus.enabled && (
                 <span className="text-xs text-neutral-400 dark:text-neutral-500 flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
                   Polling for approvals
                 </span>
               )}
@@ -756,7 +756,7 @@ export default function DemoPage() {
         </h3>
         <ul className="mt-3 space-y-2 text-sm text-neutral-500 dark:text-neutral-400">
           <li className="flex items-start gap-2">
-            <CheckCircle2 className="h-4 w-4 mt-0.5 text-emerald-500 flex-shrink-0" />
+            <CheckCircle2 className="h-4 w-4 mt-0.5 text-orange-500 flex-shrink-0" />
             <span>
               <strong className="text-neutral-700 dark:text-neutral-300">Allow:</strong>{" "}
               Small amount changes (&le;$5,000) are automatically approved.

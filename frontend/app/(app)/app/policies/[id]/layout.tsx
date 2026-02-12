@@ -163,10 +163,10 @@ export default function PolicyDetailLayout({
                 <span
                   className={cn(
                     "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium",
-                    "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                    "bg-orange-500/10 text-orange-600 dark:text-orange-400"
                   )}
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-orange-500" />
                   v{policy.active_version.version_number} active
                 </span>
               )}

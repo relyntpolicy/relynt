@@ -64,7 +64,7 @@ function CopyButton({
     >
       {copied ? (
         <>
-          <Check className="h-3 w-3 text-emerald-500" />
+          <Check className="h-3 w-3 text-orange-500" />
           Copied
         </>
       ) : (
@@ -105,7 +105,7 @@ function CodeBlock({
         <span key={i}>
           {parts.map((part, j) =>
             /^["'`]/.test(part) ? (
-              <span key={j} className="text-emerald-400">{part}</span>
+              <span key={j} className="text-orange-400">{part}</span>
             ) : (
               <span key={j}>
                 {part
@@ -296,7 +296,7 @@ const decisionConfig = {
   allow: {
     label: "Allowed",
     icon: CheckCircle2,
-    className: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10",
+    className: "text-orange-600 dark:text-orange-400 bg-orange-500/10",
   },
   pending_approval: {
     label: "Pending Approval",
@@ -330,7 +330,7 @@ function StageIndicator({
           state === "active" &&
             "bg-blue-500/15 text-blue-600 dark:text-blue-400 ring-2 ring-blue-500/30",
           state === "done" &&
-            "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+            "bg-orange-500/15 text-orange-600 dark:text-orange-400",
           state === "error" &&
             "bg-red-500/15 text-red-600 dark:text-red-400",
           state === "pending" &&
@@ -351,7 +351,7 @@ function StageIndicator({
         className={cn(
           "text-xs font-medium transition-colors",
           state === "active" && "text-blue-600 dark:text-blue-400",
-          state === "done" && "text-emerald-600 dark:text-emerald-400",
+          state === "done" && "text-orange-600 dark:text-orange-400",
           state === "error" && "text-red-600 dark:text-red-400",
           state === "pending" && "text-neutral-400"
         )}
@@ -368,7 +368,7 @@ function StageDivider({ active }: { active: boolean }) {
       className={cn(
         "h-px w-8 mx-2 transition-colors duration-300",
         active
-          ? "bg-emerald-400 dark:bg-emerald-500"
+          ? "bg-orange-400 dark:bg-orange-500"
           : "bg-neutral-200 dark:bg-neutral-700"
       )}
     />
@@ -723,14 +723,14 @@ call_relynt()`;
               <span
                 className={cn(
                   "h-2 w-2 rounded-full",
-                  hasActiveCredential ? "bg-emerald-500" : "bg-amber-500"
+                  hasActiveCredential ? "bg-orange-500" : "bg-amber-500"
                 )}
               />
               <span
                 className={cn(
                   "text-xs font-medium",
                   hasActiveCredential
-                    ? "text-emerald-600 dark:text-emerald-400"
+                    ? "text-orange-600 dark:text-orange-400"
                     : "text-amber-600 dark:text-amber-400"
                 )}
               >
@@ -738,7 +738,7 @@ call_relynt()`;
               </span>
             </div>
             {hasRotatedRecently && (
-              <p className="mt-1 text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+              <p className="mt-1 text-xs text-orange-600 dark:text-orange-400 flex items-center gap-1.5">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 Credential rotated this session
               </p>
@@ -1011,13 +1011,13 @@ call_relynt()`;
               <div className="grid grid-cols-2 gap-x-8 gap-y-2.5">
                 <div className="flex items-baseline gap-3">
                   <span className="text-[11px] font-mono text-neutral-500 dark:text-neutral-500 w-16 shrink-0">action</span>
-                  <code className="text-[13px] font-mono text-emerald-600 dark:text-emerald-400">
+                  <code className="text-[13px] font-mono text-orange-600 dark:text-orange-400">
                     &quot;update_deal&quot;
                   </code>
                 </div>
                 <div className="flex items-baseline gap-3">
                   <span className="text-[11px] font-mono text-neutral-500 dark:text-neutral-500 w-16 shrink-0">resource</span>
-                  <code className="text-[13px] font-mono text-emerald-600 dark:text-emerald-400">
+                  <code className="text-[13px] font-mono text-orange-600 dark:text-orange-400">
                     &quot;crm:deal:test&quot;
                   </code>
                 </div>
@@ -1190,7 +1190,7 @@ call_relynt()`;
                   <span
                     className={cn(
                       "inline-flex items-center gap-1 capitalize",
-                      testResult.risk_level === "low" && "text-emerald-600 dark:text-emerald-400",
+                      testResult.risk_level === "low" && "text-orange-600 dark:text-orange-400",
                       testResult.risk_level === "medium" && "text-amber-600 dark:text-amber-400",
                       testResult.risk_level === "high" && "text-red-600 dark:text-red-400"
                     )}

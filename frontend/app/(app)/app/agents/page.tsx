@@ -26,8 +26,8 @@ interface Agent {
 const statusConfig = {
   active: {
     label: "Active",
-    dotColor: "bg-emerald-500",
-    textColor: "text-emerald-600 dark:text-emerald-400",
+    dotColor: "bg-orange-500",
+    textColor: "text-orange-600 dark:text-orange-400",
   },
   inactive: {
     label: "Inactive",

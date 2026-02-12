@@ -33,7 +33,7 @@ function formatCurrency(n: number): string {
 function stageBadgeClass(stage: string): string {
   const s = stage.toLowerCase();
   if (s.includes("closed-won") || s.includes("closed_won"))
-    return "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40";
+    return "bg-orange-500/20 text-orange-700 dark:text-orange-300 border-orange-500/40";
   if (s.includes("closed-lost") || s.includes("closed_lost"))
     return "bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/40";
   return "bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40";
@@ -135,7 +135,7 @@ export function CrmStatePanel({
                   "border-neutral-200 dark:border-neutral-700",
                   "bg-neutral-50/50 dark:bg-neutral-800/30",
                   highlightId === deal.id &&
-                    "ring-2 ring-emerald-500/50 border-emerald-500/50 dark:ring-emerald-400/30 dark:border-emerald-400/30"
+                    "ring-2 ring-orange-500/50 border-orange-500/50 dark:ring-orange-400/30 dark:border-orange-400/30"
                 )}
               >
                 <div className="flex items-start justify-between gap-2">

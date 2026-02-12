@@ -338,7 +338,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
               "text-xs font-medium text-neutral-600 dark:text-neutral-400"
             )}
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <span className="h-1.5 w-1.5 rounded-full bg-orange-500" />
             v0
           </div>
 

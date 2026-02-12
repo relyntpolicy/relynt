@@ -45,7 +45,7 @@ const flowNodes = {
     label: "ALLOW",
     description: "Action permitted",
     icon: CheckCircle2,
-    color: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
+    color: "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/30",
   },
   pending: {
     label: "PENDING",
@@ -252,7 +252,7 @@ export function FlowDiagram({ className, defaultExpanded = true, approvalLabel }
           {/* Legend */}
           <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-neutral-500 dark:text-neutral-400">
             <div className="flex items-center gap-1.5">
-              <div className="w-3 h-3 rounded bg-emerald-500/20 border border-emerald-500/30" />
+              <div className="w-3 h-3 rounded bg-orange-500/20 border border-orange-500/30" />
               <span>Allowed actions execute immediately</span>
             </div>
             <div className="flex items-center gap-1.5">
