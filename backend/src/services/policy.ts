@@ -66,7 +66,7 @@ const CACHE_TTL_MS = 5 * 60 * 1000;
  */
 async function loadActivePolicy(organizationId: string): Promise<CachedPolicy | null> {
   // Check cache
-  const cached = policyCache.get(organizationId);
+  const cached = policyCache.get(`org:${organizationId}`);
   if (cached && Date.now() - cached.loadedAt < CACHE_TTL_MS) {
     return cached;
   }
@@ -104,7 +104,41 @@ async function loadActivePolicy(organizationId: string): Promise<CachedPolicy | 
     loadedAt: Date.now(),
   };
 
-  policyCache.set(organizationId, policy);
+  policyCache.set(`org:${organizationId}`, policy);
+  return policy;
+}
+
+/**
+ * Load the active version for a specific policy by ID
+ */
+async function loadActivePolicyById(policyId: string): Promise<CachedPolicy | null> {
+  const cacheKey = `policy:${policyId}`;
+  const cached = policyCache.get(cacheKey);
+  if (cached && Date.now() - cached.loadedAt < CACHE_TTL_MS) {
+    return cached;
+  }
+
+  const { data, error } = await supabaseAdmin
+    .from('policy_versions')
+    .select('id, policy_id, version, content')
+    .eq('policy_id', policyId)
+    .eq('is_published', true)
+    .order('version', { ascending: false })
+    .limit(1)
+    .single();
+
+  if (error || !data) {
+    return null;
+  }
+
+  const policy: CachedPolicy = {
+    content: data.content as PolicyContent,
+    version: `v${data.version}`,
+    policyId: data.policy_id,
+    loadedAt: Date.now(),
+  };
+
+  policyCache.set(cacheKey, policy);
   return policy;
 }
 
@@ -112,7 +146,7 @@ async function loadActivePolicy(organizationId: string): Promise<CachedPolicy | 
  * Check if a pattern matches a value
  * Supports * as wildcard
  */
-function matchPattern(pattern: string, value: string): boolean {
+export function matchPattern(pattern: string, value: string): boolean {
   if (pattern === '*') return true;
   const regex = new RegExp('^' + pattern.replace(/\*/g, '.*') + '$');
   return regex.test(value);
@@ -121,7 +155,7 @@ function matchPattern(pattern: string, value: string): boolean {
 /**
  * Default policy rules when no organization policy is configured
  */
-const DEFAULT_POLICY: PolicyContent = {
+export const DEFAULT_POLICY: PolicyContent = {
   rules: [
     {
       action: '*',
@@ -135,24 +169,15 @@ const DEFAULT_POLICY: PolicyContent = {
 };
 
 /**
- * Evaluate policy for an organization
- *
- * @param organizationId - The organization to evaluate policy for
- * @param request - The request to evaluate
- * @returns Policy evaluation result
+ * Pure, deterministic policy evaluation function.
+ * Evaluates rules against a request without any DB or async dependencies.
  */
-export async function evaluatePolicyForOrg(
-  organizationId: string,
-  request: PolicyEvaluationRequest
-): Promise<PolicyEvaluationResult> {
-  // Load active policy
-  const policy = await loadActivePolicy(organizationId);
-
-  // Use default deny policy if none configured
-  const content = policy?.content ?? DEFAULT_POLICY;
-  const policyVersion = policy?.version ?? 'default';
-  const policyId = policy?.policyId ?? 'none';
-
+export function evaluateRules(
+  content: PolicyContent,
+  request: PolicyEvaluationRequest,
+  policyVersion: string,
+  policyId: string
+): PolicyEvaluationResult {
   const rules = content.rules ?? [];
   const defaultDecision = content.default_decision ?? 'deny';
   const defaultRiskLevel = content.default_risk_level ?? 'high';
@@ -254,12 +279,67 @@ export async function evaluatePolicyForOrg(
 }
 
 /**
+ * Evaluate policy for an organization
+ *
+ * @param organizationId - The organization to evaluate policy for
+ * @param request - The request to evaluate
+ * @returns Policy evaluation result
+ */
+export async function evaluatePolicyForOrg(
+  organizationId: string,
+  request: PolicyEvaluationRequest
+): Promise<PolicyEvaluationResult> {
+  const policy = await loadActivePolicy(organizationId);
+
+  const content = policy?.content ?? DEFAULT_POLICY;
+  const policyVersion = policy?.version ?? 'default';
+  const policyId = policy?.policyId ?? 'none';
+
+  return evaluateRules(content, request, policyVersion, policyId);
+}
+
+/**
+ * Evaluate policy for a specific agent.
+ * If the agent has an assigned policy_id, uses that policy.
+ * Otherwise falls back to the org-wide active policy.
+ */
+export async function evaluatePolicyForAgent(
+  agentId: string,
+  organizationId: string,
+  request: PolicyEvaluationRequest
+): Promise<PolicyEvaluationResult> {
+  // Lookup agent's policy_id
+  const { data: agent, error } = await supabaseAdmin
+    .from('agents')
+    .select('policy_id')
+    .eq('id', agentId)
+    .single();
+
+  if (error || !agent) {
+    // Agent not found — use org policy fallback
+    return evaluatePolicyForOrg(organizationId, request);
+  }
+
+  if (agent.policy_id) {
+    const policy = await loadActivePolicyById(agent.policy_id);
+    if (policy) {
+      return evaluateRules(policy.content, request, policy.version, policy.policyId);
+    }
+    // Policy assigned but no active version — fall back to DEFAULT_POLICY (deny-all)
+    return evaluateRules(DEFAULT_POLICY, request, 'default', agent.policy_id);
+  }
+
+  // No policy assigned — fall back to org policy
+  return evaluatePolicyForOrg(organizationId, request);
+}
+
+/**
  * Clear the policy cache for an organization
  * Call this when a policy is updated
  */
 export function clearPolicyCache(organizationId?: string): void {
   if (organizationId) {
-    policyCache.delete(organizationId);
+    policyCache.delete(`org:${organizationId}`);
   } else {
     policyCache.clear();
   }
@@ -276,7 +356,6 @@ export function evaluatePolicy(request: PolicyEvaluationRequest & { agent_id: st
   reason?: string;
   policy_version: string;
 } {
-  // Hardcoded policy for backwards compatibility
   const POLICY_VERSION = 'v0.1.0-legacy';
 
   const policyRules: PolicyRule[] = [
@@ -298,78 +377,18 @@ export function evaluatePolicy(request: PolicyEvaluationRequest & { agent_id: st
     },
   ];
 
-  for (const rule of policyRules) {
-    const actionMatch = matchPattern(rule.action, request.action);
-    const resourceMatch = !rule.resource_pattern || matchPattern(rule.resource_pattern, request.resource);
-
-    if (!actionMatch || !resourceMatch) continue;
-
-    const risk_level = rule.risk_level ?? 'low';
-    let requires_approval = false;
-    let reason: string | undefined;
-
-    if (rule.conditions) {
-      if (rule.conditions.deny_fields) {
-        for (const field of rule.conditions.deny_fields) {
-          if (field in request.payload) {
-            return {
-              decision: 'deny',
-              risk_level: 'high',
-              requires_approval: false,
-              reason: `Field "${field}" is not allowed to be modified`,
-              policy_version: POLICY_VERSION,
-            };
-          }
-        }
-      }
-
-      if (rule.conditions.max_amount_change !== undefined) {
-        const amount = request.payload.amount as number | undefined;
-        const previousAmount = request.payload.previous_amount as number | undefined;
-        if (amount !== undefined && previousAmount !== undefined) {
-          const change = Math.abs(amount - previousAmount);
-          if (change > rule.conditions.max_amount_change) {
-            requires_approval = true;
-            reason = `Amount change $${change} exceeds threshold $${rule.conditions.max_amount_change}`;
-          }
-        }
-      }
-
-      if (rule.conditions.require_approval_if_stage) {
-        const stage = request.payload.stage as string | undefined;
-        if (stage && rule.conditions.require_approval_if_stage.includes(stage)) {
-          requires_approval = true;
-          reason = reason
-            ? `${reason}; Stage "${stage}" requires approval`
-            : `Stage "${stage}" requires approval`;
-        }
-      }
-    }
-
-    if (rule.decision === 'deny') {
-      return {
-        decision: 'deny',
-        risk_level,
-        requires_approval: false,
-        reason: reason ?? 'Denied by policy',
-        policy_version: POLICY_VERSION,
-      };
-    }
-
-    return {
-      decision: requires_approval ? 'pending_approval' : 'allow',
-      risk_level: requires_approval ? 'high' : risk_level,
-      requires_approval,
-      reason,
-      policy_version: POLICY_VERSION,
-    };
-  }
+  const result = evaluateRules(
+    { rules: policyRules },
+    request,
+    POLICY_VERSION,
+    'legacy'
+  );
 
   return {
-    decision: 'deny',
-    risk_level: 'high',
-    requires_approval: false,
-    reason: 'No matching policy rule',
-    policy_version: POLICY_VERSION,
+    decision: result.decision,
+    risk_level: result.riskLevel,
+    requires_approval: result.requiresApproval,
+    reason: result.reason,
+    policy_version: result.policyVersion,
   };
 }

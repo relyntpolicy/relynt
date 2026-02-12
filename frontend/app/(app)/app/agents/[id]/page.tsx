@@ -13,8 +13,12 @@ import {
   ShieldOff,
   RotateCcw,
   Activity,
+  Shield,
+  Loader2,
 } from "lucide-react";
 import { useAgent } from "./agent-context";
+import { useAppAuth } from "../../auth-context";
+import { API_URL } from "@/lib/api-url";
 
 function formatDate(timestamp: string) {
   return new Date(timestamp).toLocaleDateString("en-US", {
@@ -64,10 +68,71 @@ function CopyInline({ text }: { text: string }) {
   );
 }
 
+interface OrgPolicy {
+  id: string;
+  name: string;
+}
+
 export default function AgentOverviewPage() {
-  const { agent } = useAgent();
+  const { agent, refetch } = useAgent();
   const params = useParams();
   const agentId = params.id as string;
+  const { getDashboardHeaders, onUnauthorized } = useAppAuth();
+  const [orgPolicies, setOrgPolicies] = React.useState<OrgPolicy[]>([]);
+  const [selectedPolicyId, setSelectedPolicyId] = React.useState<string | null>(null);
+  const [policySaving, setPolicySaving] = React.useState(false);
+  const [policyError, setPolicyError] = React.useState<string | null>(null);
+  const [policyDirty, setPolicyDirty] = React.useState(false);
+
+  // Load org policies for dropdown
+  React.useEffect(() => {
+    const headers = getDashboardHeaders();
+    if (!headers.Authorization) return;
+    fetch(`${API_URL}/v1/dashboard/policies?limit=100&offset=0`, { headers })
+      .then((res) => {
+        if (res.status === 401) { onUnauthorized(); return null; }
+        if (!res.ok) return null;
+        return res.json();
+      })
+      .then((data) => {
+        if (data?.policies) {
+          setOrgPolicies(data.policies.map((p: { id: string; name: string }) => ({ id: p.id, name: p.name })));
+        }
+      })
+      .catch(() => {});
+  }, [getDashboardHeaders, onUnauthorized]);
+
+  // Sync selected policy with agent data
+  React.useEffect(() => {
+    if (agent) {
+      setSelectedPolicyId(agent.policy_id ?? null);
+      setPolicyDirty(false);
+    }
+  }, [agent]);
+
+  async function handleSavePolicy() {
+    setPolicySaving(true);
+    setPolicyError(null);
+    try {
+      const headers = getDashboardHeaders();
+      const res = await fetch(`${API_URL}/v1/dashboard/agents/${agentId}`, {
+        method: "PATCH",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ policy_id: selectedPolicyId }),
+      });
+      if (res.status === 401) { onUnauthorized(); return; }
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.error?.message ?? `Failed: ${res.status}`);
+      }
+      refetch();
+      setPolicyDirty(false);
+    } catch (err) {
+      setPolicyError(err instanceof Error ? err.message : "Failed to update policy");
+    } finally {
+      setPolicySaving(false);
+    }
+  }
 
   if (!agent) return null;
 
@@ -231,6 +296,78 @@ export default function AgentOverviewPage() {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Assigned Policy card */}
+      <div
+        className={cn(
+          "rounded-xl p-6",
+          "bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800"
+        )}
+      >
+        <div className="flex items-center gap-3 mb-4">
+          <Shield className="h-5 w-5 text-neutral-400" />
+          <h2 className="text-base font-semibold text-neutral-900 dark:text-white">
+            Assigned Policy
+          </h2>
+        </div>
+        <p className="text-sm text-neutral-500 mb-4">
+          Select a policy to evaluate requests from this agent. When no policy is assigned, the organization default is used.
+        </p>
+
+        {policyError && (
+          <p className="text-sm text-red-500 mb-3">{policyError}</p>
+        )}
+
+        <div className="flex items-center gap-3">
+          <select
+            value={selectedPolicyId ?? ""}
+            onChange={(e) => {
+              setSelectedPolicyId(e.target.value || null);
+              setPolicyDirty(true);
+            }}
+            className={cn(
+              "flex-1 px-3.5 py-2.5 rounded-lg text-sm",
+              "bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700",
+              "text-neutral-900 dark:text-white",
+              "focus:outline-none focus:ring-2 focus:ring-neutral-400/50 focus:border-transparent"
+            )}
+          >
+            <option value="">No policy (org default)</option>
+            {orgPolicies.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={handleSavePolicy}
+            disabled={policySaving || !policyDirty}
+            className={cn(
+              "inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium",
+              "bg-neutral-900 dark:bg-white text-white dark:text-neutral-900",
+              "hover:bg-neutral-800 dark:hover:bg-neutral-100 transition-colors",
+              "disabled:opacity-50 disabled:cursor-not-allowed"
+            )}
+          >
+            {policySaving && <Loader2 className="h-4 w-4 animate-spin" />}
+            Save
+          </button>
+        </div>
+
+        {agent.policies && (
+          <p className="mt-3 text-xs text-neutral-500">
+            Currently assigned:{" "}
+            <Link
+              href={`/app/policies/${agent.policy_id}`}
+              className="text-neutral-700 dark:text-neutral-300 hover:underline"
+            >
+              {agent.policies.name}
+            </Link>
+          </p>
+        )}
       </div>
     </div>
   );

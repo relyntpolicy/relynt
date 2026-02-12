@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { useAppAuth } from "../auth-context";
 import {
@@ -141,8 +142,8 @@ export default function PoliciesPage() {
             Define and manage authorization rules for agent actions.
           </p>
         </div>
-        <button
-          type="button"
+        <Link
+          href="/app/policies/new"
           className={cn(
             "inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg",
             "bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-medium text-sm",
@@ -152,7 +153,7 @@ export default function PoliciesPage() {
         >
           <Plus className="h-4 w-4" />
           Create Policy
-        </button>
+        </Link>
       </div>
 
       {error && (
@@ -192,8 +193,9 @@ export default function PoliciesPage() {
                 const status = statusConfig[policy.status];
                 const StatusIcon = status.icon;
                 return (
-                  <div
+                  <Link
                     key={policy.id}
+                    href={`/app/policies/${policy.id}`}
                     className="px-5 py-4 flex items-center gap-4 hover:bg-neutral-50 dark:hover:bg-white/[0.03] transition-colors cursor-pointer group"
                   >
                     <div className="p-2.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 shrink-0">
@@ -243,7 +245,7 @@ export default function PoliciesPage() {
                       </button>
                       <ChevronRight className="h-4 w-4 text-neutral-300 dark:text-neutral-700 group-hover:text-neutral-500 transition-colors" />
                     </div>
-                  </div>
+                  </Link>
                 );
               })}
             </div>

@@ -2,7 +2,7 @@ import { FastifyPluginAsync } from 'fastify';
 import { requireAuth, requireOrg, requireRole, getCurrentOrgId } from '../../../plugins/auth.js';
 import { Errors } from '../../../lib/errors.js';
 import { supabaseAdmin } from '../../../lib/supabase.js';
-import { evaluatePolicyForOrg } from '../../../services/policy.js';
+import { evaluatePolicyForAgent } from '../../../services/policy.js';
 import { createReceipt } from '../../../services/receipt.js';
 import {
   createAgentSchema,
@@ -35,7 +35,7 @@ const agentsRoutes: FastifyPluginAsync = async (fastify) => {
 
       const { data, error, count } = await supabase
         .from('agents')
-        .select('id, name, description, is_active, created_at, updated_at', { count: 'exact' })
+        .select('id, name, description, is_active, policy_id, created_at, updated_at', { count: 'exact' })
         .eq('organization_id', orgId)
         .order('created_at', { ascending: false })
         .range(query.offset, query.offset + query.limit - 1);
@@ -73,7 +73,8 @@ const agentsRoutes: FastifyPluginAsync = async (fastify) => {
       const { data, error } = await supabase
         .from('agents')
         .select(`
-          id, name, description, is_active, created_at, updated_at,
+          id, name, description, is_active, policy_id, created_at, updated_at,
+          policies:policy_id (id, name),
           agent_credentials (
             id, name, is_active, last_used_at, expires_at, created_at, revoked_at
           )
@@ -106,14 +107,29 @@ const agentsRoutes: FastifyPluginAsync = async (fastify) => {
       const body = createAgentSchema.parse(request.body);
       const supabase = request.supabaseUser!;
 
+      // Validate policy_id belongs to this org if provided
+      if (body.policy_id) {
+        const { data: policy, error: policyError } = await supabase
+          .from('policies')
+          .select('id')
+          .eq('id', body.policy_id)
+          .eq('organization_id', orgId)
+          .single();
+
+        if (policyError || !policy) {
+          throw Errors.badRequest('Policy not found in this organization');
+        }
+      }
+
       const { data, error } = await supabase
         .from('agents')
         .insert({
           organization_id: orgId,
           name: body.name,
           description: body.description,
+          ...(body.policy_id !== undefined ? { policy_id: body.policy_id } : {}),
         })
-        .select('id, name, description, is_active, created_at, updated_at')
+        .select('id, name, description, is_active, policy_id, created_at, updated_at')
         .single();
 
       if (error) {
@@ -144,12 +160,26 @@ const agentsRoutes: FastifyPluginAsync = async (fastify) => {
         throw Errors.badRequest('No fields to update');
       }
 
+      // Validate policy_id belongs to this org if provided (and not null)
+      if (body.policy_id) {
+        const { data: policy, error: policyError } = await supabase
+          .from('policies')
+          .select('id')
+          .eq('id', body.policy_id)
+          .eq('organization_id', orgId)
+          .single();
+
+        if (policyError || !policy) {
+          throw Errors.badRequest('Policy not found in this organization');
+        }
+      }
+
       const { data, error } = await supabase
         .from('agents')
         .update(body)
         .eq('id', id)
         .eq('organization_id', orgId)
-        .select('id, name, description, is_active, created_at, updated_at')
+        .select('id, name, description, is_active, policy_id, created_at, updated_at')
         .single();
 
       if (error) {
@@ -342,7 +372,7 @@ const agentsRoutes: FastifyPluginAsync = async (fastify) => {
         payload: { amount: 52000, previous_amount: 50000 },
       };
 
-      const policyResult = await evaluatePolicyForOrg(orgId, testAction);
+      const policyResult = await evaluatePolicyForAgent(agentId, orgId, testAction);
 
       const receipt = await createReceipt({
         organizationId: orgId,
