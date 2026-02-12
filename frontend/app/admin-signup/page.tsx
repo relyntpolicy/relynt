@@ -81,11 +81,11 @@ function AdminSignupForm() {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,var(--color-neutral-800),transparent)]" aria-hidden />
       <div className="mx-auto max-w-md relative z-10">
         <div className="relative overflow-hidden rounded-3xl border border-white/[0.06] bg-white/[0.03] shadow-2xl shadow-black/20 backdrop-blur-sm p-8 sm:p-10">
-          <div className="pointer-events-none absolute right-[-10%] top-[10%] h-[50%] w-[40%] rounded-full bg-amber-400/[0.04] blur-[100px]" />
+          <div className="pointer-events-none absolute right-[-10%] top-[10%] h-[50%] w-[40%] rounded-full bg-orange-400/[0.04] blur-[100px]" />
 
           <div className="relative z-10">
             <div className="flex items-center gap-3 mb-4">
-              <span className="h-px w-8 bg-amber-400/60" aria-hidden />
+              <span className="h-px w-8 bg-orange-400/60" aria-hidden />
               <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-neutral-500">
                 Admin signup
               </span>
@@ -114,7 +114,7 @@ function AdminSignupForm() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-neutral-500 outline-none focus:border-white/[0.2] focus:ring-2 focus:ring-amber-500/40 focus:ring-offset-2 focus:ring-offset-neutral-950"
+                  className="mt-2 w-full rounded-xl border border-white/[0.12] bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-neutral-500 outline-none focus:border-white/[0.2] focus:ring-2 focus:ring-orange-500/40 focus:ring-offset-2 focus:ring-offset-neutral-950"
                 />
               </div>
 
@@ -129,12 +129,12 @@ function AdminSignupForm() {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-xl border border-white/[0.12] bg-white/[0.06] px-4 py-3 pr-10 text-sm text-white placeholder:text-neutral-500 outline-none focus:border-white/[0.2] focus:ring-2 focus:ring-amber-500/40 focus:ring-offset-2 focus:ring-offset-neutral-950"
+                    className="w-full rounded-xl border border-white/[0.12] bg-white/[0.06] px-4 py-3 pr-10 text-sm text-white placeholder:text-neutral-500 outline-none focus:border-white/[0.2] focus:ring-2 focus:ring-orange-500/40 focus:ring-offset-2 focus:ring-offset-neutral-950"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 rounded"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 rounded"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? (
@@ -162,12 +162,12 @@ function AdminSignupForm() {
                     required
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full rounded-xl border border-white/[0.12] bg-white/[0.06] px-4 py-3 pr-10 text-sm text-white placeholder:text-neutral-500 outline-none focus:border-white/[0.2] focus:ring-2 focus:ring-amber-500/40 focus:ring-offset-2 focus:ring-offset-neutral-950"
+                    className="w-full rounded-xl border border-white/[0.12] bg-white/[0.06] px-4 py-3 pr-10 text-sm text-white placeholder:text-neutral-500 outline-none focus:border-white/[0.2] focus:ring-2 focus:ring-orange-500/40 focus:ring-offset-2 focus:ring-offset-neutral-950"
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 rounded"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950 rounded"
                     aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                   >
                     {showConfirmPassword ? (
@@ -195,7 +195,7 @@ function AdminSignupForm() {
 
             <p className="mt-6 text-center text-sm text-neutral-400">
               Already have an account?{" "}
-              <Link href="/login" className="font-medium text-white hover:text-amber-400 transition-colors">
+              <Link href="/login" className="font-medium text-white hover:text-orange-400 transition-colors">
                 Log in
               </Link>
             </p>

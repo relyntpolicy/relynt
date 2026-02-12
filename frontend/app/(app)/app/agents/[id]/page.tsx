@@ -242,7 +242,7 @@ export default function AgentOverviewPage() {
                   )}
                 >
                   <div className="flex items-center gap-3">
-                    <ShieldCheck className="h-4 w-4 text-emerald-500 flex-shrink-0" />
+                    <ShieldCheck className="h-4 w-4 text-orange-500 flex-shrink-0" />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-neutral-900 dark:text-white">
                         {cred.name}

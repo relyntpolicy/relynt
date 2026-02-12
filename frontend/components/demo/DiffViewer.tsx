@@ -165,7 +165,7 @@ export function DiffViewer({ payload, className, showRaw = false }: DiffViewerPr
                     className={cn(
                       "text-sm font-medium",
                       change.type === "modified"
-                        ? "text-emerald-600 dark:text-emerald-400"
+                        ? "text-orange-600 dark:text-orange-400"
                         : "text-neutral-900 dark:text-white"
                     )}
                   >
@@ -178,7 +178,7 @@ export function DiffViewer({ payload, className, showRaw = false }: DiffViewerPr
                       className={cn(
                         "inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium",
                         change.delta.startsWith("+")
-                          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                          ? "bg-orange-500/10 text-orange-600 dark:text-orange-400"
                           : "bg-red-500/10 text-red-600 dark:text-red-400"
                       )}
                     >
@@ -244,7 +244,7 @@ export function InlineDiff({ payload }: { payload: Record<string, unknown> }) {
                 {formatValue(change.previous)}
               </span>
               <ArrowRight className="h-3 w-3 text-neutral-400" />
-              <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+              <span className="text-orange-600 dark:text-orange-400 font-medium">
                 {formatValue(change.current)}
               </span>
             </>

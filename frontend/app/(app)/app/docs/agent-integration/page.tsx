@@ -301,7 +301,7 @@ export default function AgentIntegrationDocsPage() {
           <p>The response includes a <InlineCode>decision</InlineCode> field:</p>
           <ul className="space-y-2 mt-2">
             <li className="flex items-start gap-2">
-              <span className="inline-block mt-0.5 h-2 w-2 rounded-full bg-emerald-500 shrink-0" />
+              <span className="inline-block mt-0.5 h-2 w-2 rounded-full bg-orange-500 shrink-0" />
               <span>
                 <InlineCode>allow</InlineCode> &mdash; Proceed with the action.
                 The connector may have already executed it.

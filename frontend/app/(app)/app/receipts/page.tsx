@@ -51,7 +51,7 @@ const decisionConfig = {
   allow: {
     label: "Allowed",
     icon: CheckCircle2,
-    className: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10",
+    className: "text-orange-600 dark:text-orange-400 bg-orange-500/10",
   },
   deny: {
     label: "Denied",
@@ -66,7 +66,7 @@ const decisionConfig = {
 } as const;
 
 const riskConfig = {
-  low: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10",
+  low: "text-orange-600 dark:text-orange-400 bg-orange-500/10",
   medium: "text-amber-600 dark:text-amber-400 bg-amber-500/10",
   high: "text-red-600 dark:text-red-400 bg-red-500/10",
 } as const;

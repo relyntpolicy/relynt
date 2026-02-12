@@ -108,14 +108,14 @@ export function SlackLiveStatus({
           <div
             className={cn(
               "rounded-lg p-4 flex items-center justify-between",
-              status === "approved" && "bg-emerald-500/10 border border-emerald-500/30",
+              status === "approved" && "bg-orange-500/10 border border-orange-500/30",
               status === "denied" && "bg-red-500/10 border border-red-500/30",
               status === "expired" && "bg-neutral-500/10 border border-neutral-500/30"
             )}
           >
             <div className="flex items-center gap-3">
               {status === "approved" && (
-                <CheckCircle2 className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
+                <CheckCircle2 className="h-6 w-6 text-orange-600 dark:text-orange-400" />
               )}
               {status === "denied" && (
                 <XCircle className="h-6 w-6 text-red-600 dark:text-red-400" />

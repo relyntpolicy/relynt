@@ -42,8 +42,8 @@ const riskConfig = {
   low: {
     emoji: "🟢",
     label: "Low Risk",
-    color: "text-emerald-600 dark:text-emerald-400",
-    bgColor: "bg-emerald-500/10",
+    color: "text-orange-600 dark:text-orange-400",
+    bgColor: "bg-orange-500/10",
   },
   medium: {
     emoji: "🟡",
@@ -204,7 +204,7 @@ export function SlackSimulator({
                           {previous}
                         </span>
                         <span className="text-neutral-400">→</span>
-                        <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                        <span className="text-orange-600 dark:text-orange-400 font-medium">
                           {current}
                         </span>
                       </>
@@ -226,14 +226,14 @@ export function SlackSimulator({
                 "rounded-md p-3 flex items-start gap-3",
                 result.success
                   ? result.decision === "approved"
-                    ? "bg-emerald-500/10"
+                    ? "bg-orange-500/10"
                     : "bg-red-500/10"
                   : "bg-red-500/10"
               )}
             >
               {result.success ? (
                 result.decision === "approved" ? (
-                  <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                  <CheckCircle2 className="h-5 w-5 text-orange-600 dark:text-orange-400 flex-shrink-0" />
                 ) : (
                   <XCircle className="h-5 w-5 text-red-600 dark:text-red-400 flex-shrink-0" />
                 )
@@ -246,7 +246,7 @@ export function SlackSimulator({
                     "text-sm font-medium",
                     result.success
                       ? result.decision === "approved"
-                        ? "text-emerald-600 dark:text-emerald-400"
+                        ? "text-orange-600 dark:text-orange-400"
                         : "text-red-600 dark:text-red-400"
                       : "text-red-600 dark:text-red-400"
                   )}

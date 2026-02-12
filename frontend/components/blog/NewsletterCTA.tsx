@@ -56,7 +56,7 @@ export function NewsletterCTA({
         {status === "done" ? (
           <p className={cn(
             "mt-6 text-sm font-medium",
-            isDark ? "text-amber-400" : "text-emerald-700"
+            isDark ? "text-amber-400" : "text-orange-700"
           )}>
             Thanks — you&apos;re on the list.
           </p>

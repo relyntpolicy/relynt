@@ -51,7 +51,7 @@ const statusConfig: Record<
   active: {
     label: "Active",
     icon: CheckCircle2,
-    className: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10",
+    className: "text-orange-600 dark:text-orange-400 bg-orange-500/10",
   },
   draft: {
     label: "Draft",

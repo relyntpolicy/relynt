@@ -4,7 +4,7 @@ import * as React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/cn";
 import { Container } from "@/components/ui/Container";
-import { HelpCircle, Layers, Lightbulb, AlertTriangle, X } from "lucide-react";
+import { HelpCircle, Layers, Lightbulb, AlertTriangle, X, TriangleAlert } from "lucide-react";
 
 const problems = [
   {
@@ -13,7 +13,7 @@ const problems = [
     description:
       "AI agents execute write operations directly against production systems. No policy evaluation. No human oversight. No audit trail.",
     icon: HelpCircle,
-    iconBg: "bg-amber-500/80",
+    iconBg: "brand",
   },
   {
     number: "02",
@@ -21,7 +21,7 @@ const problems = [
     description:
       "High-value transactions, sensitive data modifications, and irreversible actions happen without visibility into what agents are doing.",
     icon: Layers,
-    iconBg: "bg-orange-500/80",
+    iconBg: "brand",
   },
   {
     number: "03",
@@ -29,7 +29,7 @@ const problems = [
     description:
       "When regulators ask for proof of authorization and decision lineage, there's no cryptographic evidence to provide.",
     icon: Lightbulb,
-    iconBg: "bg-rose-500/80",
+    iconBg: "brand",
   },
 ] as const;
 
@@ -87,11 +87,17 @@ export function ProblemsSection() {
       </div>
 
       <Container size="wide" className="relative z-10">
-        {/* Centered headline */}
+        {/* Centered headline with badge pill */}
         <motion.header
           {...fadeIn}
           className="text-center max-w-3xl mx-auto mb-16 lg:mb-20"
         >
+          <div className="flex justify-center mb-6">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.04] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-neutral-400">
+              <TriangleAlert className="h-3.5 w-3.5" style={{ color: "var(--color-brand)" }} />
+              The Problem
+            </span>
+          </div>
           <h2
             id="problems-heading"
             className="font-display font-bold text-white text-4xl sm:text-5xl lg:text-6xl leading-tight"
@@ -218,10 +224,11 @@ export function ProblemsSection() {
                 >
                   <div className="flex gap-4">
                     <div
-                      className={cn(
-                        "flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-white",
-                        problem.iconBg
-                      )}
+                      className="flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center"
+                      style={{
+                        backgroundColor: "var(--color-brand)",
+                        color: "var(--color-brand-foreground)",
+                      }}
                     >
                       <Icon className="w-5 h-5" strokeWidth={2} />
                     </div>

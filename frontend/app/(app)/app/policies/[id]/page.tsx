@@ -125,7 +125,7 @@ export default function PolicyVersionsPage() {
             >
               <div className="shrink-0">
                 {v.is_active ? (
-                  <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+                  <CheckCircle2 className="h-5 w-5 text-orange-500" />
                 ) : (
                   <Circle className="h-5 w-5 text-neutral-300 dark:text-neutral-600" />
                 )}
@@ -136,7 +136,7 @@ export default function PolicyVersionsPage() {
                     v{v.version_number}
                   </span>
                   {v.is_active && (
-                    <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">
+                    <span className="text-xs font-medium text-orange-600 dark:text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded">
                       Active
                     </span>
                   )}
