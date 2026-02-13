@@ -78,7 +78,7 @@ export default function SignupPage() {
       }
 
       // Redirect to onboarding
-      router.push("/app/settings/onboarding");
+      router.push("/settings/onboarding");
     } catch {
       setError("An unexpected error occurred. Please try again.");
       setLoading(false);

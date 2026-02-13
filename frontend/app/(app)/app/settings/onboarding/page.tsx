@@ -357,7 +357,7 @@ export default function OnboardingPage() {
             Go to the dashboard to manage agents, policies, and receipts.
           </p>
           <Link
-            href="/app"
+            href="/"
             className={cn(
               "inline-flex items-center gap-2 px-4 py-2.5 rounded-lg",
               "text-sm font-medium bg-neutral-900 dark:bg-white text-white dark:text-neutral-900",
@@ -458,7 +458,7 @@ export default function OnboardingPage() {
                   to Slack.
                 </p>
                 <Link
-                  href="/app/demo"
+                  href="/demo"
                   className={cn(
                     "inline-flex items-center gap-2 mt-4 px-4 py-2.5 rounded-lg",
                     "text-sm font-medium",
@@ -521,14 +521,14 @@ export default function OnboardingPage() {
         <p className="text-sm text-neutral-500 dark:text-neutral-400">
           Need help?{" "}
           <Link
-            href="/app/demo"
+            href="/demo"
             className="text-neutral-700 dark:text-neutral-300 font-medium hover:underline"
           >
             Visit the Demo page
           </Link>{" "}
           to test the full request flow interactively, or check the{" "}
           <Link
-            href="/app/agents"
+            href="/agents"
             className="text-neutral-700 dark:text-neutral-300 font-medium hover:underline"
           >
             Agents page

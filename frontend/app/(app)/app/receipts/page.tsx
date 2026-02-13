@@ -254,7 +254,7 @@ export default function ReceiptsPage() {
             Run some demo actions to see receipts appear here. Each authorization request creates a signed receipt.
           </p>
           <Link
-            href="/app/demo"
+            href="/demo"
             className={cn(
               "mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg",
               "bg-neutral-900 dark:bg-white text-white dark:text-neutral-900",

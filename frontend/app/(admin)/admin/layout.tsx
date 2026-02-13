@@ -135,7 +135,7 @@ export default function AdminLayout({
 
           <div className="mt-4">
             <Link
-              href="/app"
+              href="/"
               className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-neutral-500 hover:text-white hover:bg-neutral-800 transition-all"
             >
               <Building2 className="h-[18px] w-[18px]" />

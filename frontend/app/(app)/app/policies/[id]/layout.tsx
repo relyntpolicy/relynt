@@ -117,7 +117,7 @@ export default function PolicyDetailLayout({
     return (
       <div className="space-y-6">
         <Link
-          href="/app/policies"
+          href="/policies"
           className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
@@ -142,7 +142,7 @@ export default function PolicyDetailLayout({
     <PolicyContext.Provider value={{ policy, loading, error, refetch: fetchPolicy }}>
       <div className="space-y-6">
         <Link
-          href="/app/policies"
+          href="/policies"
           className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
