@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { API_URL } from "@/lib/api-url";
 import { updateSession } from "@/lib/supabase/middleware";
 
-const PUBLIC_PATHS = ["/", "/login", "/signup", "/admin-signup", "/request-access", "/blog"];
+const PUBLIC_PATHS = ["/", "/login", "/signup", "/admin-signup", "/request-access", "/blog", "/security"];
 
 const APP_DOMAIN = "app.relyntpolicy.com";
 const MAIN_DOMAIN = "relyntpolicy.com";

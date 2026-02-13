@@ -9,7 +9,7 @@ const FOOTER_COLUMNS = [
     title: "Product",
     links: [
       { label: "How it works", href: "/#product" },
-      { label: "Security", href: "/#security" },
+      { label: "Security", href: "/security" },
       { label: "Pricing", href: "/#pricing" },
     ],
   },

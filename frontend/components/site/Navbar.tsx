@@ -6,7 +6,7 @@ import Image from "next/image";
 import { cn } from "@/lib/cn";
 
 const NAV_LINKS = [
-  { label: "Security", href: "/#security" },
+  { label: "Security", href: "/security" },
   { label: "Docs", href: "https://docs.relyntpolicy.com", external: true },
   { label: "Blog", href: "/blog" },
 ] as const;
