@@ -8,44 +8,44 @@ import { HelpCircle, Plus, X } from "lucide-react";
 
 const faqItems = [
   {
-    question: "How does Relynt authenticate AI agents?",
+    question: "What is Relynt?",
     answer:
-      "Every agent is issued a unique credential (hashed, rotatable, revocable). Agents authenticate via Bearer token in the Authorization header. Each request also carries an agent_id and instance_id for full traceability.",
+      "Relynt is a gateway that controls AI agent write actions. Agents send writes to Relynt instead of calling your CRM, ticketing system, or internal APIs directly. Relynt enforces policy, routes high-risk changes for Slack approval, and records a signed receipt for every attempt.",
   },
   {
-    question: "What systems can Relynt connect to?",
+    question: "How does Relynt integrate with our agents?",
     answer:
-      "Relynt uses a generic HTTP connector model. Any system with an HTTP API can be configured declaratively — CRM, ticketing, ERP, and more. In v0 we focus on CRM and ticketing integrations.",
+      "You add a small call at the point where your agent performs a write. Instead of calling the tool API directly, your agent calls the Relynt gateway with an action, resource, and payload. Relynt returns allow, deny, or pending approval.",
   },
   {
-    question: "How are receipts signed and verified?",
+    question: "Do we need to change our agent framework?",
     answer:
-      "Every receipt is signed using HMAC-SHA256. The receipt includes a request hash (SHA-256 of the canonical request body) and a response hash. You can verify any receipt through the /v1/receipts/:id/verify endpoint.",
+      "No. Relynt is framework-agnostic. It sits at the tool execution boundary and works with any agent or workflow system that can make an HTTP request.",
   },
   {
-    question: "What happens if an approval times out?",
+    question: "How do approvals work?",
     answer:
-      "Pending approvals remain in the pending_approval state until a human acts on them in Slack. The original receipt records the pending state, and a second receipt is created when the decision is made.",
+      "When a request is high risk, Relynt sends an approval message to your configured Slack channel with the details and Approve or Deny buttons. If approved, Relynt executes the write. If denied, the write is blocked and the agent receives the decision.",
   },
   {
-    question: "Does Relynt store sensitive payload data?",
+    question: "What is a signed receipt?",
     answer:
-      "Relynt hashes sensitive fields rather than storing them in plaintext. Authorization headers and connector secrets are never stored or logged. Receipt payloads use SHA-256 hashes for compliance without exposure.",
+      "A signed receipt is an append-only record of an attempted action. It includes the agent and instance, what was attempted, the policy version used, the decision, the approver when relevant, and hashes of the request and response so the record is tamper-evident.",
   },
   {
-    question: "How do I configure policies?",
+    question: "What happens if Slack is not configured?",
     answer:
-      "Policies are versioned JSON rules configured through the dashboard. They support action matching, resource patterns with wildcards, amount thresholds, stage-based approval requirements, and field-level deny rules.",
+      "If a policy requires approval and Slack is not configured, Relynt blocks the request and returns a clear error. You can still allow low-risk actions that do not require approvals.",
   },
   {
-    question: "Can I use Relynt with existing AI agents?",
+    question: "What systems do you support?",
     answer:
-      "Yes. Relynt integrates via a single POST endpoint (/v1/agent-tool-call). Any agent that can make HTTP requests can use Relynt — no SDK required, though we provide helper snippets.",
+      "We start with CRM and ticketing write actions because they are high frequency and high impact. The gateway model extends to any internal API or system of record that agents can write to.",
   },
   {
-    question: "What's included in a signed receipt?",
+    question: "What data does Relynt store?",
     answer:
-      "Each receipt includes: receipt ID, timestamps, organization and agent identity, action and resource, policy version, decision, risk level, request and response hashes, approver identity (when applicable), and an HMAC-SHA256 signature.",
+      "Relynt stores policy configuration, approval decisions, and receipts. Receipts can be configured to store hashes only for sensitive fields, so you can prove what happened without storing raw payloads.",
   },
 ] as const;
 
