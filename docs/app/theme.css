@@ -1,0 +1,10 @@
+:root {
+  --nextra-primary-hue: 30deg;
+  --nextra-primary-saturation: 80%;
+}
+
+html[class~="dark"] {
+  --nextra-primary-hue: 30deg;
+  --nextra-primary-saturation: 80%;
+  --nextra-bg: 15, 15, 15;
+}

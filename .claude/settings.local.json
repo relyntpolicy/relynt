@@ -20,7 +20,9 @@
       "mcp__supabase__list_tables",
       "Bash(find:*)",
       "Bash(pnpm test:*)",
-      "Bash(npx vitest run:*)"
+      "Bash(npx vitest run:*)",
+      "WebFetch(domain:nextra.site)",
+      "Bash(pnpm build:*)"
     ]
   }
 }
