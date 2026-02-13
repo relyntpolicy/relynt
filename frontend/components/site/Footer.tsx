@@ -16,8 +16,8 @@ const FOOTER_COLUMNS = [
   {
     title: "Resources",
     links: [
-      { label: "Docs", href: "/docs" },
-      { label: "API Reference", href: "/docs/api" },
+      { label: "Docs", href: "https://docs.relyntpolicy.com", external: true },
+      { label: "API Reference", href: "https://docs.relyntpolicy.com/docs/api-reference/agent-tool-call", external: true },
       { label: "Blog", href: "/blog" },
     ],
   },
@@ -94,16 +94,30 @@ export function Footer() {
                   {col.title}
                 </p>
                 <ul className="space-y-3">
-                  {col.links.map((link) => (
-                    <li key={link.label}>
-                      <Link
-                        href={link.href}
-                        className="text-sm text-neutral-400 hover:text-white transition-colors"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
+                  {col.links.map((link) => {
+                    const isExternal = "external" in link && link.external;
+                    return (
+                      <li key={link.label}>
+                        {isExternal ? (
+                          <a
+                            href={link.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-neutral-400 hover:text-white transition-colors"
+                          >
+                            {link.label}
+                          </a>
+                        ) : (
+                          <Link
+                            href={link.href}
+                            className="text-sm text-neutral-400 hover:text-white transition-colors"
+                          >
+                            {link.label}
+                          </Link>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             ))}
