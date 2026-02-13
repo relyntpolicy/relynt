@@ -7,6 +7,7 @@ const PUBLIC_PATHS = ["/", "/login", "/signup", "/admin-signup", "/request-acces
 function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PATHS.includes(pathname)) return true;
   if (pathname.startsWith("/blog/")) return true;
+  if (pathname.startsWith("/docs")) return true;
   // Static files and API routes
   if (pathname.startsWith("/_next/")) return true;
   if (pathname.startsWith("/api/")) return true;
