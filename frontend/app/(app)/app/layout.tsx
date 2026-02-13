@@ -28,12 +28,12 @@ import {
 import { API_URL } from "@/lib/api-url";
 
 const NAV_ITEMS = [
-  { label: "Overview", href: "/app", icon: LayoutDashboard },
-  { label: "Agents", href: "/app/agents", icon: Bot },
-  { label: "Policies", href: "/app/policies", icon: Shield },
-  { label: "Receipts", href: "/app/receipts", icon: Receipt },
-  { label: "Demo", href: "/app/demo", icon: Play },
-  { label: "Settings", href: "/app/settings", icon: Settings },
+  { label: "Overview", href: "/", icon: LayoutDashboard },
+  { label: "Agents", href: "/agents", icon: Bot },
+  { label: "Policies", href: "/policies", icon: Shield },
+  { label: "Receipts", href: "/receipts", icon: Receipt },
+  { label: "Demo", href: "/demo", icon: Play },
+  { label: "Settings", href: "/settings", icon: Settings },
 ] as const;
 
 function ThemeToggle() {
@@ -134,19 +134,19 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     if (userInfo === null) return;
     if (userInfo.organizations.length > 0) return;
-    if (pathname === "/app/no-workspace") return;
+    if (pathname === "/no-workspace") return;
     if (userInfo.is_relynt_admin) {
       router.replace("/admin");
       return;
     }
-    router.replace("/app/no-workspace");
+    router.replace("/no-workspace");
   }, [userInfo, pathname, router]);
 
   // Redirect: first login (empty org) → onboarding (skip on demo, onboarding, no-workspace)
   React.useEffect(() => {
     if (!userInfo || userInfo.organizations.length === 0) return;
     if (!accessToken) return;
-    const skipPaths = ["/app/no-workspace", "/app/settings/onboarding", "/app/demo"];
+    const skipPaths = ["/no-workspace", "/settings/onboarding", "/demo"];
     if (skipPaths.some((p) => pathname === p || pathname.startsWith(p + "/"))) return;
     if (hasCheckedFirstLogin.current) return;
 
@@ -166,7 +166,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
         if (cancelled || !data?.summary) return;
         const { active_agents, total_receipts } = data.summary;
         if (active_agents === 0 && total_receipts === 0) {
-          router.replace("/app/settings/onboarding");
+          router.replace("/settings/onboarding");
         }
       })
       .catch(() => {
@@ -222,7 +222,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
       >
         {/* Sidebar header */}
         <div className="flex h-16 items-center justify-between px-5 border-b border-neutral-200 dark:border-neutral-800">
-          <Link href="/app" className="flex items-center overflow-hidden h-[60px]">
+          <Link href="/" className="flex items-center overflow-hidden h-[60px]">
             <Image
               src={theme === "dark" ? "/images/logo-full-white.svg" : "/images/logo-full-black.svg"}
               alt="Relynt"
@@ -254,7 +254,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
           <ul className="space-y-1">
             {NAV_ITEMS.map(({ label, href, icon: Icon }) => {
               const isActive =
-                href === "/app"
+                href === "/"
                   ? pathname === href
                   : pathname === href || pathname.startsWith(href + "/");
               return (

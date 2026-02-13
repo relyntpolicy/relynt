@@ -7,8 +7,8 @@ import { cn } from "@/lib/cn";
 import { ListChecks, MessageSquare } from "lucide-react";
 
 const SETTINGS_TABS = [
-  { label: "Onboarding", href: "/app/settings/onboarding", icon: ListChecks },
-  { label: "Slack", href: "/app/settings/slack", icon: MessageSquare },
+  { label: "Onboarding", href: "/settings/onboarding", icon: ListChecks },
+  { label: "Slack", href: "/settings/slack", icon: MessageSquare },
 ] as const;
 
 export default function SettingsLayout({

@@ -61,8 +61,11 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // App subdomain hitting /app/* directly → let it pass through
-  // This avoids redirect flicker from internal <Link href="/app/..."> navigations
+  // App subdomain hitting /app/* directly → redirect to clean URL
+  if (isAppDomain && pathname.startsWith("/app")) {
+    const cleanPath = pathname.replace(/^\/app/, "") || "/";
+    return NextResponse.redirect(new URL(`https://${APP_DOMAIN}${cleanPath}${request.nextUrl.search}`));
+  }
 
   try {
     // Skip public paths
@@ -102,17 +105,17 @@ export async function middleware(request: NextRequest) {
           const data = await res.json();
           if (!data.is_relynt_admin) {
             const url = request.nextUrl.clone();
-            url.pathname = "/app";
+            url.pathname = "/";
             return NextResponse.redirect(url);
           }
         } else {
           const url = request.nextUrl.clone();
-          url.pathname = "/app";
+          url.pathname = "/";
           return NextResponse.redirect(url);
         }
       } catch {
         const url = request.nextUrl.clone();
-        url.pathname = "/app";
+        url.pathname = "/";
         return NextResponse.redirect(url);
       }
     }

@@ -86,7 +86,7 @@ export default function AgentDetailLayout({
     return (
       <div className="space-y-6">
         <Link
-          href="/app/agents"
+          href="/agents"
           className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
@@ -115,7 +115,7 @@ export default function AgentDetailLayout({
       <div className="space-y-6">
         {/* Back link */}
         <Link
-          href="/app/agents"
+          href="/agents"
           className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />

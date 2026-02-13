@@ -98,7 +98,7 @@ export default function AgentIntegrationDocsPage() {
     <div className="max-w-3xl space-y-8">
       {/* Back link */}
       <Link
-        href="/app/agents"
+        href="/agents"
         className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors"
       >
         <ArrowLeft className="h-4 w-4" />
@@ -178,7 +178,7 @@ export default function AgentIntegrationDocsPage() {
           <p>
             Go to{" "}
             <Link
-              href="/app/agents/new"
+              href="/agents/new"
               className="font-medium text-neutral-900 dark:text-white underline underline-offset-2"
             >
               Agents &rarr; Register Agent
@@ -335,7 +335,7 @@ export default function AgentIntegrationDocsPage() {
             Every gateway call &mdash; allowed, denied, or pending &mdash;
             produces a signed, append-only receipt. View them at{" "}
             <Link
-              href="/app/receipts"
+              href="/receipts"
               className="font-medium text-neutral-900 dark:text-white underline underline-offset-2"
             >
               Receipts
@@ -354,22 +354,22 @@ export default function AgentIntegrationDocsPage() {
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <QuickLink
-            href="/app/agents/new"
+            href="/agents/new"
             label="Register Agent"
             description="Create a new agent for your organization"
           />
           <QuickLink
-            href="/app/agents"
+            href="/agents"
             label="Agent List"
             description="View and manage your registered agents"
           />
           <QuickLink
-            href="/app/policies"
+            href="/policies"
             label="Policies"
             description="Configure rules for allow, deny, and approval"
           />
           <QuickLink
-            href="/app/receipts"
+            href="/receipts"
             label="Receipts"
             description="Browse signed audit logs for all gateway calls"
           />

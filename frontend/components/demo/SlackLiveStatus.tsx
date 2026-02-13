@@ -38,7 +38,7 @@ interface SlackLiveStatusProps {
 export function SlackLiveStatus({
   approval,
   channelId,
-  receiptsPath = "/app/receipts",
+  receiptsPath = "/receipts",
   pollApprovalStatus,
 }: SlackLiveStatusProps) {
   const [status, setStatus] = React.useState<"pending" | "approved" | "denied" | "expired">("pending");
