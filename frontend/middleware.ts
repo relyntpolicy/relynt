@@ -36,20 +36,33 @@ export async function middleware(request: NextRequest) {
   const isMainDomain = !isAppDomain;
 
   // --- Subdomain routing ---
-  // Main site hitting /app/* → redirect to app subdomain
-  if (isMainDomain && (pathname.startsWith("/app") || pathname.startsWith("/admin"))) {
+  // Main site hitting /app/* → redirect to app subdomain (strip /app prefix)
+  if (isMainDomain && pathname.startsWith("/app")) {
+    const cleanPath = pathname.replace(/^\/app/, "") || "/";
+    return NextResponse.redirect(new URL(`https://${APP_DOMAIN}${cleanPath}${request.nextUrl.search}`));
+  }
+
+  // Main site hitting /admin/* → redirect to app subdomain
+  if (isMainDomain && pathname.startsWith("/admin")) {
     return NextResponse.redirect(new URL(`https://${APP_DOMAIN}${pathname}${request.nextUrl.search}`));
   }
 
-  // App subdomain hitting marketing pages → redirect to main site
-  if (isAppDomain && !pathname.startsWith("/app") && !pathname.startsWith("/admin") && !isAuthPath(pathname) && !isPublicPath(pathname)) {
-    return NextResponse.redirect(new URL(`https://${MAIN_DOMAIN}${pathname}${request.nextUrl.search}`));
+  // App subdomain: rewrite clean URLs to internal /app/* routes
+  // e.g. app.relyntpolicy.com/agents → internally serves /app/agents
+  if (isAppDomain && !pathname.startsWith("/app") && !pathname.startsWith("/admin") && !isAuthPath(pathname)) {
+    // Static assets and API routes pass through
+    if (pathname.startsWith("/_next") || pathname.startsWith("/api") || pathname.startsWith("/images") || pathname.includes(".")) {
+      // fall through to normal handling
+    } else {
+      // Rewrite "/" to "/app" and "/agents" to "/app/agents", etc.
+      const rewriteUrl = request.nextUrl.clone();
+      rewriteUrl.pathname = `/app${pathname === "/" ? "" : pathname}`;
+      return NextResponse.rewrite(rewriteUrl);
+    }
   }
 
-  // App subdomain hitting "/" → redirect to /app
-  if (isAppDomain && pathname === "/") {
-    return NextResponse.redirect(new URL(`https://${APP_DOMAIN}/app`));
-  }
+  // App subdomain hitting /app/* directly → let it pass through
+  // This avoids redirect flicker from internal <Link href="/app/..."> navigations
 
   try {
     // Skip public paths
