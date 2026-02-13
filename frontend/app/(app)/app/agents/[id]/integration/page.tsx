@@ -656,8 +656,10 @@ call_relynt()`;
     <div className="space-y-8 pt-2">
       {/* Docs link */}
       <div className="flex items-center justify-end">
-        <Link
-          href="/docs/quickstart"
+        <a
+          href="https://docs.relyntpolicy.com/docs/quickstart"
+          target="_blank"
+          rel="noopener noreferrer"
           className={cn(
             "inline-flex items-center gap-1.5 text-xs font-medium",
             "text-neutral-500 hover:text-neutral-900 dark:hover:text-white",
@@ -667,7 +669,7 @@ call_relynt()`;
           <FileText className="h-3.5 w-3.5" />
           Full integration guide
           <ExternalLink className="h-3 w-3" />
-        </Link>
+        </a>
       </div>
 
       {/* Agent info bar */}

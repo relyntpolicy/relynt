@@ -7,7 +7,7 @@ import { cn } from "@/lib/cn";
 
 const NAV_LINKS = [
   { label: "Security", href: "/#security" },
-  { label: "Docs", href: "/docs" },
+  { label: "Docs", href: "https://docs.relyntpolicy.com", external: true },
   { label: "Blog", href: "/blog" },
 ] as const;
 
@@ -56,15 +56,19 @@ export function Navbar() {
 
           {/* Desktop nav links */}
           <div className="hidden md:flex items-center gap-0.5 shrink-0">
-            {NAV_LINKS.map(({ label, href }) => (
-              <Link
-                key={label}
-                href={href}
-                className="rounded-full px-2.5 py-2 text-sm font-medium text-white/70 hover:text-white hover:bg-white/[0.08] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 whitespace-nowrap"
-              >
-                {label}
-              </Link>
-            ))}
+            {NAV_LINKS.map(({ label, href, ...rest }) => {
+              const isExternal = "external" in rest && rest.external;
+              const cls = "rounded-full px-2.5 py-2 text-sm font-medium text-white/70 hover:text-white hover:bg-white/[0.08] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 whitespace-nowrap";
+              return isExternal ? (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" className={cls}>
+                  {label}
+                </a>
+              ) : (
+                <Link key={label} href={href} className={cls}>
+                  {label}
+                </Link>
+              );
+            })}
           </div>
 
           {/* CTA button */}
@@ -156,16 +160,19 @@ export function Navbar() {
             </button>
           </div>
           <nav className="flex flex-1 flex-col gap-1 p-4" aria-label="Main">
-            {NAV_LINKS.map(({ label, href }) => (
-              <Link
-                key={label}
-                href={href}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-full px-3 py-3 text-base font-medium text-white/90 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/30 transition-colors"
-              >
-                {label}
-              </Link>
-            ))}
+            {NAV_LINKS.map(({ label, href, ...rest }) => {
+              const isExternal = "external" in rest && rest.external;
+              const cls = "rounded-full px-3 py-3 text-base font-medium text-white/90 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/30 transition-colors";
+              return isExternal ? (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" onClick={() => setMobileOpen(false)} className={cls}>
+                  {label}
+                </a>
+              ) : (
+                <Link key={label} href={href} onClick={() => setMobileOpen(false)} className={cls}>
+                  {label}
+                </Link>
+              );
+            })}
           </nav>
           <div className="flex flex-col gap-2 p-4">
             <Link
