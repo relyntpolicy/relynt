@@ -64,11 +64,7 @@ export function FeaturedPostCard({ post, className }: FeaturedPostCardProps) {
           </p>
           <div className="mt-4 flex items-center gap-4 text-xs text-neutral-500">
             <time dateTime={post.date}>
-              {new Date(post.date).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "short",
-                day: "numeric",
-              })}
+              {formatDate(post.date)}
             </time>
             <span>{post.readTimeMinutes} min read</span>
           </div>
@@ -76,4 +72,11 @@ export function FeaturedPostCard({ post, className }: FeaturedPostCardProps) {
       </Link>
     </article>
   );
+}
+
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function formatDate(dateStr: string): string {
+  const [year, month, day] = dateStr.split("-").map(Number);
+  return `${MONTHS[month - 1]} ${day}, ${year}`;
 }

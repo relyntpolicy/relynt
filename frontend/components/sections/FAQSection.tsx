@@ -1,10 +1,8 @@
 "use client";
 
-import * as React from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import { cn } from "@/lib/cn";
-import { Container } from "@/components/ui/Container";
-import { HelpCircle, Plus, X } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { Plus, X } from "lucide-react";
+import { AsciiTorus } from "@/components/landing/ascii-torus";
 
 const faqItems = [
   {
@@ -33,11 +31,6 @@ const faqItems = [
       "A signed receipt is an append-only record of an attempted action. It includes the agent and instance, what was attempted, the policy version used, the decision, the approver when relevant, and hashes of the request and response so the record is tamper-evident.",
   },
   {
-    question: "What happens if Slack is not configured?",
-    answer:
-      "If a policy requires approval and Slack is not configured, Relynt blocks the request and returns a clear error. You can still allow low-risk actions that do not require approvals.",
-  },
-  {
     question: "What systems do you support?",
     answer:
       "We start with CRM and ticketing write actions because they are high frequency and high impact. The gateway model extends to any internal API or system of record that agents can write to.",
@@ -47,9 +40,12 @@ const faqItems = [
     answer:
       "Relynt stores policy configuration, approval decisions, and receipts. Receipts can be configured to store hashes only for sensitive fields, so you can prove what happened without storing raw payloads.",
   },
-] as const;
-
-const transition = { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] as const };
+  {
+    question: "What happens if Slack is not configured?",
+    answer:
+      "If a policy requires approval and Slack is not configured, Relynt blocks the request and returns a clear error. You can still allow low-risk actions that do not require approvals.",
+  },
+];
 
 function FAQItem({
   item,
@@ -61,27 +57,25 @@ function FAQItem({
   onToggle: () => void;
 }) {
   return (
-    <div className="border-b border-white/[0.06]">
+    <div className="border-b border-border">
       <button
         type="button"
         onClick={onToggle}
         className="flex w-full items-center justify-between gap-4 py-5 text-left transition-colors"
       >
         <span
-          className={cn(
-            "text-sm font-semibold leading-relaxed transition-colors",
-            isOpen ? "text-[var(--color-brand)]" : "text-white"
-          )}
+          className={`text-sm font-semibold leading-relaxed transition-colors ${
+            isOpen ? "text-primary" : "text-foreground"
+          }`}
         >
           {item.question}
         </span>
         <span
-          className={cn(
-            "flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors",
+          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors ${
             isOpen
-              ? "bg-[var(--color-brand)] text-[var(--color-brand-foreground)]"
-              : "bg-white/[0.06] text-neutral-400"
-          )}
+              ? "bg-primary text-primary-foreground"
+              : "bg-secondary text-muted-foreground"
+          }`}
         >
           {isOpen ? (
             <X className="h-3.5 w-3.5" strokeWidth={2.5} />
@@ -91,12 +85,11 @@ function FAQItem({
         </span>
       </button>
       <div
-        className={cn(
-          "overflow-hidden transition-all duration-300 ease-in-out",
+        className={`overflow-hidden transition-all duration-300 ease-in-out ${
           isOpen ? "max-h-48 pb-5" : "max-h-0"
-        )}
+        }`}
       >
-        <p className="text-sm text-neutral-400 leading-relaxed pr-10">
+        <p className="text-sm text-muted-foreground leading-relaxed pr-10">
           {item.answer}
         </p>
       </div>
@@ -105,51 +98,50 @@ function FAQItem({
 }
 
 export function FAQSection() {
-  const reduceMotion = useReducedMotion() ?? false;
-  const [openIndex, setOpenIndex] = React.useState<number | null>(null);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [isVisible, setIsVisible] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
 
-  const fadeIn = {
-    initial: reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, margin: "-80px" },
-    transition,
-  };
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setIsVisible(true);
+      },
+      { threshold: 0.1 }
+    );
+
+    if (sectionRef.current) observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   const leftItems = faqItems.slice(0, 4);
   const rightItems = faqItems.slice(4);
 
   return (
-    <section
-      className="relative overflow-hidden bg-neutral-950 py-section-mobile lg:py-section border-t border-white/[0.04]"
-      aria-labelledby="faq-heading"
-    >
-      <Container size="wide" className="relative z-10">
-        {/* Section header — centered */}
-        <motion.header {...fadeIn} className="text-center max-w-3xl mx-auto mb-14 lg:mb-20">
-          <div className="flex justify-center mb-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.04] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-neutral-400">
-              <HelpCircle className="h-3.5 w-3.5" style={{ color: "var(--color-brand)" }} />
-              FAQ
-            </span>
-          </div>
-          <h2
-            id="faq-heading"
-            className="font-display font-bold text-white text-4xl sm:text-5xl lg:text-6xl leading-tight"
-          >
-            Common questions
+    <section ref={sectionRef} className="relative py-32 bg-muted/30 overflow-hidden">
+      {/* ASCII Torus Background */}
+      <div className="absolute right-0 bottom-0 opacity-5 pointer-events-none">
+        <AsciiTorus className="w-[500px] h-[450px]" />
+      </div>
+
+      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
+        {/* Header */}
+        <div
+          className={`text-center max-w-3xl mx-auto mb-16 transition-all duration-700 ${
+            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+          }`}
+        >
+          <p className="text-sm font-mono text-primary mb-4">{"// FAQ"}</p>
+          <h2 className="text-4xl lg:text-5xl font-heading font-semibold tracking-tight mb-6 text-balance">
+            Common questions.
           </h2>
-          <p className="mt-5 text-base sm:text-lg text-neutral-400 leading-relaxed max-w-2xl mx-auto">
+          <p className="text-lg text-muted-foreground leading-relaxed">
             Everything you need to know about how Relynt governs AI agent write actions.
           </p>
-        </motion.header>
+        </div>
 
         {/* Two-column FAQ grid */}
-        <motion.div
-          {...fadeIn}
-          transition={{ ...transition, delay: 0.1 }}
-          className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 lg:gap-x-20"
-        >
-          {/* Left column */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 lg:gap-x-20">
           <div>
             {leftItems.map((item, i) => (
               <FAQItem
@@ -160,8 +152,6 @@ export function FAQSection() {
               />
             ))}
           </div>
-
-          {/* Right column */}
           <div>
             {rightItems.map((item, i) => {
               const globalIndex = i + 4;
@@ -177,8 +167,8 @@ export function FAQSection() {
               );
             })}
           </div>
-        </motion.div>
-      </Container>
+        </div>
+      </div>
     </section>
   );
 }

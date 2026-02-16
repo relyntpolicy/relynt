@@ -45,7 +45,7 @@ export default async function RootLayout({
           })()}
           docsRepositoryBase="https://github.com/relynt-ai/relynt/tree/main/docs"
           sidebar={{ defaultMenuCollapseLevel: 1 }}
-          editLink="Edit this page on GitHub"
+          editLink={null}
           feedback={{ content: null }}
         >
           <Navbar logo={logo} />

@@ -1,253 +1,212 @@
 "use client";
 
-import * as React from "react";
-import { motion, useReducedMotion } from "framer-motion";
-import {
-  Send,
-  ShieldCheck,
-  MessageSquare,
-  FileCheck,
-} from "lucide-react";
-import { cn } from "@/lib/cn";
-import { Container } from "@/components/ui/Container";
+import { useEffect, useRef, useState } from "react";
 
-/* ── Step data ── */
 const steps = [
   {
+    number: "01",
     title: "Agent sends request",
-    description:
-      "The AI agent calls Relynt with a canonical payload — agent identity, action, resource, and optional data.",
-    icon: Send,
-    rows: [
-      { label: "agent", value: "sales-copilot" },
-      { label: "action", value: "update_deal" },
-      { label: "resource", value: "crm:deal:123" },
-      { label: "instance", value: "run_a8f2…3e1c" },
-    ],
+    description: "The AI agent calls Relynt with agent identity, action, resource, and payload. One HTTP call replaces direct writes.",
+    code: `const response = await fetch(
+  'https://api.relynt.dev/v1/agent-tool-call',
+  {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer <agent_secret>' },
+    body: JSON.stringify({
+      agent_id: 'sales-copilot',
+      action: 'update_deal',
+      resource: 'crm:deal:123',
+      payload: { stage: 'closed_won', amount: 50000 }
+    })
+  }
+)`,
   },
   {
+    number: "02",
     title: "Policy evaluated",
-    description:
-      "Relynt evaluates the request against versioned policy rules. Outcome is allow, deny, or pending_approval.",
-    icon: ShieldCheck,
-    rows: [
-      { label: "decision", value: "requires_approval" },
-      { label: "risk_level", value: "high" },
-      { label: "policy", value: "v3 — deal-updates" },
-      { label: "reason", value: "amount > $10k" },
-    ],
+    description: "Relynt evaluates versioned policy rules: action match, resource patterns, deny fields, thresholds, and approval requirements.",
+    code: `// Policy engine evaluates:
+{
+  "decision": "pending_approval",
+  "risk_level": "high",
+  "policy_version": "v3",
+  "reason": "amount > $10k requires approval",
+  "requires_approval": true,
+  "receipt_id": "rct_8f3a...e91d"
+}`,
   },
   {
-    title: "Approval in Slack",
-    description:
-      "When policy requires approval, a message is posted to Slack. Humans approve or deny with one click.",
-    icon: MessageSquare,
-    rows: [
-      { label: "channel", value: "#approvals" },
-      { label: "agent", value: "sales-copilot" },
-      { label: "action", value: "update_deal → $42k" },
-    ],
-    buttons: true,
+    number: "03",
+    title: "Approve & execute",
+    description: "High-risk actions go to Slack for one-click approval. On allow, the connector executes and a signed receipt is written.",
+    code: `// After Slack approval:
+{
+  "decision": "approved",
+  "receipt_id": "rct_8f3a...e91d",
+  "signature": "hmac-sha256:9c1f...",
+  "tool_response": { "status": "updated" },
+  "verified": true
+}`,
   },
-  {
-    title: "Execute & receipt",
-    description:
-      "On allow or after approval, the connector executes. A signed, append-only receipt is written for every decision.",
-    icon: FileCheck,
-    rows: [
-      { label: "receipt", value: "rct_8f3a…e91d" },
-      { label: "decision", value: "approved" },
-      { label: "signature", value: "hmac-sha256:9c1f…" },
-      { label: "verified", value: "true" },
-    ],
-  },
-] as const;
-
-const transition = { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] as const };
-const borderClass = "border-white/[0.20]";
+];
 
 export function HowItWorksSection() {
-  const reduceMotion = useReducedMotion() ?? false;
+  const [activeStep, setActiveStep] = useState(0);
+  const [isVisible, setIsVisible] = useState(false);
+  const sectionRef = useRef<HTMLDivElement>(null);
 
-  const fadeIn = {
-    initial: reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, margin: "-80px" },
-    transition,
-  };
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setIsVisible(true);
+      },
+      { threshold: 0.1 }
+    );
 
-  const staggerItem = {
-    initial: reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, margin: "-60px" },
-    transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] },
-  };
+    if (sectionRef.current) observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, []);
 
-  const pair = (a: number, b: number) => [steps[a], steps[b]] as const;
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setActiveStep((prev) => (prev + 1) % steps.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <section
-      className="relative overflow-hidden bg-neutral-950 py-section-mobile lg:py-section"
-      aria-labelledby="how-it-works-heading"
+      id="how-it-works"
+      ref={sectionRef}
+      className="relative py-32 overflow-hidden bg-secondary/30"
     >
-      <Container size="wide" className="relative z-10">
-        {/* ── Outer grid wrapper ── */}
-        <div className={cn("border border-dashed rounded-sm", borderClass)}>
-
-          {/* ── Row: Section header (full width) ── */}
-          <motion.header
-            {...fadeIn}
-            className="text-center px-6 sm:px-10 py-16 lg:py-24"
+      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+        {/* Header */}
+        <div className="mb-20">
+          <p className="text-sm font-mono text-primary mb-3">{"// HOW IT WORKS"}</p>
+          <h2
+            className={`text-3xl lg:text-5xl font-heading font-semibold tracking-tight mb-6 transition-all duration-700 ${
+              isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+            }`}
           >
-            <div className="flex justify-center mb-6">
-              <span className="inline-flex items-center gap-2 rounded-md border border-white/[0.12] bg-white/[0.04] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-neutral-400">
-                <span
-                  className="h-2 w-2 rounded-sm"
-                  style={{ backgroundColor: "var(--color-brand)" }}
-                />
-                How it works
-              </span>
+            <span className="text-balance">From request to receipt,</span>
+            <br />
+            <span className="text-balance">in three steps.</span>
+          </h2>
+        </div>
+
+        {/* Main content */}
+        <div className="grid lg:grid-cols-2 gap-16 items-start">
+          {/* Steps list */}
+          <div className="space-y-2">
+            {steps.map((step, index) => (
+              <button
+                key={step.number}
+                type="button"
+                onClick={() => setActiveStep(index)}
+                className={`w-full text-left p-6 rounded-xl border transition-all duration-300 ${
+                  activeStep === index
+                    ? "bg-card border-primary/50 card-shadow"
+                    : "bg-transparent border-transparent hover:bg-card/50"
+                }`}
+              >
+                <div className="flex items-start gap-4">
+                  <span
+                    className={`font-mono text-sm transition-colors ${
+                      activeStep === index ? "text-primary" : "text-muted-foreground"
+                    }`}
+                  >
+                    {step.number}
+                  </span>
+                  <div className="flex-1">
+                    <h3 className="text-lg font-semibold mb-1">{step.title}</h3>
+                    <p
+                      className={`text-sm leading-relaxed transition-colors ${
+                        activeStep === index ? "text-muted-foreground" : "text-muted-foreground/60"
+                      }`}
+                    >
+                      {step.description}
+                    </p>
+                  </div>
+                </div>
+
+                {activeStep === index && (
+                  <div className="mt-4 ml-8">
+                    <div className="h-0.5 bg-border rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-primary rounded-full"
+                        style={{
+                          width: '100%',
+                          animation: 'progress 4s linear',
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </button>
+            ))}
+          </div>
+
+          {/* Code display */}
+          <div className="lg:sticky lg:top-32">
+            <div className="rounded-xl overflow-hidden bg-card border border-border card-shadow">
+              {/* Window chrome */}
+              <div className="px-4 py-3 border-b border-border flex items-center gap-3 bg-secondary/30">
+                <div className="flex gap-1.5">
+                  <div className="w-3 h-3 rounded-full bg-muted-foreground/20" />
+                  <div className="w-3 h-3 rounded-full bg-muted-foreground/20" />
+                  <div className="w-3 h-3 rounded-full bg-muted-foreground/20" />
+                </div>
+                <span className="text-xs font-mono text-muted-foreground">gateway.ts</span>
+              </div>
+
+              {/* Code content */}
+              <div className="p-6 font-mono text-sm min-h-[200px]">
+                <pre className="text-muted-foreground">
+                  {steps[activeStep].code.split('\n').map((line, i) => (
+                    <div
+                      key={`${activeStep}-${i}`}
+                      className="leading-relaxed"
+                      style={{ animationDelay: `${i * 50}ms` }}
+                    >
+                      <span className="text-muted-foreground/40 select-none w-6 inline-block">{i + 1}</span>
+                      <span
+                        dangerouslySetInnerHTML={{
+                          __html: highlightCode(line)
+                        }}
+                      />
+                    </div>
+                  ))}
+                </pre>
+              </div>
+
+              {/* Output */}
+              <div className="border-t border-border p-4 bg-secondary/20 font-mono text-xs">
+                <div className="flex items-center gap-2 text-green-500">
+                  <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                  Ready
+                </div>
+              </div>
             </div>
-            <h2
-              id="how-it-works-heading"
-              className="font-display font-bold text-white text-3xl sm:text-4xl lg:text-5xl leading-tight max-w-3xl mx-auto"
-            >
-              From request to receipt,{" "}
-              <span className="text-neutral-500">in four steps</span>
-            </h2>
-            <p className="mt-5 text-base sm:text-lg text-neutral-500 leading-relaxed max-w-2xl mx-auto">
-              A policy-first pipeline that turns agent intent into controlled
-              execution and cryptographic proof.
-            </p>
-          </motion.header>
-
-          {/* ── Row pair 1: Steps 1 & 2 ── */}
-          {/* Illustration cells */}
-          <div className={cn("grid grid-cols-1 md:grid-cols-2 border-t border-dashed", borderClass)}>
-            {pair(0, 1).map((step, i) => (
-              <motion.div
-                key={step.title}
-                {...staggerItem}
-                className={cn(
-                  "relative p-6 sm:p-8 lg:p-10 min-h-[280px] flex flex-col justify-end",
-                  i === 0 && cn("md:border-r border-dashed", borderClass)
-                )}
-              >
-                {/* Step badge */}
-                <div className="absolute top-6 left-6 sm:top-8 sm:left-8 lg:top-10 lg:left-10 flex items-center gap-2.5">
-                  <span
-                    className="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold"
-                    style={{
-                      backgroundColor: "var(--color-brand)",
-                      color: "var(--color-brand-foreground)",
-                    }}
-                  >
-                    {i + 1}
-                  </span>
-                  <step.icon className="h-4 w-4 text-white/25" />
-                </div>
-
-                {/* Mini UI rows */}
-                <div className="space-y-2 mt-14">
-                  {step.rows.map((row) => (
-                    <div
-                      key={row.label}
-                      className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3"
-                    >
-                      <span className="text-xs text-white/30 font-medium">{row.label}</span>
-                      <span className="text-sm font-mono text-white/75">{row.value}</span>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            ))}
-          </div>
-
-          {/* Title + description cells */}
-          <div className={cn("grid grid-cols-1 md:grid-cols-2 border-t border-dashed", borderClass)}>
-            {pair(0, 1).map((step, i) => (
-              <div
-                key={step.title + "-text"}
-                className={cn(
-                  "px-6 sm:px-8 lg:px-10 py-8",
-                  i === 0 && cn("md:border-r border-dashed", borderClass)
-                )}
-              >
-                <h3 className="text-xl font-semibold text-white">{step.title}</h3>
-                <p className="mt-2.5 text-sm text-neutral-500 leading-relaxed">{step.description}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* ── Row pair 2: Steps 3 & 4 ── */}
-          {/* Illustration cells */}
-          <div className={cn("grid grid-cols-1 md:grid-cols-2 border-t border-dashed", borderClass)}>
-            {pair(2, 3).map((step, i) => (
-              <motion.div
-                key={step.title}
-                {...staggerItem}
-                className={cn(
-                  "relative p-6 sm:p-8 lg:p-10 min-h-[280px] flex flex-col justify-end",
-                  i === 0 && cn("md:border-r border-dashed", borderClass)
-                )}
-              >
-                {/* Step badge */}
-                <div className="absolute top-6 left-6 sm:top-8 sm:left-8 lg:top-10 lg:left-10 flex items-center gap-2.5">
-                  <span
-                    className="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold"
-                    style={{
-                      backgroundColor: "var(--color-brand)",
-                      color: "var(--color-brand-foreground)",
-                    }}
-                  >
-                    {i + 3}
-                  </span>
-                  <step.icon className="h-4 w-4 text-white/25" />
-                </div>
-
-                {/* Mini UI rows */}
-                <div className="space-y-2 mt-14">
-                  {step.rows.map((row) => (
-                    <div
-                      key={row.label}
-                      className="flex items-center justify-between rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3"
-                    >
-                      <span className="text-xs text-white/30 font-medium">{row.label}</span>
-                      <span className="text-sm font-mono text-white/75">{row.value}</span>
-                    </div>
-                  ))}
-                  {"buttons" in step && step.buttons && (
-                    <div className="flex gap-2.5 pt-1">
-                      <div className="flex-1 flex items-center justify-center rounded-xl border border-orange-500/20 bg-orange-500/10 px-3 py-2.5">
-                        <span className="text-xs font-semibold text-orange-400">Approve</span>
-                      </div>
-                      <div className="flex-1 flex items-center justify-center rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2.5">
-                        <span className="text-xs font-semibold text-red-400">Deny</span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </motion.div>
-            ))}
-          </div>
-
-          {/* Title + description cells */}
-          <div className={cn("grid grid-cols-1 md:grid-cols-2 border-t border-dashed", borderClass)}>
-            {pair(2, 3).map((step, i) => (
-              <div
-                key={step.title + "-text"}
-                className={cn(
-                  "px-6 sm:px-8 lg:px-10 py-8",
-                  i === 0 && cn("md:border-r border-dashed", borderClass)
-                )}
-              >
-                <h3 className="text-xl font-semibold text-white">{step.title}</h3>
-                <p className="mt-2.5 text-sm text-neutral-500 leading-relaxed">{step.description}</p>
-              </div>
-            ))}
           </div>
         </div>
-      </Container>
+      </div>
+
+      <style jsx>{`
+        @keyframes progress {
+          from { width: 0%; }
+          to { width: 100%; }
+        }
+      `}</style>
     </section>
   );
+}
+
+function highlightCode(line: string): string {
+  return line
+    .replace(/(const|await|fetch|method|headers|body|JSON)/g, '<span class="text-foreground">$1</span>')
+    .replace(/(\.\w+)/g, '<span class="text-primary">$1</span>')
+    .replace(/('.*?'|".*?")/g, '<span class="text-green-400">$1</span>')
+    .replace(/(\/\/.*$)/g, '<span class="text-muted-foreground/50">$1</span>')
+    .replace(/(\{|\}|\(|\)|\[|\]|:)/g, '<span class="text-muted-foreground/70">$1</span>');
 }

@@ -78,11 +78,7 @@ export function PostCard({ post, variant = "light", className }: PostCardProps) 
           </p>
           <div className={cn("mt-4 flex items-center gap-3 text-xs", isDark ? "text-neutral-500" : "text-neutral-500")}>
             <time dateTime={post.date}>
-              {new Date(post.date).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              })}
+              {formatDate(post.date)}
             </time>
             <span>{post.readTimeMinutes} min read</span>
           </div>
@@ -90,4 +86,11 @@ export function PostCard({ post, variant = "light", className }: PostCardProps) 
       </Link>
     </article>
   );
+}
+
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function formatDate(dateStr: string): string {
+  const [year, month, day] = dateStr.split("-").map(Number);
+  return `${MONTHS[month - 1]} ${day}, ${year}`;
 }
