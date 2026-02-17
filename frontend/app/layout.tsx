@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Playfair_Display, Rubik_Gemstones, IBM_Plex_Serif } from "next/font/google";
+import { Space_Grotesk, Playfair_Display, Rubik_Gemstones, IBM_Plex_Serif, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -28,6 +28,18 @@ const ibmPlexSerif = IBM_Plex_Serif({
   display: "swap",
 });
 
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Relynt — Authorization & approvals for AI agent actions",
   description:
@@ -43,8 +55,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${playfairDisplay.variable} ${rubikGemstones.variable} ${ibmPlexSerif.variable}`}>
-      <body className="min-h-screen bg-neutral-950 font-sans text-neutral-100 antialiased">
+    <html lang="en" suppressHydrationWarning className={`dark ${spaceGrotesk.variable} ${playfairDisplay.variable} ${rubikGemstones.variable} ${ibmPlexSerif.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
+      <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         {children}
       </body>
     </html>

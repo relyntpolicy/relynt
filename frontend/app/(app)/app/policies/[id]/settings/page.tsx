@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/cn";
-import { usePolicy } from "../layout";
+import { usePolicy } from "../policy-context";
 import { Settings } from "lucide-react";
 
 export default function PolicySettingsPage() {

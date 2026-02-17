@@ -1,56 +1,62 @@
 "use client";
 
-import { Container } from "@/components/ui/Container";
+import { useEffect, useRef, useState } from "react";
 import { PostCard } from "@/components/blog/PostCard";
-
 import { getPostsByCategory } from "@/lib/blog-data";
-
-const SECTION_LABEL = "Blog";
-const SECTION_HEADLINE = "Insights on policy, security, and building with agents.";
-const SECTION_SUBHEAD =
-  "Product updates, engineering notes, and policy patterns from the Relynt team.";
 
 const HOMEPAGE_POST_LIMIT = 3;
 
 export function BlogSection() {
   const posts = getPostsByCategory("All").slice(0, HOMEPAGE_POST_LIMIT);
+  const [isVisible, setIsVisible] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setIsVisible(true);
+      },
+      { threshold: 0.1 }
+    );
+
+    if (sectionRef.current) observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section
-      className="relative overflow-hidden bg-neutral-950 pt-section-mobile lg:pt-section pb-section-mobile lg:pb-section border-t border-white/[0.04]"
+      ref={sectionRef}
+      className="relative py-32 overflow-hidden"
       aria-labelledby="blog-heading"
     >
-      <Container size="wide" className="relative z-10">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8">
         {/* Header */}
-        <header className="text-center w-full">
-          <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
-            {SECTION_LABEL}
-          </p>
+        <div
+          className={`text-center max-w-3xl mx-auto mb-16 transition-all duration-700 ${
+            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+          }`}
+        >
+          <p className="text-sm font-mono text-primary mb-4">{"// BLOG"}</p>
           <h2
             id="blog-heading"
-            className="mt-3 font-display font-bold text-white text-2xl sm:text-3xl lg:text-4xl leading-tight"
+            className="text-4xl lg:text-5xl font-heading font-semibold tracking-tight mb-6 text-balance"
           >
-            {SECTION_HEADLINE}
+            Insights on policy, security, and building with agents.
           </h2>
-          <p className="mt-4 text-neutral-400 text-base sm:text-lg leading-relaxed w-full">
-            {SECTION_SUBHEAD}
+          <p className="text-lg text-muted-foreground leading-relaxed">
+            Product updates, engineering notes, and policy patterns from the Relynt team.
           </p>
-        </header>
-
-        {/* Posts grid */}
-        <div className="mt-12">
-          <h3 className="sr-only">Posts</h3>
-          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {posts.map((post) => (
-              <li key={post.slug}>
-                <PostCard post={post} variant="dark" />
-              </li>
-            ))}
-          </ul>
         </div>
 
-
-      </Container>
+        {/* Posts grid */}
+        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          {posts.map((post) => (
+            <li key={post.slug}>
+              <PostCard post={post} variant="dark" />
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

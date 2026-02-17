@@ -14,6 +14,8 @@ const config: Config = {
         serif: ["Georgia", "ui-serif", "serif"],
         display: ["var(--font-playfair-display)", "Georgia", "serif"],
         hero: ["var(--font-rubik-gemstones)", "system-ui", "sans-serif"],
+        mono: ["var(--font-jetbrains)", "JetBrains Mono", "monospace"],
+        heading: ["var(--font-inter)", "Inter", "system-ui", "sans-serif"],
       },
       colors: {
         neutral: {
@@ -35,6 +37,27 @@ const config: Config = {
           soft: "var(--color-accent-soft)",
           foreground: "var(--color-accent-foreground)",
         },
+        primary: {
+          DEFAULT: "var(--color-primary)",
+          foreground: "var(--color-primary-foreground)",
+        },
+        secondary: {
+          DEFAULT: "var(--color-secondary)",
+          foreground: "var(--color-secondary-foreground)",
+        },
+        muted: {
+          DEFAULT: "var(--color-muted)",
+          foreground: "var(--color-muted-foreground)",
+        },
+        background: "var(--color-background)",
+        foreground: "var(--color-foreground)",
+        card: {
+          DEFAULT: "var(--color-card)",
+          foreground: "var(--color-card-foreground)",
+        },
+        border: "var(--color-border)",
+        input: "var(--color-input)",
+        ring: "var(--color-ring)",
         destructive: {
           DEFAULT: "var(--color-destructive)",
           muted: "var(--color-destructive-muted)",

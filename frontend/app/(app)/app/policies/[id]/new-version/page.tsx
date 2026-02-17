@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { useAppAuth } from "../../../auth-context";
-import { usePolicy } from "../layout";
+import { usePolicy } from "../policy-context";
 import { ArrowLeft, Loader2, AlertCircle } from "lucide-react";
 import { API_URL } from "@/lib/api-url";
 
