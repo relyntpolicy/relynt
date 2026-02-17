@@ -4,7 +4,7 @@ import * as React from "react";
 import { useParams } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { useAppAuth } from "../../../auth-context";
-import { usePolicy } from "../layout";
+import { usePolicy } from "../policy-context";
 import {
   Play,
   Loader2,
