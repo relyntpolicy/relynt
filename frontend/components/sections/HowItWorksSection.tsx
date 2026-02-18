@@ -162,22 +162,17 @@ export function HowItWorksSection() {
 
               {/* Code content */}
               <div className="p-6 font-mono text-sm min-h-[200px]">
-                <pre className="text-muted-foreground">
+                <code className="block text-muted-foreground whitespace-pre">
                   {steps[activeStep].code.split('\n').map((line, i) => (
-                    <div
+                    <span
                       key={`${activeStep}-${i}`}
-                      className="leading-relaxed"
-                      style={{ animationDelay: `${i * 50}ms` }}
+                      className="block leading-relaxed"
                     >
                       <span className="text-muted-foreground/40 select-none w-6 inline-block">{i + 1}</span>
-                      <span
-                        dangerouslySetInnerHTML={{
-                          __html: highlightCode(line)
-                        }}
-                      />
-                    </div>
+                      {highlightLine(line)}
+                    </span>
                   ))}
-                </pre>
+                </code>
               </div>
 
               {/* Output */}
@@ -202,11 +197,61 @@ export function HowItWorksSection() {
   );
 }
 
-function highlightCode(line: string): string {
-  return line
-    .replace(/(const|await|fetch|method|headers|body|JSON)/g, '<span class="text-foreground">$1</span>')
-    .replace(/(\.\w+)/g, '<span class="text-primary">$1</span>')
-    .replace(/('.*?'|".*?")/g, '<span class="text-green-400">$1</span>')
-    .replace(/(\/\/.*$)/g, '<span class="text-muted-foreground/50">$1</span>')
-    .replace(/(\{|\}|\(|\)|\[|\]|:)/g, '<span class="text-muted-foreground/70">$1</span>');
+function highlightLine(line: string): React.ReactNode {
+  const tokens: { text: string; className: string }[] = [];
+  let remaining = line;
+
+  while (remaining.length > 0) {
+    // Comments
+    const commentMatch = remaining.match(/^(\/\/.*$)/);
+    if (commentMatch) {
+      tokens.push({ text: commentMatch[1], className: "text-muted-foreground/50" });
+      remaining = remaining.slice(commentMatch[1].length);
+      continue;
+    }
+
+    // Strings
+    const stringMatch = remaining.match(/^('.*?'|".*?")/);
+    if (stringMatch) {
+      tokens.push({ text: stringMatch[1], className: "text-green-400" });
+      remaining = remaining.slice(stringMatch[1].length);
+      continue;
+    }
+
+    // Keywords
+    const keywordMatch = remaining.match(/^(const|await|fetch|method|headers|body|JSON)\b/);
+    if (keywordMatch) {
+      tokens.push({ text: keywordMatch[1], className: "text-foreground" });
+      remaining = remaining.slice(keywordMatch[1].length);
+      continue;
+    }
+
+    // Dot-access
+    const dotMatch = remaining.match(/^(\.\w+)/);
+    if (dotMatch) {
+      tokens.push({ text: dotMatch[1], className: "text-primary" });
+      remaining = remaining.slice(dotMatch[1].length);
+      continue;
+    }
+
+    // Punctuation
+    const punctMatch = remaining.match(/^([{}()\[\]:])/);
+    if (punctMatch) {
+      tokens.push({ text: punctMatch[1], className: "text-muted-foreground/70" });
+      remaining = remaining.slice(1);
+      continue;
+    }
+
+    // Plain text (consume one char at a time to avoid infinite loops)
+    tokens.push({ text: remaining[0], className: "" });
+    remaining = remaining.slice(1);
+  }
+
+  return tokens.map((token, i) =>
+    token.className ? (
+      <span key={i} className={token.className}>{token.text}</span>
+    ) : (
+      <span key={i}>{token.text}</span>
+    )
+  );
 }

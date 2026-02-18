@@ -56,7 +56,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning className={`dark ${spaceGrotesk.variable} ${playfairDisplay.variable} ${rubikGemstones.variable} ${ibmPlexSerif.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen bg-background font-sans text-foreground antialiased">
+      <body suppressHydrationWarning className="min-h-screen bg-background font-sans text-foreground antialiased">
         {children}
       </body>
     </html>

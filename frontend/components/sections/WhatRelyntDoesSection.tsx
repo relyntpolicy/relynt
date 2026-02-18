@@ -95,9 +95,9 @@ export function WhatRelyntDoesSection() {
               }`}
               style={{ transitionDelay: `${index * 50}ms` }}
             >
-              <pre className="font-mono text-sm text-primary mb-4 leading-tight h-12 flex items-center">
+              <div className="font-mono text-sm text-primary mb-4 leading-tight h-12 flex items-center whitespace-pre">
                 {feature.ascii}
-              </pre>
+              </div>
 
               <h3 className="font-semibold mb-2">{feature.title}</h3>
               <p className="text-sm text-muted-foreground">{feature.description}</p>

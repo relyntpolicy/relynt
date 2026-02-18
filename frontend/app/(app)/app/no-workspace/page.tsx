@@ -18,7 +18,7 @@ export default function NoWorkspacePage() {
         support to get access to a workspace.
       </p>
       <Link
-        href="/"
+        href="/app"
         className={cn(
           "inline-flex items-center gap-2 px-4 py-2.5 rounded-lg",
           "text-sm font-medium bg-neutral-900 dark:bg-white text-white dark:text-neutral-900",

@@ -210,9 +210,9 @@ export function SecurityPage() {
                 }`}
                 style={{ transitionDelay: `${index * 80}ms` }}
               >
-                <pre className="font-mono text-sm text-primary mb-4 leading-tight h-12 flex items-center">
+                <div className="font-mono text-sm text-primary mb-4 leading-tight h-12 flex items-center whitespace-pre">
                   {item.ascii}
-                </pre>
+                </div>
                 <h3 className="text-lg font-semibold mb-2">{item.title}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   {item.description}

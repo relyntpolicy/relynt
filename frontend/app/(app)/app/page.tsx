@@ -264,7 +264,7 @@ export default function DashboardOverviewPage() {
         </div>
         <div className="px-5 py-3 border-t border-neutral-200 dark:border-neutral-800">
           <Link
-            href="/receipts"
+            href="/app/receipts"
             className="text-sm text-accent hover:text-accent/80 transition-colors font-medium"
           >
             View all activity
