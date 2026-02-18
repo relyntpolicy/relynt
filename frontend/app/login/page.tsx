@@ -56,7 +56,7 @@ export default function LoginPage() {
         // Non-critical: fall through to default redirect
       }
 
-      router.push(redirect || "/");
+      router.push(redirect || "/app");
     } catch {
       setError("An unexpected error occurred. Please try again.");
       setLoading(false);

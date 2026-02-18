@@ -113,7 +113,7 @@ export default function CreatePolicyPage() {
   return (
     <div className="space-y-6 max-w-2xl">
       <Link
-        href="/policies"
+        href="/app/policies"
         className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors"
       >
         <ArrowLeft className="h-4 w-4" />
@@ -258,7 +258,7 @@ export default function CreatePolicyPage() {
             Create Blank Policy
           </button>
           <Link
-            href="/policies"
+            href="/app/policies"
             className="px-4 py-2.5 rounded-lg text-sm font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors"
           >
             Cancel

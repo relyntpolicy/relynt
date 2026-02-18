@@ -68,7 +68,7 @@ export default function NewAgentPage() {
     <div className="space-y-6 max-w-2xl">
       {/* Back link */}
       <Link
-        href="/agents"
+        href="/app/agents"
         className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors"
       >
         <ArrowLeft className="h-4 w-4" />
@@ -166,7 +166,7 @@ export default function NewAgentPage() {
           {/* Actions */}
           <div className="flex items-center justify-end gap-3 pt-2">
             <Link
-              href="/agents"
+              href="/app/agents"
               className={cn(
                 "px-4 py-2.5 rounded-lg text-sm font-medium",
                 "text-neutral-600 dark:text-neutral-400",

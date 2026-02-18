@@ -708,7 +708,7 @@ export default function DemoPage() {
                     key={approval.id}
                     approval={approval}
                     channelId={slackStatus.channel_id}
-                    receiptsPath="/receipts"
+                    receiptsPath="/app/receipts"
                     pollApprovalStatus={pollApprovalStatus}
                   />
                 ))}
