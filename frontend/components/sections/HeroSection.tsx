@@ -12,66 +12,6 @@ const flowCards = [
   { value: "Zero trust", label: "Default deny. Explicit allow only.", company: "SECURITY" },
 ];
 
-/* ── Typewriter hook ── */
-const TYPEWRITER_LINES = [
-  { text: "Govern every AI", accent: false },
-  { text: "agent ", accent: false },
-  { text: "write action.", accent: true },
-];
-
-function useTypewriter(lines: typeof TYPEWRITER_LINES, speed = 40, startDelay = 600) {
-  const [displayLines, setDisplayLines] = useState<Array<{ text: string; accent: boolean }>>([]);
-  const [done, setDone] = useState(false);
-  const [cursorVisible, setCursorVisible] = useState(true);
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (media.matches) {
-      setDisplayLines(lines);
-      setDone(true);
-      setCursorVisible(false);
-      return;
-    }
-
-    let timeout: ReturnType<typeof setTimeout>;
-    let lineIndex = 0;
-    let charIndex = 0;
-    const current: Array<{ text: string; accent: boolean }> = [];
-
-    const type = () => {
-      if (lineIndex >= lines.length) {
-        setDone(true);
-        timeout = setTimeout(() => setCursorVisible(false), 1500);
-        return;
-      }
-
-      const line = lines[lineIndex];
-      if (charIndex === 0) {
-        current.push({ text: "", accent: line.accent });
-      }
-
-      if (charIndex < line.text.length) {
-        current[current.length - 1] = {
-          text: line.text.slice(0, charIndex + 1),
-          accent: line.accent,
-        };
-        setDisplayLines([...current]);
-        charIndex++;
-        timeout = setTimeout(type, speed);
-      } else {
-        lineIndex++;
-        charIndex = 0;
-        timeout = setTimeout(type, 100);
-      }
-    };
-
-    timeout = setTimeout(type, startDelay);
-    return () => clearTimeout(timeout);
-  }, []);
-
-  return { displayLines, done, cursorVisible };
-}
-
 /* ── Particle network canvas ── */
 function ParticleField({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -176,7 +116,6 @@ function ParticleField({ className }: { className?: string }) {
 
 export function HeroSection() {
   const [isVisible, setIsVisible] = useState(false);
-  const { displayLines, done, cursorVisible } = useTypewriter(TYPEWRITER_LINES);
 
   useEffect(() => {
     setIsVisible(true);
@@ -198,27 +137,23 @@ export function HeroSection() {
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-12 lg:py-24">
-        {/* Headline with typewriter */}
+        {/* Headline */}
         <div className="text-center max-w-5xl mx-auto mb-10">
           <h1
-            className={`font-heading text-5xl md:text-7xl font-semibold tracking-tight leading-[0.95] mb-8 transition-all duration-700 delay-100 lg:text-7xl min-h-[1em] ${
+            className={`font-heading text-5xl md:text-7xl font-semibold tracking-tight leading-[0.95] mb-8 transition-all duration-700 delay-100 lg:text-7xl ${
               isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
             }`}
           >
-            {displayLines.map((line, i) => (
-              <span key={i}>
-                {i === 1 ? "" : i > 0 ? <br /> : null}
-                <span className={`text-balance ${line.accent ? "fx-gradient-text-animated" : ""}`}>
-                  {line.text}
-                </span>
-              </span>
-            ))}
-            {cursorVisible && <span className="fx-typewriter-cursor" />}
+            <span className="text-balance">Govern agent writes.</span>
+            <br />
+            <span className="text-balance">Approve risky changes.</span>
+            <br />
+            <span className="fx-gradient-text-animated text-balance">Prove every action.</span>
           </h1>
 
           <p
             className={`text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed transition-all duration-700 delay-200 ${
-              isVisible && done ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+              isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
             }`}
           >
             Policy gateway for AI agent write actions. Control writes into CRM
@@ -230,7 +165,7 @@ export function HeroSection() {
         {/* CTAs */}
         <div
           className={`flex flex-col sm:flex-row items-center justify-center gap-3 mb-20 transition-all duration-700 delay-300 ${
-            isVisible && done ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
           }`}
         >
           <Link
@@ -251,7 +186,7 @@ export function HeroSection() {
         {/* Stats */}
         <div
           className={`grid grid-cols-2 lg:grid-cols-4 gap-px bg-border rounded-xl overflow-hidden card-shadow transition-all duration-700 delay-[400ms] ${
-            isVisible && done ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
           }`}
         >
           {flowCards.map((stat) => (

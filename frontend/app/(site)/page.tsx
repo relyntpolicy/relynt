@@ -7,7 +7,6 @@ import { FAQSection } from "@/components/sections/FAQSection";
 import { CTASection } from "@/components/sections/CTASection";
 import { Footer } from "@/components/site/Footer";
 import { LandingEnhancements } from "./_components/LandingEnhancements";
-import { LiveMetricsStrip } from "./_components/LiveMetricsStrip";
 import { WaveDivider } from "./_components/WaveDivider";
 import { FloatingShapes } from "./_components/FloatingShapes";
 
@@ -27,7 +26,6 @@ export default function SitePage() {
 
       {/* Sections */}
       <HeroSection />
-      <LiveMetricsStrip />
 
       <div className="relative">
         <ProblemsSection />
