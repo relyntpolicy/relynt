@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
+import { motion, useInView, AnimatePresence } from "framer-motion";
 
+/* ── Step data ── */
 const steps = [
   {
     number: "01",
     title: "Agent sends request",
-    description: "The AI agent calls Relynt with agent identity, action, resource, and payload. One HTTP call replaces direct writes.",
+    description:
+      "The AI agent calls Relynt with agent identity, action, resource, and payload. One HTTP call replaces direct writes.",
     code: `const response = await fetch(
   'https://api.relynt.dev/v1/agent-tool-call',
   {
@@ -20,11 +23,14 @@ const steps = [
     })
   }
 )`,
+    filename: "agent.ts",
+    status: "sending",
   },
   {
     number: "02",
     title: "Policy evaluated",
-    description: "Relynt evaluates versioned policy rules: action match, resource patterns, deny fields, thresholds, and approval requirements.",
+    description:
+      "Relynt evaluates versioned policy rules: action match, resource patterns, deny fields, thresholds, and approval requirements.",
     code: `// Policy engine evaluates:
 {
   "decision": "pending_approval",
@@ -34,11 +40,14 @@ const steps = [
   "requires_approval": true,
   "receipt_id": "rct_8f3a...e91d"
 }`,
+    filename: "policy-engine.ts",
+    status: "evaluating",
   },
   {
     number: "03",
     title: "Approve & execute",
-    description: "High-risk actions go to Slack for one-click approval. On allow, the connector executes and a signed receipt is written.",
+    description:
+      "High-risk actions go to Slack for one-click approval. On allow, the connector executes and a signed receipt is written.",
     code: `// After Slack approval:
 {
   "decision": "approved",
@@ -47,11 +56,13 @@ const steps = [
   "tool_response": { "status": "updated" },
   "verified": true
 }`,
+    filename: "receipt.json",
+    status: "complete",
   },
 ];
 
-/** Typing animation for code display */
-function useCodeTyping(code: string, active: boolean, speed = 12) {
+/* ── Typing hook ── */
+function useCodeTyping(code: string, active: boolean, speed = 10) {
   const [displayedLines, setDisplayedLines] = useState<string[]>([]);
   const [isDone, setIsDone] = useState(false);
 
@@ -94,71 +105,157 @@ function useCodeTyping(code: string, active: boolean, speed = 12) {
       }
     };
 
-    timeout = setTimeout(type, 200);
+    timeout = setTimeout(type, 150);
     return () => clearTimeout(timeout);
   }, [code, active, speed]);
 
   return { displayedLines, isDone };
 }
 
+/* ── Syntax highlighter ── */
+function highlightLine(line: string): React.ReactNode {
+  const tokens: { text: string; cls: string }[] = [];
+  let remaining = line;
+
+  while (remaining.length > 0) {
+    const commentMatch = remaining.match(/^(\/\/.*$)/);
+    if (commentMatch) {
+      tokens.push({ text: commentMatch[1], cls: "text-white/25" });
+      remaining = remaining.slice(commentMatch[1].length);
+      continue;
+    }
+
+    const stringMatch = remaining.match(/^('.*?'|".*?")/);
+    if (stringMatch) {
+      tokens.push({ text: stringMatch[1], cls: "text-emerald-400/70" });
+      remaining = remaining.slice(stringMatch[1].length);
+      continue;
+    }
+
+    const keywordMatch = remaining.match(
+      /^(const|await|fetch|method|headers|body|JSON|true|false|null)\b/
+    );
+    if (keywordMatch) {
+      tokens.push({ text: keywordMatch[1], cls: "text-foreground/80" });
+      remaining = remaining.slice(keywordMatch[1].length);
+      continue;
+    }
+
+    const dotMatch = remaining.match(/^(\.\w+)/);
+    if (dotMatch) {
+      tokens.push({ text: dotMatch[1], cls: "text-primary/70" });
+      remaining = remaining.slice(dotMatch[1].length);
+      continue;
+    }
+
+    const numMatch = remaining.match(/^(\d+)/);
+    if (numMatch) {
+      tokens.push({ text: numMatch[1], cls: "text-orange-400/70" });
+      remaining = remaining.slice(numMatch[1].length);
+      continue;
+    }
+
+    const punctMatch = remaining.match(/^([{}()\[\]:,])/);
+    if (punctMatch) {
+      tokens.push({ text: punctMatch[1], cls: "text-white/20" });
+      remaining = remaining.slice(1);
+      continue;
+    }
+
+    tokens.push({ text: remaining[0], cls: "" });
+    remaining = remaining.slice(1);
+  }
+
+  return tokens.map((token, i) => (
+    <span key={i} className={token.cls}>
+      {token.text}
+    </span>
+  ));
+}
+
+/* ══════════════════════════════════════════
+   HOW IT WORKS SECTION
+   ══════════════════════════════════════════ */
 export function HowItWorksSection() {
   const [activeStep, setActiveStep] = useState(0);
-  const [isVisible, setIsVisible] = useState(false);
   const sectionRef = useRef<HTMLDivElement>(null);
-  const { displayedLines, isDone } = useCodeTyping(steps[activeStep].code, true);
+  const inView = useInView(sectionRef, { once: true, amount: 0.1 });
+  const { displayedLines, isDone } = useCodeTyping(
+    steps[activeStep].code,
+    true
+  );
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setIsVisible(true);
-      },
-      { threshold: 0.1 }
-    );
-
-    if (sectionRef.current) observer.observe(sectionRef.current);
-    return () => observer.disconnect();
-  }, []);
-
+  /* Auto-advance */
   useEffect(() => {
     const interval = setInterval(() => {
       setActiveStep((prev) => (prev + 1) % steps.length);
-    }, 5000);
+    }, 6000);
     return () => clearInterval(interval);
   }, []);
-
-  // Flow line fill height calculation
-  const flowFillPercent = ((activeStep + 1) / steps.length) * 100;
 
   return (
     <section
       id="how-it-works"
       ref={sectionRef}
-      className="relative py-32 overflow-hidden bg-secondary/30"
+      className="relative py-28 lg:py-36 overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      {/* Background */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "linear-gradient(180deg, oklch(0.08 0.015 260) 0%, oklch(0.1 0.02 260 / 0.5) 50%, oklch(0.08 0.015 260) 100%)",
+        }}
+      />
+
+      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
         {/* Header */}
-        <div className="mb-20">
-          <p className="text-sm font-mono text-primary mb-3">{"// HOW IT WORKS"}</p>
-          <h2
-            className={`text-3xl lg:text-5xl font-heading font-semibold tracking-tight mb-6 transition-all duration-700 ${
-              isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-            }`}
+        <div className="mb-16 lg:mb-20">
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={inView ? { opacity: 1 } : {}}
+            transition={{ duration: 0.5 }}
+            className="text-sm font-mono text-primary/70 mb-3 tracking-wide"
+          >
+            {"// HOW IT WORKS"}
+          </motion.p>
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            animate={inView ? { opacity: 1, y: 0 } : {}}
+            transition={{
+              duration: 0.7,
+              delay: 0.1,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="text-3xl lg:text-5xl font-heading font-semibold tracking-tight mb-6"
           >
             <span className="text-balance">From request to receipt,</span>
             <br />
             <span className="text-balance">in three steps.</span>
-          </h2>
+          </motion.h2>
         </div>
 
         {/* Main content */}
-        <div className="grid lg:grid-cols-2 gap-16 items-start">
+        <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
           {/* Steps list with flow line */}
           <div className="relative space-y-2">
             {/* Vertical flow line */}
-            <div className="fx-flow-line hidden lg:block" aria-hidden>
-              <div
-                className="fx-flow-line-fill"
-                style={{ height: `${flowFillPercent}%` }}
+            <div
+              className="hidden lg:block absolute left-[19px] top-8 bottom-8 w-px"
+              style={{
+                background: "oklch(0.2 0.015 260)",
+              }}
+            >
+              <motion.div
+                className="w-full rounded-full"
+                style={{
+                  background:
+                    "linear-gradient(180deg, oklch(0.7 0.18 170), oklch(0.6 0.12 200))",
+                }}
+                animate={{
+                  height: `${((activeStep + 1) / steps.length) * 100}%`,
+                }}
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               />
             </div>
 
@@ -167,160 +264,227 @@ export function HowItWorksSection() {
                 key={step.number}
                 type="button"
                 onClick={() => setActiveStep(index)}
-                className={`w-full text-left p-6 rounded-xl border transition-all duration-300 relative ${
-                  activeStep === index
-                    ? "bg-card border-primary/50 card-shadow"
-                    : "bg-transparent border-transparent hover:bg-card/50"
-                }`}
+                className="w-full text-left relative transition-all duration-300"
               >
-                <div className="flex items-start gap-4">
-                  {/* Step dot */}
+                <div
+                  className="flex items-start gap-4 p-5 lg:p-6 rounded-xl transition-all duration-300"
+                  style={{
+                    background:
+                      activeStep === index
+                        ? "linear-gradient(135deg, oklch(0.14 0.025 260 / 0.95) 0%, oklch(0.12 0.02 260 / 0.9) 100%)"
+                        : "transparent",
+                    border:
+                      activeStep === index
+                        ? "1px solid oklch(0.7 0.18 170 / 0.12)"
+                        : "1px solid transparent",
+                    boxShadow:
+                      activeStep === index
+                        ? "0 4px 24px -4px oklch(0 0 0 / 0.3), 0 0 0 1px oklch(0.7 0.18 170 / 0.04)"
+                        : "none",
+                  }}
+                >
+                  {/* Step indicator */}
                   <div className="hidden lg:flex items-center pt-1">
                     <div
-                      className={`fx-step-dot ${activeStep === index ? "is-active" : ""}`}
+                      className="w-[10px] h-[10px] rounded-full transition-all duration-500 relative z-10"
+                      style={{
+                        background:
+                          index <= activeStep
+                            ? "oklch(0.7 0.18 170)"
+                            : "oklch(0.2 0.015 260)",
+                        boxShadow:
+                          activeStep === index
+                            ? "0 0 12px oklch(0.7 0.18 170 / 0.4)"
+                            : "none",
+                      }}
                     />
                   </div>
 
+                  {/* Step number — mobile */}
                   <span
                     className={`font-mono text-sm transition-colors lg:hidden ${
-                      activeStep === index ? "text-primary" : "text-muted-foreground"
+                      activeStep === index
+                        ? "text-primary"
+                        : "text-muted-foreground/40"
                     }`}
                   >
                     {step.number}
                   </span>
+
                   <div className="flex-1">
-                    <h3 className="text-lg font-semibold mb-1">{step.title}</h3>
+                    <h3
+                      className={`text-lg font-semibold mb-1.5 transition-colors duration-300 ${
+                        activeStep === index
+                          ? "text-foreground"
+                          : "text-foreground/50"
+                      }`}
+                    >
+                      {step.title}
+                    </h3>
                     <p
-                      className={`text-sm leading-relaxed transition-colors ${
-                        activeStep === index ? "text-muted-foreground" : "text-muted-foreground/60"
+                      className={`text-sm leading-relaxed transition-colors duration-300 ${
+                        activeStep === index
+                          ? "text-muted-foreground"
+                          : "text-muted-foreground/40"
                       }`}
                     >
                       {step.description}
                     </p>
+
+                    {/* Progress bar for active step */}
+                    {activeStep === index && (
+                      <div className="mt-4 h-px bg-white/[0.04] rounded-full overflow-hidden">
+                        <div
+                          className="h-full rounded-full"
+                          style={{
+                            background:
+                              "linear-gradient(90deg, oklch(0.7 0.18 170), oklch(0.6 0.12 200))",
+                            animation: "stepProgress 6s linear",
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
-
-                {activeStep === index && (
-                  <div className="mt-4 ml-8 lg:ml-12">
-                    <div className="h-0.5 bg-border rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-primary rounded-full"
-                        style={{
-                          width: '100%',
-                          animation: 'progress 5s linear',
-                        }}
-                      />
-                    </div>
-                  </div>
-                )}
               </button>
             ))}
           </div>
 
-          {/* Code display with typing animation */}
+          {/* Code display — terminal style */}
           <div className="lg:sticky lg:top-32">
-            <div className="rounded-xl overflow-hidden bg-card border border-border card-shadow">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={inView ? { opacity: 1, y: 0 } : {}}
+              transition={{
+                duration: 0.6,
+                delay: 0.4,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="rounded-2xl overflow-hidden"
+              style={{
+                background:
+                  "linear-gradient(180deg, oklch(0.1 0.02 260) 0%, oklch(0.08 0.015 260) 100%)",
+                border: "1px solid oklch(0.2 0.015 260 / 0.6)",
+                boxShadow: `
+                  0 8px 40px -12px oklch(0 0 0 / 0.6),
+                  0 0 0 1px oklch(0.7 0.18 170 / 0.03),
+                  inset 0 1px 0 0 oklch(1 0 0 / 0.02)
+                `,
+              }}
+            >
               {/* Window chrome */}
-              <div className="px-4 py-3 border-b border-border flex items-center gap-3 bg-secondary/30">
+              <div
+                className="px-4 py-3 flex items-center gap-3"
+                style={{
+                  borderBottom: "1px solid oklch(0.18 0.015 260 / 0.6)",
+                  background: "oklch(0.09 0.015 260 / 0.8)",
+                }}
+              >
                 <div className="flex gap-1.5">
-                  <div className="w-3 h-3 rounded-full bg-destructive/40" />
-                  <div className="w-3 h-3 rounded-full bg-yellow-500/40" />
-                  <div className="w-3 h-3 rounded-full bg-green-500/40" />
+                  <div className="w-3 h-3 rounded-full bg-red-400/30 border border-red-400/20" />
+                  <div className="w-3 h-3 rounded-full bg-yellow-400/30 border border-yellow-400/20" />
+                  <div className="w-3 h-3 rounded-full bg-green-400/30 border border-green-400/20" />
                 </div>
-                <span className="text-xs font-mono text-muted-foreground">gateway.ts</span>
-              </div>
-
-              {/* Code content with typing effect */}
-              <div className="p-6 font-mono text-sm min-h-[200px]">
-                <code className="block text-muted-foreground whitespace-pre">
-                  {displayedLines.map((line, i) => (
-                    <span
-                      key={`${activeStep}-${i}`}
-                      className="block leading-relaxed fx-code-line is-typed"
-                      style={{ transitionDelay: `${i * 20}ms` }}
-                    >
-                      <span className="text-muted-foreground/40 select-none w-6 inline-block">{i + 1}</span>
-                      {highlightLine(line)}
-                    </span>
+                <div className="flex-1 flex items-center justify-center">
+                  <span className="text-[11px] font-mono text-white/20">
+                    {steps[activeStep].filename}
+                  </span>
+                </div>
+                {/* Tab indicators */}
+                <div className="flex items-center gap-1">
+                  {steps.map((_, i) => (
+                    <div
+                      key={i}
+                      className="w-1.5 h-1.5 rounded-full transition-all duration-300"
+                      style={{
+                        background:
+                          i === activeStep
+                            ? "oklch(0.7 0.18 170)"
+                            : "oklch(0.25 0.02 260)",
+                      }}
+                    />
                   ))}
-                  {/* Blinking cursor at end of typed code */}
-                  {!isDone && (
-                    <span className="inline-block w-2 h-4 bg-primary/70 animate-pulse ml-6" />
-                  )}
-                </code>
-              </div>
-
-              {/* Output */}
-              <div className="border-t border-border p-4 bg-secondary/20 font-mono text-xs">
-                <div className="flex items-center gap-2 text-green-500">
-                  <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                  Ready
                 </div>
               </div>
-            </div>
+
+              {/* Code content */}
+              <div className="p-5 lg:p-6 font-mono text-[13px] min-h-[280px]">
+                <AnimatePresence mode="wait">
+                  <motion.code
+                    key={activeStep}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="block whitespace-pre"
+                  >
+                    {displayedLines.map((line, i) => (
+                      <span
+                        key={`${activeStep}-${i}`}
+                        className="block leading-[1.8]"
+                      >
+                        <span className="inline-block w-7 text-right mr-4 text-white/10 select-none text-[11px]">
+                          {i + 1}
+                        </span>
+                        {highlightLine(line)}
+                      </span>
+                    ))}
+                    {/* Cursor */}
+                    {!isDone && (
+                      <span
+                        className="inline-block w-[7px] h-[14px] ml-[44px] rounded-sm animate-pulse"
+                        style={{
+                          background: "oklch(0.7 0.18 170 / 0.6)",
+                        }}
+                      />
+                    )}
+                  </motion.code>
+                </AnimatePresence>
+              </div>
+
+              {/* Status bar */}
+              <div
+                className="px-5 py-3 flex items-center justify-between"
+                style={{
+                  borderTop: "1px solid oklch(0.18 0.015 260 / 0.6)",
+                  background: "oklch(0.07 0.012 260 / 0.8)",
+                }}
+              >
+                <div className="flex items-center gap-2">
+                  <span
+                    className="w-2 h-2 rounded-full animate-pulse"
+                    style={{
+                      background:
+                        steps[activeStep].status === "complete"
+                          ? "oklch(0.6 0.2 145)"
+                          : steps[activeStep].status === "evaluating"
+                            ? "oklch(0.7 0.18 80)"
+                            : "oklch(0.7 0.18 170)",
+                    }}
+                  />
+                  <span className="text-[11px] font-mono text-white/25 capitalize">
+                    {steps[activeStep].status}
+                  </span>
+                </div>
+                <span className="text-[10px] font-mono text-white/15">
+                  step {activeStep + 1}/{steps.length}
+                </span>
+              </div>
+            </motion.div>
           </div>
         </div>
       </div>
 
       <style jsx>{`
-        @keyframes progress {
-          from { width: 0%; }
-          to { width: 100%; }
+        @keyframes stepProgress {
+          from {
+            width: 0%;
+          }
+          to {
+            width: 100%;
+          }
         }
       `}</style>
     </section>
-  );
-}
-
-function highlightLine(line: string): React.ReactNode {
-  const tokens: { text: string; className: string }[] = [];
-  let remaining = line;
-
-  while (remaining.length > 0) {
-    const commentMatch = remaining.match(/^(\/\/.*$)/);
-    if (commentMatch) {
-      tokens.push({ text: commentMatch[1], className: "text-muted-foreground/50" });
-      remaining = remaining.slice(commentMatch[1].length);
-      continue;
-    }
-
-    const stringMatch = remaining.match(/^('.*?'|".*?")/);
-    if (stringMatch) {
-      tokens.push({ text: stringMatch[1], className: "text-green-400" });
-      remaining = remaining.slice(stringMatch[1].length);
-      continue;
-    }
-
-    const keywordMatch = remaining.match(/^(const|await|fetch|method|headers|body|JSON)\b/);
-    if (keywordMatch) {
-      tokens.push({ text: keywordMatch[1], className: "text-foreground" });
-      remaining = remaining.slice(keywordMatch[1].length);
-      continue;
-    }
-
-    const dotMatch = remaining.match(/^(\.\w+)/);
-    if (dotMatch) {
-      tokens.push({ text: dotMatch[1], className: "text-primary" });
-      remaining = remaining.slice(dotMatch[1].length);
-      continue;
-    }
-
-    const punctMatch = remaining.match(/^([{}()\[\]:])/);
-    if (punctMatch) {
-      tokens.push({ text: punctMatch[1], className: "text-muted-foreground/70" });
-      remaining = remaining.slice(1);
-      continue;
-    }
-
-    tokens.push({ text: remaining[0], className: "" });
-    remaining = remaining.slice(1);
-  }
-
-  return tokens.map((token, i) =>
-    token.className ? (
-      <span key={i} className={token.className}>{token.text}</span>
-    ) : (
-      <span key={i}>{token.text}</span>
-    )
   );
 }

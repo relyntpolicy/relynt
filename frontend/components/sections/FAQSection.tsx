@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { Plus } from "lucide-react";
-import { AsciiTorus } from "@/components/landing/ascii-torus";
+import { motion, useInView } from "framer-motion";
 
 const faqItems = [
   {
@@ -51,10 +51,14 @@ function FAQItem({
   item,
   isOpen,
   onToggle,
+  index,
+  inView,
 }: {
   item: (typeof faqItems)[number];
   isOpen: boolean;
   onToggle: () => void;
+  index: number;
+  inView: boolean;
 }) {
   const contentRef = useRef<HTMLDivElement>(null);
   const [maxHeight, setMaxHeight] = useState(0);
@@ -66,7 +70,19 @@ function FAQItem({
   }, [item.answer]);
 
   return (
-    <div className="border-b border-border group">
+    <motion.div
+      initial={{ opacity: 0, y: 15 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{
+        duration: 0.5,
+        delay: 0.1 + index * 0.05,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      className="group"
+      style={{
+        borderBottom: "1px solid oklch(0.2 0.015 260 / 0.4)",
+      }}
+    >
       <button
         type="button"
         onClick={onToggle}
@@ -74,27 +90,33 @@ function FAQItem({
       >
         <span
           className={`text-sm font-semibold leading-relaxed transition-colors duration-300 ${
-            isOpen ? "text-primary" : "text-foreground"
+            isOpen ? "text-primary" : "text-foreground/80 group-hover:text-foreground"
           }`}
         >
           {item.question}
         </span>
         <span
-          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
-            isOpen
-              ? "bg-primary text-primary-foreground"
-              : "bg-secondary text-muted-foreground"
-          }`}
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-all duration-300"
+          style={{
+            background: isOpen
+              ? "oklch(0.7 0.18 170 / 0.15)"
+              : "oklch(0.15 0.015 260)",
+            border: `1px solid ${
+              isOpen ? "oklch(0.7 0.18 170 / 0.2)" : "oklch(0.2 0.015 260)"
+            }`,
+          }}
         >
           <Plus
-            className={`h-3.5 w-3.5 fx-accordion-icon ${isOpen ? "is-open" : ""}`}
-            strokeWidth={2.5}
+            className={`h-3.5 w-3.5 transition-all duration-300 ${
+              isOpen ? "rotate-45 text-primary" : "text-muted-foreground"
+            }`}
+            strokeWidth={2}
           />
         </span>
       </button>
       <div
         ref={contentRef}
-        className="fx-accordion-content"
+        className="overflow-hidden transition-all duration-400 ease-out"
         style={{
           maxHeight: isOpen ? `${maxHeight}px` : "0px",
           opacity: isOpen ? 1 : 0,
@@ -105,52 +127,47 @@ function FAQItem({
           {item.answer}
         </p>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
 export function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const [isVisible, setIsVisible] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setIsVisible(true);
-      },
-      { threshold: 0.1 }
-    );
-
-    if (sectionRef.current) observer.observe(sectionRef.current);
-    return () => observer.disconnect();
-  }, []);
+  const inView = useInView(sectionRef, { once: true, amount: 0.1 });
 
   const leftItems = faqItems.slice(0, 4);
   const rightItems = faqItems.slice(4);
 
   return (
-    <section ref={sectionRef} className="relative py-32 bg-muted/30 overflow-hidden">
-      {/* ASCII Torus Background */}
-      <div className="absolute right-0 bottom-0 opacity-5 pointer-events-none">
-        <AsciiTorus className="w-[500px] h-[450px]" />
-      </div>
+    <section ref={sectionRef} className="relative py-28 lg:py-36 overflow-hidden">
+      {/* Top border */}
+      <div
+        className="absolute top-0 left-0 right-0 h-px"
+        style={{
+          background: "linear-gradient(90deg, transparent, oklch(0.25 0.02 260), transparent)",
+        }}
+      />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
         {/* Header */}
-        <div
-          className={`text-center max-w-3xl mx-auto mb-16 transition-all duration-700 ${
-            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-          }`}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="text-center max-w-3xl mx-auto mb-16"
         >
-          <p className="text-sm font-mono text-primary mb-4">{"// FAQ"}</p>
+          <p className="text-sm font-mono text-primary/70 mb-4 tracking-wide">
+            {"// FAQ"}
+          </p>
           <h2 className="text-4xl lg:text-5xl font-heading font-semibold tracking-tight mb-6 text-balance">
             Common questions.
           </h2>
           <p className="text-lg text-muted-foreground leading-relaxed">
-            Everything you need to know about how Relynt governs AI agent write actions.
+            Everything you need to know about how Relynt governs AI agent write
+            actions.
           </p>
-        </div>
+        </motion.div>
 
         {/* Two-column FAQ grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 lg:gap-x-20">
@@ -161,6 +178,8 @@ export function FAQSection() {
                 item={item}
                 isOpen={openIndex === i}
                 onToggle={() => setOpenIndex(openIndex === i ? null : i)}
+                index={i}
+                inView={inView}
               />
             ))}
           </div>
@@ -173,8 +192,12 @@ export function FAQSection() {
                   item={item}
                   isOpen={openIndex === globalIndex}
                   onToggle={() =>
-                    setOpenIndex(openIndex === globalIndex ? null : globalIndex)
+                    setOpenIndex(
+                      openIndex === globalIndex ? null : globalIndex
+                    )
                   }
+                  index={globalIndex}
+                  inView={inView}
                 />
               );
             })}
