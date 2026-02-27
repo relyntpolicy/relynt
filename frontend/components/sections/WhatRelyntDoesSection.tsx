@@ -9,41 +9,102 @@ const features = [
     description: "Every request is tied to a verifiable agent_id and instance_id. Track which agent instance made each request.",
     ascii: `  ╔═══╗
   ║ @ ║
-  ╚═══╝`
+  ╚═══╝`,
+    accentColor: "oklch(0.7 0.18 170)",
   },
   {
     title: "Policy Evaluation",
     description: "Versioned policy rules run before every write. Action match, resource patterns, deny fields, thresholds.",
     ascii: `  ┌───┐
   │ P │
-  └───┘`
+  └───┘`,
+    accentColor: "oklch(0.65 0.15 150)",
   },
   {
     title: "Slack Approvals",
     description: "High-risk actions are routed to your Slack channel. Approve or deny with one click.",
     ascii: `  ╭───╮
   │ # │
-  ╰───╯`
+  ╰───╯`,
+    accentColor: "oklch(0.6 0.12 200)",
   },
   {
     title: "Signed Receipts",
     description: "HMAC-SHA256 signed, append-only receipt for every decision. Tamper-evident audit log.",
     ascii: `  [===]
-  [===]`
+  [===]`,
+    accentColor: "oklch(0.7 0.18 170)",
   },
   {
     title: "Connector Execution",
     description: "Allowed actions execute via configurable HTTP connector. Response hashes stored on receipts.",
     ascii: `  ◉─◉─◉
-  │ │ │`
+  │ │ │`,
+    accentColor: "oklch(0.65 0.15 150)",
   },
   {
     title: "Receipt Verification",
     description: "Verify any receipt cryptographically. Prove what happened, when, and who approved it.",
     ascii: `  ▪ ▪ ▪
-  ▪ ▪ ▪`
+  ▪ ▪ ▪`,
+    accentColor: "oklch(0.6 0.12 200)",
   },
 ];
+
+function FeatureCard({
+  feature,
+  index,
+  isVisible,
+}: {
+  feature: (typeof features)[0];
+  index: number;
+  isVisible: boolean;
+}) {
+  const [isHovered, setIsHovered] = useState(false);
+
+  return (
+    <div
+      className={`bg-card rounded-xl p-6 border border-border card-shadow transition-all duration-600 hover:border-primary/50 ${
+        isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
+      }`}
+      style={{ transitionDelay: `${index * 80}ms` }}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      {/* ASCII icon with pulse on hover */}
+      <div className="font-mono text-sm text-primary mb-4 leading-tight h-12 flex items-center whitespace-pre relative">
+        <span
+          className="transition-transform duration-300"
+          style={{ transform: isHovered ? "scale(1.15)" : "scale(1)" }}
+        >
+          {feature.ascii}
+        </span>
+        {/* Glow dot behind icon */}
+        <div
+          className="absolute -left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full transition-opacity duration-400 pointer-events-none"
+          style={{
+            background: `radial-gradient(circle, ${feature.accentColor.replace(")", " / 0.2)")}, transparent 70%)`,
+            opacity: isHovered ? 1 : 0,
+          }}
+        />
+      </div>
+
+      <h3 className="font-semibold mb-2">{feature.title}</h3>
+      <p className="text-sm text-muted-foreground">{feature.description}</p>
+
+      {/* Bottom accent bar that animates in on hover */}
+      <div className="mt-4 h-0.5 rounded-full overflow-hidden bg-border">
+        <div
+          className="h-full rounded-full transition-all duration-500"
+          style={{
+            width: isHovered ? "100%" : "0%",
+            background: `linear-gradient(90deg, ${feature.accentColor}, transparent)`,
+          }}
+        />
+      </div>
+    </div>
+  );
+}
 
 export function WhatRelyntDoesSection() {
   const [isVisible, setIsVisible] = useState(false);
@@ -88,20 +149,12 @@ export function WhatRelyntDoesSection() {
         {/* Features Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {features.map((feature, index) => (
-            <div
+            <FeatureCard
               key={feature.title}
-              className={`bg-card rounded-xl p-6 border border-border card-shadow transition-all duration-500 hover:border-primary/50 ${
-                isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-              }`}
-              style={{ transitionDelay: `${index * 50}ms` }}
-            >
-              <div className="font-mono text-sm text-primary mb-4 leading-tight h-12 flex items-center whitespace-pre">
-                {feature.ascii}
-              </div>
-
-              <h3 className="font-semibold mb-2">{feature.title}</h3>
-              <p className="text-sm text-muted-foreground">{feature.description}</p>
-            </div>
+              feature={feature}
+              index={index}
+              isVisible={isVisible}
+            />
           ))}
         </div>
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
 import { AsciiTorus } from "@/components/landing/ascii-torus";
 
 const faqItems = [
@@ -56,38 +56,50 @@ function FAQItem({
   isOpen: boolean;
   onToggle: () => void;
 }) {
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [maxHeight, setMaxHeight] = useState(0);
+
+  useEffect(() => {
+    if (contentRef.current) {
+      setMaxHeight(contentRef.current.scrollHeight);
+    }
+  }, [item.answer]);
+
   return (
-    <div className="border-b border-border">
+    <div className="border-b border-border group">
       <button
         type="button"
         onClick={onToggle}
         className="flex w-full items-center justify-between gap-4 py-5 text-left transition-colors"
       >
         <span
-          className={`text-sm font-semibold leading-relaxed transition-colors ${
+          className={`text-sm font-semibold leading-relaxed transition-colors duration-300 ${
             isOpen ? "text-primary" : "text-foreground"
           }`}
         >
           {item.question}
         </span>
         <span
-          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors ${
+          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
             isOpen
               ? "bg-primary text-primary-foreground"
               : "bg-secondary text-muted-foreground"
           }`}
         >
-          {isOpen ? (
-            <X className="h-3.5 w-3.5" strokeWidth={2.5} />
-          ) : (
-            <Plus className="h-3.5 w-3.5" strokeWidth={2.5} />
-          )}
+          <Plus
+            className={`h-3.5 w-3.5 fx-accordion-icon ${isOpen ? "is-open" : ""}`}
+            strokeWidth={2.5}
+          />
         </span>
       </button>
       <div
-        className={`overflow-hidden transition-all duration-300 ease-in-out ${
-          isOpen ? "max-h-48 pb-5" : "max-h-0"
-        }`}
+        ref={contentRef}
+        className="fx-accordion-content"
+        style={{
+          maxHeight: isOpen ? `${maxHeight}px` : "0px",
+          opacity: isOpen ? 1 : 0,
+          paddingBottom: isOpen ? "1.25rem" : "0",
+        }}
       >
         <p className="text-sm text-muted-foreground leading-relaxed pr-10">
           {item.answer}

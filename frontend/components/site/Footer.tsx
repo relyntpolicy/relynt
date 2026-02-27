@@ -31,6 +31,20 @@ export function Footer() {
 
   return (
     <footer className="relative border-t border-border">
+      {/* Wave decoration at top */}
+      <div className="fx-footer-wave" aria-hidden>
+        <svg
+          viewBox="0 0 1200 48"
+          preserveAspectRatio="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M0 24C200 48 400 0 600 24C800 48 1000 0 1200 24V48H0Z"
+            fill="var(--color-background)"
+          />
+        </svg>
+      </div>
+
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         {/* Main Footer */}
         <div className="py-16">

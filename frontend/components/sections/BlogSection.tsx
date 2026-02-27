@@ -48,10 +48,16 @@ export function BlogSection() {
           </p>
         </div>
 
-        {/* Posts grid */}
+        {/* Posts grid with staggered entrance */}
         <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {posts.map((post) => (
-            <li key={post.slug}>
+          {posts.map((post, index) => (
+            <li
+              key={post.slug}
+              className={`fx-img-parallax transition-all duration-700 ${
+                isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
+              }`}
+              style={{ transitionDelay: `${index * 120}ms` }}
+            >
               <PostCard post={post} variant="dark" />
             </li>
           ))}
