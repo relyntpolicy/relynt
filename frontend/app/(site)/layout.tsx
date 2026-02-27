@@ -1,6 +1,7 @@
 "use client";
 
 import { Navbar } from "@/components/site/Navbar";
+import "./marketing-effects.css";
 
 export default function SiteLayout({
   children,

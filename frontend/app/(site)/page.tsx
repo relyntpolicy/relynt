@@ -6,11 +6,20 @@ import { BlogSection } from "@/components/sections/BlogSection";
 import { FAQSection } from "@/components/sections/FAQSection";
 import { CTASection } from "@/components/sections/CTASection";
 import { Footer } from "@/components/site/Footer";
+import { LandingEnhancements } from "./_components/LandingEnhancements";
+import { LiveMetricsStrip } from "./_components/LiveMetricsStrip";
 
 export default function SitePage() {
   return (
-    <main className="relative min-h-screen overflow-x-hidden">
+    <main data-landing="true" className="fx-site-shell relative min-h-screen overflow-x-hidden">
+      <div className="fx-decor-layer" aria-hidden>
+        <span className="fx-blob fx-blob-a fx-float" />
+        <span className="fx-blob fx-blob-b fx-float" />
+        <span className="fx-blob fx-blob-c fx-float" />
+      </div>
+      <LandingEnhancements />
       <HeroSection />
+      <LiveMetricsStrip />
       <ProblemsSection />
       <WhatRelyntDoesSection />
       <HowItWorksSection />

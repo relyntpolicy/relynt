@@ -1,0 +1,285 @@
+.fx-site-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.fx-site-shell::before {
+  content: "";
+  position: fixed;
+  inset: -20% -10%;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(44% 32% at 18% 12%, oklch(0.7 0.18 170 / 0.14) 0%, transparent 72%),
+    radial-gradient(36% 30% at 86% 18%, oklch(0.62 0.14 205 / 0.12) 0%, transparent 70%),
+    radial-gradient(36% 26% at 50% 90%, oklch(0.64 0.17 155 / 0.08) 0%, transparent 75%);
+  animation: fxMeshShift 18s ease-in-out infinite alternate;
+  transform: translateZ(0);
+}
+
+.fx-decor-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.fx-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(26px);
+  opacity: 0.24;
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+
+.fx-blob-a {
+  width: 26rem;
+  height: 26rem;
+  top: 5%;
+  left: -6%;
+  background: radial-gradient(circle, oklch(0.72 0.19 170 / 0.55), transparent 70%);
+  animation: fxFloatA 11s ease-in-out infinite;
+}
+
+.fx-blob-b {
+  width: 22rem;
+  height: 22rem;
+  top: 24%;
+  right: -8%;
+  background: radial-gradient(circle, oklch(0.64 0.13 205 / 0.5), transparent 68%);
+  animation: fxFloatB 12s ease-in-out infinite;
+}
+
+.fx-blob-c {
+  width: 18rem;
+  height: 18rem;
+  bottom: 14%;
+  left: 32%;
+  background: radial-gradient(circle, oklch(0.7 0.17 150 / 0.45), transparent 68%);
+  animation: fxFloatC 10s ease-in-out infinite;
+}
+
+.fx-section {
+  position: relative;
+}
+
+.fx-section::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    oklch(0.95 0.01 240 / 0.02) 45%,
+    transparent 100%
+  );
+  opacity: 0.6;
+  transform: translateX(-105%);
+  transition: transform 1.15s ease, opacity 0.8s ease;
+}
+
+.fx-section.is-in-view::after {
+  transform: translateX(105%);
+  opacity: 0;
+}
+
+.fx-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 0.75s ease, transform 0.75s ease;
+  will-change: opacity, transform;
+}
+
+.fx-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.fx-heading-reveal {
+  position: relative;
+  overflow: clip;
+}
+
+.fx-heading-reveal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, oklch(0.08 0.015 260 / 0.65) 45%, transparent 100%);
+  transform: translateX(-140%);
+}
+
+.fx-heading-reveal.is-visible::after {
+  animation: fxHeadingSweep 0.95s cubic-bezier(0.2, 0.75, 0.2, 1) forwards;
+}
+
+.fx-nav-scrolled {
+  backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 10px 40px oklch(0 0 0 / 0.12);
+  border-bottom-color: oklch(0.7 0.18 170 / 0.25) !important;
+}
+
+.fx-hoverable {
+  position: relative;
+  transition: transform 0.22s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.fx-hoverable:hover {
+  transform: translateY(-1px);
+}
+
+.fx-ripple-host {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.fx-ripple {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: oklch(0.95 0.01 240 / 0.35);
+  transform: translate(-50%, -50%);
+  animation: fxRipple 700ms ease-out forwards;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.fx-interactive-card {
+  transform-style: preserve-3d;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.22s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+  will-change: transform;
+}
+
+.fx-interactive-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    oklch(0.72 0.18 170 / 0.16),
+    transparent 38%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.fx-interactive-card:hover::before {
+  opacity: 1;
+}
+
+.fx-glass-strip {
+  background: linear-gradient(
+    145deg,
+    oklch(0.12 0.02 260 / 0.66) 0%,
+    oklch(0.16 0.02 260 / 0.48) 100%
+  );
+  backdrop-filter: blur(10px) saturate(1.05);
+  box-shadow:
+    0 1px 0 oklch(1 0 0 / 0.05) inset,
+    0 22px 48px oklch(0 0 0 / 0.16);
+}
+
+.fx-metric-item {
+  background:
+    linear-gradient(120deg, oklch(0.95 0.01 240 / 0.01), transparent 45%),
+    oklch(0.11 0.02 260 / 0.28);
+}
+
+@keyframes fxHeadingSweep {
+  from {
+    transform: translateX(-130%);
+  }
+  to {
+    transform: translateX(130%);
+  }
+}
+
+@keyframes fxMeshShift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(0, -2.5%, 0) scale(1.04);
+  }
+}
+
+@keyframes fxFloatA {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(18px, -24px, 0);
+  }
+  100% {
+    transform: translate3d(-10px, 12px, 0);
+  }
+}
+
+@keyframes fxFloatB {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-20px, -12px, 0);
+  }
+  100% {
+    transform: translate3d(8px, 20px, 0);
+  }
+}
+
+@keyframes fxFloatC {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(12px, -18px, 0);
+  }
+  100% {
+    transform: translate3d(-14px, 8px, 0);
+  }
+}
+
+@keyframes fxRipple {
+  from {
+    opacity: 0.7;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-site-shell::before,
+  .fx-blob-a,
+  .fx-blob-b,
+  .fx-blob-c,
+  .fx-heading-reveal::after,
+  .fx-ripple {
+    animation: none !important;
+  }
+
+  .fx-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .fx-section::after {
+    display: none;
+  }
+
+  .fx-hoverable:hover,
+  .fx-interactive-card {
+    transform: none !important;
+  }
+}
