@@ -23,6 +23,8 @@ import {
   Play,
   Settings,
   LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 
 import { API_URL } from "@/lib/api-url";
@@ -73,9 +75,24 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { theme } = useTheme();
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
+  const [collapsed, setCollapsed] = React.useState(false);
   const [userMenuOpen, setUserMenuOpen] = React.useState(false);
   const [userInfo, setUserInfo] = React.useState<UserInfo | null>(null);
   const [accessToken, setAccessToken] = React.useState<string | null>(null);
+
+  // Persist collapsed state
+  React.useEffect(() => {
+    const stored = localStorage.getItem("relynt-sidebar-collapsed");
+    if (stored === "true") setCollapsed(true);
+  }, []);
+
+  function toggleCollapsed() {
+    setCollapsed((prev) => {
+      const next = !prev;
+      localStorage.setItem("relynt-sidebar-collapsed", String(next));
+      return next;
+    });
+  }
 
   // Close sidebar on route change
   React.useEffect(() => {
@@ -97,7 +114,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
 
   const hasCheckedFirstLogin = React.useRef(false);
 
-  // Load user info and session for dashboard API (only set accessToken after backend accepts it)
+  // Load user info and session
   React.useEffect(() => {
     async function loadUser() {
       try {
@@ -130,7 +147,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
     loadUser();
   }, [router]);
 
-  // Redirect: no orgs → no-workspace (or /admin if user is Relynt admin)
+  // Redirect: no orgs → no-workspace
   React.useEffect(() => {
     if (userInfo === null) return;
     if (userInfo.organizations.length > 0) return;
@@ -142,7 +159,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
     router.replace("/app/no-workspace");
   }, [userInfo, pathname, router]);
 
-  // Redirect: first login (empty org) → onboarding (skip on demo, onboarding, no-workspace)
+  // Redirect: first login → onboarding
   React.useEffect(() => {
     if (!userInfo || userInfo.organizations.length === 0) return;
     if (!accessToken) return;
@@ -212,45 +229,67 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
       {/* Sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col",
+          "fixed inset-y-0 left-0 z-50 flex flex-col",
           "bg-white dark:bg-[#111111]",
           "border-r border-neutral-200 dark:border-neutral-800",
-          "transform transition-transform duration-200 ease-out",
+          "transform transition-all duration-200 ease-out",
           "lg:translate-x-0 lg:static",
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+          sidebarOpen ? "translate-x-0" : "-translate-x-full",
+          // Mobile always full width, desktop respects collapsed
+          "w-64 lg:w-auto",
+          collapsed ? "lg:w-[68px]" : "lg:w-64"
         )}
       >
         {/* Sidebar header */}
-        <div className="flex h-16 items-center justify-between px-5 border-b border-neutral-200 dark:border-neutral-800">
-          <Link href="/app" className="flex items-center overflow-hidden h-[60px]">
-            <Image
-              src={theme === "dark" ? "/images/logo-full-white.svg" : "/images/logo-full-black.svg"}
-              alt="Relynt"
-              width={400}
-              height={400}
-              className="h-[180px] w-auto -my-[60px]"
-              style={{ objectFit: 'contain', objectPosition: 'center 38%' }}
-              priority
-            />
-          </Link>
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(false)}
-            className={cn(
-              "lg:hidden p-1.5 -mr-1.5 rounded-lg",
-              "text-neutral-500 dark:text-neutral-400",
-              "hover:text-neutral-900 dark:hover:text-white",
-              "hover:bg-neutral-100 dark:hover:bg-white/[0.06]",
-              "transition-colors"
+        <div className={cn(
+          "flex h-16 items-center border-b border-neutral-200 dark:border-neutral-800",
+          collapsed ? "justify-center px-2" : "justify-between px-5"
+        )}>
+          <Link href="/app" className={cn(
+            "flex items-center overflow-hidden",
+            collapsed ? "h-8 w-8" : "h-[60px]"
+          )}>
+            {collapsed ? (
+              <Image
+                src="/images/logo-favicon.svg"
+                alt="Relynt"
+                width={32}
+                height={32}
+                className="h-8 w-8"
+                priority
+              />
+            ) : (
+              <Image
+                src={theme === "dark" ? "/images/logo-full-white.svg" : "/images/logo-full-black.svg"}
+                alt="Relynt"
+                width={400}
+                height={400}
+                className="h-[180px] w-auto -my-[60px]"
+                style={{ objectFit: 'contain', objectPosition: 'center 38%' }}
+                priority
+              />
             )}
-            aria-label="Close sidebar"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          </Link>
+          {!collapsed && (
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(false)}
+              className={cn(
+                "lg:hidden p-1.5 rounded-lg",
+                "text-neutral-500 dark:text-neutral-400",
+                "hover:text-neutral-900 dark:hover:text-white",
+                "hover:bg-neutral-100 dark:hover:bg-white/[0.06]",
+                "transition-colors"
+              )}
+              aria-label="Close sidebar"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          )}
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-3 py-4">
+        <nav className={cn("flex-1 py-4", collapsed ? "px-2" : "px-3")}>
           <ul className="space-y-1">
             {NAV_ITEMS.map(({ label, href, icon: Icon }) => {
               const isActive =
@@ -261,17 +300,21 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
                 <li key={label}>
                   <Link
                     href={href}
+                    title={collapsed ? label : undefined}
                     className={cn(
-                      "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium",
+                      "flex items-center rounded-lg text-sm font-medium",
                       "transition-all duration-150",
                       "focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/50 focus-visible:ring-offset-2",
+                      collapsed
+                        ? "justify-center h-10 w-10 mx-auto"
+                        : "gap-3 px-3 py-2.5",
                       isActive
                         ? "bg-neutral-900 dark:bg-white text-white dark:text-neutral-900"
                         : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/[0.06]"
                     )}
                   >
-                    <Icon className="h-[18px] w-[18px]" />
-                    {label}
+                    <Icon className="h-[18px] w-[18px] shrink-0" />
+                    {!collapsed && <span>{label}</span>}
                   </Link>
                 </li>
               );
@@ -280,27 +323,41 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
         </nav>
 
         {/* Sidebar footer */}
-        <div className="p-3 border-t border-neutral-200 dark:border-neutral-800">
-          <div
-            className={cn(
-              "flex items-center gap-3 px-3 py-2.5 rounded-lg",
-              "bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800"
-            )}
-          >
-            <div className="h-8 w-8 rounded-full bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center">
+        <div className={cn(
+          "border-t border-neutral-200 dark:border-neutral-800",
+          collapsed ? "p-2" : "p-3"
+        )}>
+          {collapsed ? (
+            <div
+              className="flex items-center justify-center h-10 w-10 mx-auto rounded-lg bg-neutral-100 dark:bg-neutral-900"
+              title={currentOrg?.name || "Workspace"}
+            >
               <span className="text-sm font-semibold text-neutral-700 dark:text-white">
                 {(currentOrg?.name?.[0] || "W").toUpperCase()}
               </span>
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-neutral-900 dark:text-white truncate">
-                {currentOrg?.name || "Workspace"}
-              </p>
-              <p className="text-xs text-neutral-500 truncate">
-                {currentOrg?.role ? `${currentOrg.role} plan` : "Free plan"}
-              </p>
+          ) : (
+            <div
+              className={cn(
+                "flex items-center gap-3 px-3 py-2.5 rounded-lg",
+                "bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800"
+              )}
+            >
+              <div className="h-8 w-8 rounded-full bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center shrink-0">
+                <span className="text-sm font-semibold text-neutral-700 dark:text-white">
+                  {(currentOrg?.name?.[0] || "W").toUpperCase()}
+                </span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-neutral-900 dark:text-white truncate">
+                  {currentOrg?.name || "Workspace"}
+                </p>
+                <p className="text-xs text-neutral-500 truncate">
+                  {currentOrg?.role ? `${currentOrg.role} plan` : "Free plan"}
+                </p>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </aside>
 
@@ -328,6 +385,26 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
             aria-label="Open sidebar"
           >
             <Menu className="h-5 w-5" />
+          </button>
+
+          {/* Sidebar collapse/expand toggle — desktop only */}
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            className={cn(
+              "hidden lg:flex p-2 -ml-2 rounded-lg",
+              "text-neutral-500 dark:text-neutral-400",
+              "hover:text-neutral-900 dark:hover:text-white",
+              "hover:bg-neutral-100 dark:hover:bg-white/[0.06]",
+              "transition-colors"
+            )}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="h-[18px] w-[18px]" />
+            ) : (
+              <PanelLeftClose className="h-[18px] w-[18px]" />
+            )}
           </button>
 
           {/* Environment pill */}
@@ -433,7 +510,7 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 p-4 sm:p-6">
           <div className="max-w-6xl mx-auto">{children}</div>
         </main>
       </div>
