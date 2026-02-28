@@ -29,34 +29,35 @@ export function Navbar() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         isScrolled || isMobileMenuOpen
-          ? "bg-background/95 backdrop-blur-xl border-b border-border/50"
+          ? "glass-nav"
           : "bg-transparent"
       }`}
     >
       <nav className="max-w-7xl mx-auto px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+        <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-3 group">
+          <Link href="/" className="flex items-center gap-3">
             <Image
               src="/images/logo-full-white.svg"
               alt="Relynt"
-              width={1000}
-              height={280}
-              className="block h-24 sm:h-28 w-auto object-contain"
+              width={400}
+              height={112}
+              className="block h-11 w-auto object-contain"
               priority
             />
           </Link>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) =>
-              link.external ? (
+            {navLinks.map((link) => {
+              const cls = "px-4 py-2 text-sm text-muted-foreground hover:text-foreground transition-all duration-200 rounded-lg hover:bg-white/[0.04] hover:backdrop-blur-sm";
+              return link.external ? (
                 <a
                   key={link.name}
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors duration-200 rounded-lg hover:bg-secondary/50"
+                  className={cls}
                 >
                   {link.name}
                 </a>
@@ -64,12 +65,12 @@ export function Navbar() {
                 <Link
                   key={link.name}
                   href={link.href}
-                  className="px-4 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors duration-200 rounded-lg hover:bg-secondary/50"
+                  className={cls}
                 >
                   {link.name}
                 </Link>
-              )
-            )}
+              );
+            })}
           </div>
 
           {/* Desktop CTA */}
@@ -82,7 +83,11 @@ export function Navbar() {
             </Link>
             <Link
               href="/request-access"
-              className="px-4 py-2 text-sm font-medium rounded-lg bg-foreground hover:bg-foreground/90 text-background transition-colors"
+              className="glass-button px-4 py-2 text-sm font-medium rounded-lg text-foreground hover:text-foreground transition-all duration-300"
+              style={{
+                background: "oklch(0.95 0.005 50 / 0.9)",
+                color: "oklch(0.09 0.008 50)",
+              }}
             >
               Request access
             </Link>
@@ -108,16 +113,17 @@ export function Navbar() {
             isMobileMenuOpen ? "max-h-[500px] pb-6" : "max-h-0"
           }`}
         >
-          <div className="flex flex-col gap-2 pt-4 border-t border-border/50">
-            {navLinks.map((link) =>
-              link.external ? (
+          <div className="glass-surface flex flex-col gap-2 pt-4 rounded-xl mt-2 p-3">
+            {navLinks.map((link) => {
+              const cls = "px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-white/[0.04] rounded-lg transition-all duration-200";
+              return link.external ? (
                 <a
                   key={link.name}
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-secondary/50 rounded-lg transition-colors"
+                  className={cls}
                 >
                   {link.name}
                 </a>
@@ -126,13 +132,14 @@ export function Navbar() {
                   key={link.name}
                   href={link.href}
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="px-4 py-3 text-muted-foreground hover:text-foreground hover:bg-secondary/50 rounded-lg transition-colors"
+                  className={cls}
                 >
                   {link.name}
                 </Link>
-              )
-            )}
-            <div className="flex flex-col gap-2 pt-4 mt-2 border-t border-border/50">
+              );
+            })}
+            <div className="glass-divider my-2" />
+            <div className="flex flex-col gap-2">
               <Link
                 href="/login"
                 onClick={() => setIsMobileMenuOpen(false)}
@@ -143,7 +150,11 @@ export function Navbar() {
               <Link
                 href="/request-access"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="px-4 py-3 text-sm font-medium rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-center transition-colors"
+                className="glass-button px-4 py-3 text-sm font-medium rounded-lg text-center"
+                style={{
+                  background: "oklch(0.95 0.005 50 / 0.9)",
+                  color: "oklch(0.09 0.008 50)",
+                }}
               >
                 Request access
               </Link>

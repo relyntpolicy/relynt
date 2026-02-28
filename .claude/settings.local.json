@@ -23,7 +23,8 @@
       "Bash(npx vitest run:*)",
       "WebFetch(domain:nextra.site)",
       "Bash(pnpm build:*)",
-      "Bash(cd:*)"
+      "Bash(cd:*)",
+      "WebFetch(domain:www.loom.com)"
     ]
   }
 }

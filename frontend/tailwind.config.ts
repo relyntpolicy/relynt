@@ -10,12 +10,8 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-space-grotesk)", "system-ui", "sans-serif"],
-        serif: ["Georgia", "ui-serif", "serif"],
-        display: ["var(--font-playfair-display)", "Georgia", "serif"],
-        hero: ["var(--font-rubik-gemstones)", "system-ui", "sans-serif"],
+        sans: ["var(--font-inter)", "Inter", "system-ui", "sans-serif"],
         mono: ["var(--font-jetbrains)", "JetBrains Mono", "monospace"],
-        heading: ["var(--font-inter)", "Inter", "system-ui", "sans-serif"],
       },
       colors: {
         neutral: {

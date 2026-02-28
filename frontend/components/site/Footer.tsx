@@ -30,21 +30,9 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative border-t border-border">
-      {/* Wave decoration at top */}
-      <div className="fx-footer-wave" aria-hidden>
-        <svg
-          viewBox="0 0 1200 48"
-          preserveAspectRatio="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M0 24C200 48 400 0 600 24C800 48 1000 0 1200 24V48H0Z"
-            fill="var(--color-background)"
-          />
-        </svg>
-      </div>
-
+    <footer className="relative border-t-0">
+      {/* Glass border-top */}
+      <div className="glass-divider" />
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         {/* Main Footer */}
         <div className="py-16">
@@ -55,9 +43,9 @@ export function Footer() {
                 <Image
                   src="/images/logo-full-white.svg"
                   alt="Relynt"
-                  width={800}
-                  height={224}
-                  className="block h-24 sm:h-28 w-auto object-contain"
+                  width={400}
+                  height={112}
+                  className="block h-11 w-auto object-contain"
                 />
               </Link>
 
@@ -69,7 +57,7 @@ export function Footer() {
               <div className="flex gap-3">
                 <a
                   href="#"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  className="glass-glow text-muted-foreground hover:text-foreground transition-all duration-300 p-2 rounded-lg hover:bg-white/[0.04]"
                   aria-label="Twitter"
                 >
                   <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
@@ -78,7 +66,7 @@ export function Footer() {
                 </a>
                 <a
                   href="#"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  className="glass-glow text-muted-foreground hover:text-foreground transition-all duration-300 p-2 rounded-lg hover:bg-white/[0.04]"
                   aria-label="LinkedIn"
                 >
                   <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
@@ -124,11 +112,11 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="py-6 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="glass-divider" />
+        <div className="py-6 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-sm text-muted-foreground">
             {year} Relynt. All rights reserved.
           </p>
-
           <div className="flex items-center gap-4 text-sm text-muted-foreground">
             <span className="flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
