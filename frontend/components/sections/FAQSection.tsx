@@ -74,8 +74,7 @@ function FAQItem({
       initial={{ opacity: 0, y: 15 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.5, delay: 0.1 + index * 0.05, ease: [0.22, 1, 0.36, 1] }}
-      className="group"
-      style={{ borderBottom: "1px solid oklch(0.2 0.01 50 / 0.4)" }}
+      className="group border-b-0"
     >
       <button
         type="button"
@@ -88,8 +87,10 @@ function FAQItem({
         <span
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-all duration-300"
           style={{
-            background: isOpen ? "oklch(0.65 0.12 55 / 0.15)" : "oklch(0.15 0.01 50)",
-            border: `1px solid ${isOpen ? "oklch(0.65 0.12 55 / 0.2)" : "oklch(0.2 0.01 50)"}`,
+            background: isOpen ? "oklch(0.65 0.12 55 / 0.15)" : "oklch(0.12 0.01 50 / 0.5)",
+            backdropFilter: "blur(8px)",
+            border: `1px solid ${isOpen ? "oklch(0.65 0.12 55 / 0.25)" : "oklch(1 0.01 55 / 0.08)"}`,
+            boxShadow: isOpen ? "inset 0 0.5px 0 oklch(1 0 0 / 0.06), 0 0 12px oklch(0.65 0.12 55 / 0.1)" : "inset 0 0.5px 0 oklch(1 0 0 / 0.04)",
           }}
         >
           <Plus
@@ -111,6 +112,7 @@ function FAQItem({
           {item.answer}
         </p>
       </div>
+      <div className="glass-divider" />
     </motion.div>
   );
 }
@@ -125,6 +127,18 @@ export function FAQSection() {
 
   return (
     <section ref={sectionRef} className="relative py-24 lg:py-32 overflow-hidden">
+      {/* Ambient background gradient */}
+      <div className="absolute inset-0 pointer-events-none" aria-hidden>
+        <div
+          className="fx-ambient-float-alt absolute w-[450px] h-[450px] rounded-full"
+          style={{
+            bottom: "10%",
+            left: "-10%",
+            background: "radial-gradient(circle, oklch(0.65 0.12 55 / 0.03) 0%, transparent 70%)",
+            filter: "blur(45px)",
+          }}
+        />
+      </div>
       <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
         {/* Header */}
         <motion.div

@@ -100,6 +100,19 @@ export function ProductPreviewSection() {
 
   return (
     <section ref={sectionRef} className="relative py-24 lg:py-32 overflow-hidden">
+      {/* Ambient glow behind dashboard */}
+      <div className="absolute inset-0 pointer-events-none" aria-hidden>
+        <div
+          className="fx-ambient-float absolute w-[700px] h-[500px] rounded-full"
+          style={{
+            top: "30%",
+            left: "50%",
+            transform: "translateX(-50%)",
+            background: "radial-gradient(ellipse, oklch(0.65 0.12 55 / 0.05) 0%, transparent 70%)",
+            filter: "blur(60px)",
+          }}
+        />
+      </div>
       <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
         {/* Header */}
         <motion.div
@@ -126,6 +139,13 @@ export function ProductPreviewSection() {
           className="relative"
         >
           <div className="glass-card-elevated relative rounded-2xl overflow-hidden mx-auto max-w-6xl">
+            {/* Light streak across top */}
+            <div
+              className="absolute top-0 left-0 right-0 h-px z-10 pointer-events-none"
+              style={{
+                background: "linear-gradient(90deg, transparent 15%, oklch(1 0 0 / 0.12) 40%, oklch(1 0 0 / 0.2) 50%, oklch(1 0 0 / 0.12) 60%, transparent 85%)",
+              }}
+            />
             {/* App layout: sidebar + main */}
             <div className="flex" style={{ background: "oklch(0.08 0.006 50)" }}>
               {/* Sidebar */}

@@ -127,7 +127,7 @@ function FeatureCard({ feature, index, inView }: { feature: (typeof features)[0]
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.6, delay: 0.15 + index * 0.08, ease: [0.22, 1, 0.36, 1] }}
     >
-      <div className="glass-card h-full rounded-xl p-6 lg:p-7 transition-transform duration-300 hover:-translate-y-1 overflow-hidden">
+      <div className="glass-card glass-glow fx-glass-hover h-full rounded-xl p-6 lg:p-7 overflow-hidden">
         {/* Step number + label */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
@@ -151,6 +151,27 @@ export function WhatRelyntDoesSection() {
 
   return (
     <section ref={sectionRef} className="relative py-24 lg:py-32 overflow-hidden">
+      {/* Ambient background gradient */}
+      <div className="absolute inset-0 pointer-events-none" aria-hidden>
+        <div
+          className="fx-ambient-float absolute w-[600px] h-[600px] rounded-full"
+          style={{
+            top: "20%",
+            left: "-15%",
+            background: "radial-gradient(circle, oklch(0.65 0.12 55 / 0.04) 0%, transparent 70%)",
+            filter: "blur(60px)",
+          }}
+        />
+        <div
+          className="fx-ambient-float-alt absolute w-[400px] h-[400px] rounded-full"
+          style={{
+            bottom: "10%",
+            right: "-5%",
+            background: "radial-gradient(circle, oklch(0.55 0.10 55 / 0.03) 0%, transparent 70%)",
+            filter: "blur(40px)",
+          }}
+        />
+      </div>
       <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
         {/* Header */}
         <motion.div

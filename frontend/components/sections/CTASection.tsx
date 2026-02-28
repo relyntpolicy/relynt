@@ -24,10 +24,10 @@ export function CTASection() {
           initial={{ opacity: 0, y: 30 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, ease }}
-          className="relative rounded-2xl overflow-hidden"
+          className="relative rounded-2xl overflow-hidden fx-shimmer"
           style={{
             background: "linear-gradient(145deg, oklch(0.97 0.006 55) 0%, oklch(0.98 0.003 50) 50%, oklch(0.97 0.005 55) 100%)",
-            boxShadow: "0 1px 0 0 oklch(1 0 0 / 0.6), 0 25px 80px -20px oklch(0 0 0 / 0.15), 0 0 0 1px oklch(0.88 0.005 50)",
+            boxShadow: "0 1px 0 0 oklch(1 0 0 / 0.6), 0 25px 80px -20px oklch(0 0 0 / 0.15), 0 0 0 1px oklch(0.88 0.005 50), inset 0 1px 0 oklch(1 0 0 / 0.5)",
           }}
         >
           {/* Content */}
@@ -108,9 +108,6 @@ export function CTASection() {
                     </span>
                   ))}
                 </div>
-                <p className="text-sm font-mono" style={{ color: "oklch(0.6 0.01 50)" }}>
-                  Free to start. No credit card required.
-                </p>
               </motion.div>
             </div>
           </div>

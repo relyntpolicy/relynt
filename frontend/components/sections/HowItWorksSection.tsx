@@ -157,6 +157,18 @@ export function HowItWorksSection() {
       ref={sectionRef}
       className="relative py-24 lg:py-32 overflow-hidden"
     >
+      {/* Ambient background gradient */}
+      <div className="absolute inset-0 pointer-events-none" aria-hidden>
+        <div
+          className="fx-ambient-float-slow absolute w-[500px] h-[500px] rounded-full"
+          style={{
+            top: "15%",
+            right: "-8%",
+            background: "radial-gradient(circle, oklch(0.65 0.12 55 / 0.04) 0%, transparent 70%)",
+            filter: "blur(50px)",
+          }}
+        />
+      </div>
       <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
         {/* Header */}
         <div className="mb-16 lg:mb-20">
@@ -191,7 +203,10 @@ export function HowItWorksSection() {
             >
               <motion.div
                 className="w-full rounded-full"
-                style={{ background: "linear-gradient(180deg, oklch(0.65 0.12 55), oklch(0.55 0.10 55))" }}
+                style={{
+                  background: "linear-gradient(180deg, oklch(0.65 0.12 55), oklch(0.55 0.10 55))",
+                  boxShadow: "0 0 8px oklch(0.65 0.12 55 / 0.4)",
+                }}
                 animate={{ height: `${((activeStep + 1) / steps.length) * 100}%` }}
                 transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               />
@@ -206,7 +221,7 @@ export function HowItWorksSection() {
               >
                 <div
                   className={`flex items-start gap-4 p-5 lg:p-6 rounded-xl transition-all duration-300 ${
-                    activeStep === index ? "glass-card" : ""
+                    activeStep === index ? "glass-card" : "hover:bg-white/[0.02]"
                   }`}
                 >
                   {/* Step indicator */}

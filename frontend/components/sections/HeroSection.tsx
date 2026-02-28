@@ -1,406 +1,238 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Shield, CheckCircle, ClipboardList, Lock } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-/* ── Animated gateway flow — the right-side visual ── */
-function GatewayFlowVisual() {
-  const [activePhase, setActivePhase] = useState(0);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setActivePhase((p) => (p + 1) % 3);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const bronze = "oklch(0.65 0.12 55)";
-  const bronzeMuted = "oklch(0.55 0.10 55)";
-  const green = "oklch(0.6 0.2 145)";
-  const amber = "oklch(0.7 0.16 80)";
-  const dimBorder = "oklch(0.2 0.01 50)";
-  const dimBg = "oklch(0.1 0.008 50)";
-  const dimText = "oklch(0.5 0.01 50)";
-  const labelText = "oklch(0.8 0.005 50)";
-
-  return (
-    <div className="relative w-full max-w-[520px]">
-      {/* Glass card container */}
-      <div className="glass-card-elevated rounded-2xl overflow-hidden">
-        {/* Header */}
-        <div
-          className="flex items-center justify-between px-5 py-3"
-          style={{ borderBottom: `1px solid ${dimBorder}` }}
-        >
-          <span className="text-[11px] font-mono" style={{ color: dimText }}>
-            relynt gateway
-          </span>
-          <div className="flex items-center gap-1.5">
-            {[0, 1, 2].map((i) => (
-              <div
-                key={i}
-                className="w-1.5 h-1.5 rounded-full transition-all duration-500"
-                style={{
-                  background: i === activePhase ? bronze : "oklch(0.25 0.01 50)",
-                }}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Flow visualization */}
-        <div className="p-5 space-y-3">
-          {/* Step 1: Agent Request */}
-          <motion.div
-            animate={{
-              borderColor: activePhase === 0 ? `oklch(0.65 0.12 55 / 0.3)` : dimBorder,
-              background: activePhase === 0 ? "oklch(0.13 0.015 50)" : dimBg,
-            }}
-            transition={{ duration: 0.5 }}
-            className="rounded-xl p-4"
-            style={{ border: `1px solid ${dimBorder}` }}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <div
-                  className="w-6 h-6 rounded-md flex items-center justify-center text-[10px] font-mono font-bold"
-                  style={{
-                    background: activePhase >= 0 ? "oklch(0.65 0.12 55 / 0.15)" : "oklch(0.15 0.01 50)",
-                    color: activePhase >= 0 ? bronze : "oklch(0.4 0.01 50)",
-                  }}
-                >
-                  1
-                </div>
-                <span className="text-xs font-medium" style={{ color: labelText }}>
-                  Agent Request
-                </span>
-              </div>
-              <motion.span
-                animate={{
-                  color: activePhase === 0 ? bronze : "oklch(0.35 0.01 50)",
-                }}
-                className="text-[10px] font-mono"
-              >
-                {activePhase === 0 ? "PROCESSING" : activePhase > 0 ? "RECEIVED" : "WAITING"}
-              </motion.span>
-            </div>
-            <div className="font-mono text-[11px] leading-relaxed space-y-0.5" style={{ color: dimText }}>
-              <div>
-                <span style={{ color: "oklch(0.4 0.01 50)" }}>agent:</span>{" "}
-                <span style={{ color: bronzeMuted }}>sales-copilot</span>
-              </div>
-              <div>
-                <span style={{ color: "oklch(0.4 0.01 50)" }}>action:</span>{" "}
-                <span style={{ color: amber }}>update_deal</span>
-              </div>
-              <div>
-                <span style={{ color: "oklch(0.4 0.01 50)" }}>resource:</span>{" "}
-                crm:deal:123
-              </div>
-              <div>
-                <span style={{ color: "oklch(0.4 0.01 50)" }}>amount:</span>{" "}
-                <span style={{ color: "oklch(0.7 0.12 50)" }}>$50,000</span>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Connector */}
-          <div className="flex justify-center">
-            <motion.div
-              animate={{
-                background: activePhase >= 1
-                  ? `linear-gradient(180deg, oklch(0.65 0.12 55 / 0.5), oklch(0.65 0.12 55 / 0.1))`
-                  : `linear-gradient(180deg, oklch(0.2 0.01 50), oklch(0.15 0.01 50))`,
-              }}
-              className="w-px h-4 rounded-full"
-            />
-          </div>
-
-          {/* Step 2: Policy Evaluation */}
-          <motion.div
-            animate={{
-              borderColor: activePhase === 1 ? "oklch(0.7 0.16 80 / 0.3)" : dimBorder,
-              background: activePhase === 1 ? "oklch(0.13 0.015 50)" : dimBg,
-            }}
-            transition={{ duration: 0.5 }}
-            className="rounded-xl p-4"
-            style={{ border: `1px solid ${dimBorder}` }}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <div
-                  className="w-6 h-6 rounded-md flex items-center justify-center text-[10px] font-mono font-bold"
-                  style={{
-                    background: activePhase >= 1 ? "oklch(0.7 0.16 80 / 0.15)" : "oklch(0.15 0.01 50)",
-                    color: activePhase >= 1 ? amber : "oklch(0.4 0.01 50)",
-                  }}
-                >
-                  2
-                </div>
-                <span className="text-xs font-medium" style={{ color: labelText }}>
-                  Policy Evaluation
-                </span>
-              </div>
-              <motion.span
-                animate={{
-                  color: activePhase === 1 ? amber : activePhase > 1 ? "oklch(0.35 0.01 50)" : "oklch(0.25 0.01 50)",
-                }}
-                className="text-[10px] font-mono"
-              >
-                {activePhase === 1 ? "EVALUATING" : activePhase > 1 ? "HIGH RISK" : "PENDING"}
-              </motion.span>
-            </div>
-            <div className="flex items-center gap-3 flex-wrap">
-              {[
-                { label: "policy_v3", active: activePhase >= 1 },
-                { label: "amount > $10k", active: activePhase >= 1 },
-                { label: "approval_required", active: activePhase >= 1, warn: true },
-              ].map((tag) => (
-                <span
-                  key={tag.label}
-                  className="text-[10px] font-mono px-2 py-1 rounded-md transition-all duration-500"
-                  style={{
-                    background: tag.active
-                      ? tag.warn
-                        ? "oklch(0.7 0.16 80 / 0.1)"
-                        : "oklch(0.65 0.12 55 / 0.08)"
-                      : "oklch(0.15 0.01 50)",
-                    color: tag.active
-                      ? tag.warn
-                        ? "oklch(0.7 0.16 80 / 0.8)"
-                        : "oklch(0.65 0.12 55 / 0.7)"
-                      : "oklch(0.3 0.01 50)",
-                    border: `1px solid ${
-                      tag.active
-                        ? tag.warn
-                          ? "oklch(0.7 0.16 80 / 0.15)"
-                          : "oklch(0.65 0.12 55 / 0.1)"
-                        : dimBorder
-                    }`,
-                  }}
-                >
-                  {tag.label}
-                </span>
-              ))}
-            </div>
-          </motion.div>
-
-          {/* Connector */}
-          <div className="flex justify-center">
-            <motion.div
-              animate={{
-                background: activePhase >= 2
-                  ? `linear-gradient(180deg, oklch(0.6 0.2 145 / 0.5), oklch(0.6 0.2 145 / 0.1))`
-                  : `linear-gradient(180deg, oklch(0.2 0.01 50), oklch(0.15 0.01 50))`,
-              }}
-              className="w-px h-4 rounded-full"
-            />
-          </div>
-
-          {/* Step 3: Receipt */}
-          <motion.div
-            animate={{
-              borderColor: activePhase === 2 ? "oklch(0.6 0.2 145 / 0.3)" : dimBorder,
-              background: activePhase === 2 ? "oklch(0.13 0.015 50)" : dimBg,
-            }}
-            transition={{ duration: 0.5 }}
-            className="rounded-xl p-4"
-            style={{ border: `1px solid ${dimBorder}` }}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <div
-                  className="w-6 h-6 rounded-md flex items-center justify-center text-[10px] font-mono font-bold"
-                  style={{
-                    background: activePhase >= 2 ? "oklch(0.6 0.2 145 / 0.15)" : "oklch(0.15 0.01 50)",
-                    color: activePhase >= 2 ? green : "oklch(0.4 0.01 50)",
-                  }}
-                >
-                  3
-                </div>
-                <span className="text-xs font-medium" style={{ color: labelText }}>
-                  Signed Receipt
-                </span>
-              </div>
-              <motion.div
-                animate={{ opacity: activePhase === 2 ? 1 : 0.3 }}
-                className="flex items-center gap-1.5"
-              >
-                <span
-                  className="w-1.5 h-1.5 rounded-full"
-                  style={{
-                    background: activePhase === 2 ? green : "oklch(0.25 0.01 50)",
-                  }}
-                />
-                <span
-                  className="text-[10px] font-mono"
-                  style={{ color: activePhase === 2 ? green : "oklch(0.25 0.01 50)" }}
-                >
-                  VERIFIED
-                </span>
-              </motion.div>
-            </div>
-            <div className="font-mono text-[11px] leading-relaxed space-y-0.5" style={{ color: dimText }}>
-              <div>
-                <span style={{ color: "oklch(0.4 0.01 50)" }}>receipt:</span>{" "}
-                <span style={{ color: bronzeMuted }}>rct_8f3a...e91d</span>
-              </div>
-              <div>
-                <span style={{ color: "oklch(0.4 0.01 50)" }}>decision:</span>{" "}
-                <span style={{ color: activePhase === 2 ? green : "oklch(0.4 0.01 50)" }}>approved</span>
-              </div>
-              <div>
-                <span style={{ color: "oklch(0.4 0.01 50)" }}>sig:</span>{" "}
-                hmac-sha256:9c1f...
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ══════════════════════════════════════════
-   HERO SECTION
-   ══════════════════════════════════════════ */
 export function HeroSection() {
-  return (
-    <section className="relative min-h-screen flex items-center overflow-hidden pt-16 pb-20 lg:pt-20 lg:pb-28">
-      {/* Background: subtle radial gradient + noise */}
-      <div className="absolute inset-0 pointer-events-none" aria-hidden>
-        <div
-          className="absolute inset-0"
-          style={{
-            background: "radial-gradient(ellipse 80% 60% at 60% 40%, oklch(0.65 0.12 55 / 0.04) 0%, transparent 60%)",
-          }}
-        />
-        <div
-          className="absolute inset-0 opacity-[0.02]"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
-            backgroundRepeat: "repeat",
-            backgroundSize: "180px 180px",
-          }}
-        />
-      </div>
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 w-full">
-        <div className="grid lg:grid-cols-[1fr_1fr] gap-12 lg:gap-16 items-center">
-          {/* Left — copy */}
-          <div>
-            {/* Headline */}
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.1, ease }}
-              className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.08] mb-8"
-            >
-              <span className="block">Govern agent writes.</span>
-              <span className="block">Approve.</span>
+  const { scrollYProgress } = useScroll({
+    target: previewRef,
+    offset: ["start end", "end start"],
+  });
+
+  const rotateX = useTransform(scrollYProgress, [0, 0.35, 0.5], [12, 3, 0]);
+  const scale = useTransform(scrollYProgress, [0, 0.35, 0.5], [0.92, 0.97, 1]);
+  const previewOpacity = useTransform(scrollYProgress, [0, 0.25], [0, 1]);
+  const previewY = useTransform(scrollYProgress, [0, 0.5], [60, 0]);
+
+  return (
+    <div ref={sectionRef}>
+      {/* ── Hero with background image ── */}
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+        {/* Full-bleed background image */}
+        <div className="absolute inset-0" aria-hidden>
+          <Image
+            src="/images/hero-img.jpg"
+            alt=""
+            fill
+            priority
+            className="object-cover object-center"
+            sizes="100vw"
+            quality={90}
+          />
+          {/* Overlays for text readability */}
+          <div className="absolute inset-0 bg-black/30" />
+          {/* Darken top for navbar */}
+          <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-black/50 to-transparent" />
+          {/* Heavy bottom fade — blends image into dark page bg */}
+          <div
+            className="absolute inset-x-0 bottom-0 h-[45%]"
+            style={{
+              background: "linear-gradient(to top, var(--color-background) 0%, var(--color-background) 10%, transparent 100%)",
+            }}
+          />
+        </div>
+
+        {/* Content */}
+        <div className="relative z-10 max-w-4xl mx-auto px-6 lg:px-8 text-center pt-20 pb-32 lg:pt-24 lg:pb-40">
+          {/* Headline */}
+          <motion.h1
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.1, ease }}
+            className="text-4xl sm:text-5xl lg:text-7xl font-semibold tracking-tight leading-[1.08] mb-8 text-white"
+          >
+            <span className="block">Govern agent writes.</span>
+            <span className="block">Approve.</span>
+            <span className="block relative inline-block">
+              {/* Glow layer */}
               <span
-                className="block bg-clip-text text-transparent"
+                className="absolute inset-0 bg-clip-text text-transparent select-none"
+                aria-hidden
                 style={{
                   backgroundImage:
-                    "linear-gradient(135deg, oklch(0.72 0.14 55) 0%, oklch(0.60 0.10 55) 100%)",
+                    "linear-gradient(135deg, oklch(0.78 0.14 55) 0%, oklch(0.65 0.10 55) 100%)",
+                  filter: "blur(20px)",
+                  opacity: 0.6,
                 }}
               >
                 Audit.
               </span>
-            </motion.h1>
-
-            {/* Subheadline */}
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.25, ease }}
-              className="text-base lg:text-lg text-muted-foreground max-w-md leading-relaxed mb-10"
-            >
-              Policy gateway for AI agent write actions. Control writes into CRM
-              and ticketing systems, with human approvals and audit-ready signed
-              receipts.
-            </motion.p>
-
-            {/* CTAs */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.35, ease }}
-              className="flex flex-col sm:flex-row items-start gap-3 mb-12"
-            >
-              <Link
-                href="/request-access"
-                className="inline-flex items-center gap-2 px-6 h-11 text-sm font-medium rounded-lg bg-foreground text-background hover:bg-foreground/90 transition-colors group"
+              <span
+                className="relative bg-clip-text text-transparent"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(135deg, oklch(0.78 0.14 55) 0%, oklch(0.65 0.10 55) 100%)",
+                }}
               >
-                Request access
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-              <Link
-                href="/#features"
-                className="inline-flex items-center gap-2 h-11 px-6 text-sm font-medium rounded-lg border border-border text-foreground/70 hover:text-foreground transition-colors"
-              >
-                Explore the product
-              </Link>
-            </motion.div>
+                Audit.
+              </span>
+            </span>
+          </motion.h1>
 
-            {/* Feature chips — glass pills */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.5, ease }}
-            >
-              <div
-                className="w-12 h-px mb-5"
-                style={{ background: "oklch(0.3 0.01 50)" }}
-              />
-              <p className="text-xs font-mono uppercase tracking-widest text-accent/60 mb-4">
-                Built-in controls
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { label: "Identity", Icon: Shield },
-                  { label: "Approval", Icon: CheckCircle },
-                  { label: "Audit", Icon: ClipboardList },
-                  { label: "Security", Icon: Lock },
-                ].map((chip, i) => (
-                  <motion.span
-                    key={chip.label}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: 0.55 + i * 0.07, ease }}
-                    className="glass-card inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium"
-                  >
-                    <chip.Icon className="w-3.5 h-3.5 text-accent/60" />
-                    <span className="text-foreground/65">{chip.label}</span>
-                  </motion.span>
-                ))}
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Right — gateway flow visual */}
-          <motion.div
-            initial={{ opacity: 0, x: 30, scale: 0.97 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            transition={{ duration: 0.9, delay: 0.3, ease }}
-            className="hidden lg:flex justify-end"
+          {/* Subheadline */}
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3, ease }}
+            className="text-base lg:text-lg max-w-xl mx-auto leading-relaxed mb-10"
+            style={{ color: "oklch(0.85 0.005 50)" }}
           >
-            <GatewayFlowVisual />
+            Policy gateway for AI agent write actions. Control writes into CRM
+            and ticketing systems, with human approvals and audit-ready signed
+            receipts.
+          </motion.p>
+
+          {/* CTAs */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.4, ease }}
+            className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-14"
+          >
+            <Link
+              href="/request-access"
+              className="inline-flex items-center gap-2 px-7 h-12 text-sm font-medium rounded-lg transition-all duration-300 group hover:-translate-y-px"
+              style={{
+                background: "oklch(0.97 0.005 50)",
+                color: "oklch(0.09 0.008 50)",
+                boxShadow: "0 0 24px oklch(1 0 0 / 0.15), 0 4px 16px oklch(0 0 0 / 0.3)",
+              }}
+            >
+              Request access
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+            <Link
+              href="/#features"
+              className="inline-flex items-center gap-2 h-12 px-7 text-sm font-medium rounded-lg transition-all duration-300"
+              style={{
+                background: "oklch(1 0 0 / 0.08)",
+                backdropFilter: "blur(12px)",
+                border: "1px solid oklch(1 0 0 / 0.15)",
+                color: "oklch(0.9 0.005 50)",
+              }}
+            >
+              Explore the product
+            </Link>
+          </motion.div>
+
+          {/* Feature chips */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.55, ease }}
+            className="flex flex-wrap items-center justify-center gap-2"
+          >
+            {[
+              { label: "Identity", Icon: Shield },
+              { label: "Approval", Icon: CheckCircle },
+              { label: "Audit", Icon: ClipboardList },
+              { label: "Security", Icon: Lock },
+            ].map((chip, i) => (
+              <motion.span
+                key={chip.label}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.6 + i * 0.07, ease }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium"
+                style={{
+                  background: "oklch(1 0 0 / 0.06)",
+                  backdropFilter: "blur(8px)",
+                  border: "1px solid oklch(1 0 0 / 0.10)",
+                  color: "oklch(0.8 0.005 50)",
+                }}
+              >
+                <chip.Icon className="w-3.5 h-3.5" style={{ color: "oklch(0.75 0.10 55)" }} />
+                {chip.label}
+              </motion.span>
+            ))}
           </motion.div>
         </div>
-      </div>
+      </section>
 
-      {/* Bottom fade */}
-      <div
-        className="absolute bottom-0 left-0 right-0 h-40 pointer-events-none"
-        style={{
-          background: "linear-gradient(to top, var(--color-background), transparent)",
-        }}
-      />
-    </section>
+      {/* ── Product preview — emerges from the fade ── */}
+      <section ref={previewRef} className="relative -mt-20 pb-24 lg:pb-32 overflow-hidden">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 lg:px-6">
+          <motion.div
+            style={{
+              rotateX,
+              scale,
+              opacity: previewOpacity,
+              y: previewY,
+              transformPerspective: 1200,
+              transformOrigin: "center top",
+            }}
+          >
+            {/* Glass frame */}
+            <div
+              className="relative rounded-2xl"
+              style={{
+                background: "oklch(0.10 0.008 50 / 0.5)",
+                backdropFilter: "blur(20px) saturate(1.3)",
+                border: "1px solid oklch(1 0.01 55 / 0.10)",
+                padding: "6px",
+                boxShadow: `
+                  inset 0 0.5px 0 0 oklch(1 0 0 / 0.08),
+                  0 24px 80px oklch(0 0 0 / 0.5),
+                  0 4px 20px oklch(0.65 0.12 55 / 0.05)
+                `,
+              }}
+            >
+              {/* Top light streak */}
+              <div
+                className="absolute top-0 left-0 right-0 h-px z-10 pointer-events-none"
+                style={{
+                  background: "linear-gradient(90deg, transparent 15%, oklch(1 0 0 / 0.12) 40%, oklch(1 0 0 / 0.2) 50%, oklch(1 0 0 / 0.12) 60%, transparent 85%)",
+                }}
+              />
+
+              {/* Screenshot */}
+              <div className="relative rounded-xl overflow-hidden">
+                <Image
+                  src="/images/product-preview.png"
+                  alt="Relynt dashboard — receipts, policies, and agent activity"
+                  width={2180}
+                  height={1328}
+                  className="w-full h-auto block"
+                  quality={95}
+                  priority
+                />
+                {/* Recessed screen */}
+                <div
+                  className="absolute inset-0 pointer-events-none rounded-xl"
+                  style={{
+                    boxShadow: "inset 0 2px 8px oklch(0 0 0 / 0.3), inset 0 0 0 1px oklch(0 0 0 / 0.15)",
+                  }}
+                />
+                {/* Bottom fade */}
+                <div
+                  className="absolute bottom-0 left-0 right-0 h-32 pointer-events-none"
+                  style={{
+                    background: "linear-gradient(to top, oklch(0.09 0.008 50) 0%, transparent 100%)",
+                  }}
+                />
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+    </div>
   );
 }

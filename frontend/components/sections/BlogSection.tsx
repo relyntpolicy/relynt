@@ -18,7 +18,19 @@ export function BlogSection() {
       className="relative py-24 lg:py-32 overflow-hidden"
       aria-labelledby="blog-heading"
     >
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      {/* Subtle ambient gradient */}
+      <div className="absolute inset-0 pointer-events-none" aria-hidden>
+        <div
+          className="fx-ambient-float-slow absolute w-[400px] h-[400px] rounded-full"
+          style={{
+            top: "20%",
+            right: "-8%",
+            background: "radial-gradient(circle, oklch(0.55 0.10 55 / 0.03) 0%, transparent 70%)",
+            filter: "blur(40px)",
+          }}
+        />
+      </div>
+      <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
