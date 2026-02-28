@@ -56,7 +56,7 @@ export function FeaturedPostCard({ post, className }: FeaturedPostCardProps) {
               {post.badge}
             </span>
           )}
-          <h2 className="font-display font-bold text-neutral-900 text-xl sm:text-2xl lg:text-3xl leading-tight group-hover:text-accent transition-colors">
+          <h2 className="font-sans font-bold text-neutral-900 text-xl sm:text-2xl lg:text-3xl leading-tight group-hover:text-accent transition-colors">
             {post.title}
           </h2>
           <p className="mt-3 text-neutral-600 text-sm sm:text-base leading-relaxed line-clamp-2">

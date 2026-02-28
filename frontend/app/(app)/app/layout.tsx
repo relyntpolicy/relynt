@@ -246,8 +246,8 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
           collapsed ? "justify-center px-2" : "justify-between px-5"
         )}>
           <Link href="/app" className={cn(
-            "flex items-center overflow-hidden",
-            collapsed ? "h-8 w-8" : "h-[60px]"
+            "flex items-center",
+            collapsed ? "h-8 w-8" : ""
           )}>
             {collapsed ? (
               <Image
@@ -262,10 +262,9 @@ function DashboardContent({ children }: { children: React.ReactNode }) {
               <Image
                 src={theme === "dark" ? "/images/logo-full-white.svg" : "/images/logo-full-black.svg"}
                 alt="Relynt"
-                width={400}
-                height={400}
-                className="h-[180px] w-auto -my-[60px]"
-                style={{ objectFit: 'contain', objectPosition: 'center 38%' }}
+                width={870}
+                height={410}
+                className="h-10 w-auto"
                 priority
               />
             )}

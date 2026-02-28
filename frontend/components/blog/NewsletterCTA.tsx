@@ -42,7 +42,7 @@ export function NewsletterCTA({
     >
       <div className="max-w-xl mx-auto text-center">
         <h3 className={cn(
-          "font-display font-bold text-xl sm:text-2xl",
+          "font-sans font-bold text-xl sm:text-2xl",
           isDark ? "text-white" : "text-neutral-900"
         )}>
           {title}

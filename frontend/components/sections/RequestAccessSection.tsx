@@ -69,7 +69,7 @@ export function RequestAccessSection() {
 
           <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10 border-t lg:border-t-0 lg:border-l border-border">
             <p className="text-sm font-mono text-primary mb-4">{"// REQUEST ACCESS"}</p>
-            <h1 className="font-heading font-semibold tracking-tight text-foreground text-2xl sm:text-3xl lg:text-4xl leading-tight">
+            <h1 className="font-sans font-semibold tracking-tight text-foreground text-2xl sm:text-3xl lg:text-4xl leading-tight">
               Get early access to Relynt
             </h1>
             <p className="mt-3 text-muted-foreground text-sm sm:text-base leading-relaxed">

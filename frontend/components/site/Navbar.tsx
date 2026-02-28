@@ -29,20 +29,20 @@ export function Navbar() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         isScrolled || isMobileMenuOpen
-          ? "bg-background/95 backdrop-blur-xl border-b border-border/50"
+          ? "glass-nav"
           : "bg-transparent"
       }`}
     >
       <nav className="max-w-7xl mx-auto px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+        <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-3 group">
+          <Link href="/" className="flex items-center gap-3">
             <Image
               src="/images/logo-full-white.svg"
               alt="Relynt"
-              width={1000}
-              height={280}
-              className="block h-24 sm:h-28 w-auto object-contain"
+              width={400}
+              height={112}
+              className="block h-11 w-auto object-contain"
               priority
             />
           </Link>
@@ -143,7 +143,7 @@ export function Navbar() {
               <Link
                 href="/request-access"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="px-4 py-3 text-sm font-medium rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-center transition-colors"
+                className="px-4 py-3 text-sm font-medium rounded-lg bg-foreground hover:bg-foreground/90 text-background text-center transition-colors"
               >
                 Request access
               </Link>

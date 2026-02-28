@@ -73,43 +73,27 @@ function FAQItem({
     <motion.div
       initial={{ opacity: 0, y: 15 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{
-        duration: 0.5,
-        delay: 0.1 + index * 0.05,
-        ease: [0.22, 1, 0.36, 1],
-      }}
+      transition={{ duration: 0.5, delay: 0.1 + index * 0.05, ease: [0.22, 1, 0.36, 1] }}
       className="group"
-      style={{
-        borderBottom: "1px solid oklch(0.2 0.015 260 / 0.4)",
-      }}
+      style={{ borderBottom: "1px solid oklch(0.2 0.01 50 / 0.4)" }}
     >
       <button
         type="button"
         onClick={onToggle}
         className="flex w-full items-center justify-between gap-4 py-5 text-left transition-colors"
       >
-        <span
-          className={`text-sm font-semibold leading-relaxed transition-colors duration-300 ${
-            isOpen ? "text-primary" : "text-foreground/80 group-hover:text-foreground"
-          }`}
-        >
+        <span className={`text-sm font-semibold leading-relaxed transition-colors duration-300 ${isOpen ? "text-accent" : "text-foreground/80 group-hover:text-foreground"}`}>
           {item.question}
         </span>
         <span
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-all duration-300"
           style={{
-            background: isOpen
-              ? "oklch(0.7 0.18 170 / 0.15)"
-              : "oklch(0.15 0.015 260)",
-            border: `1px solid ${
-              isOpen ? "oklch(0.7 0.18 170 / 0.2)" : "oklch(0.2 0.015 260)"
-            }`,
+            background: isOpen ? "oklch(0.65 0.12 55 / 0.15)" : "oklch(0.15 0.01 50)",
+            border: `1px solid ${isOpen ? "oklch(0.65 0.12 55 / 0.2)" : "oklch(0.2 0.01 50)"}`,
           }}
         >
           <Plus
-            className={`h-3.5 w-3.5 transition-all duration-300 ${
-              isOpen ? "rotate-45 text-primary" : "text-muted-foreground"
-            }`}
+            className={`h-3.5 w-3.5 transition-all duration-300 ${isOpen ? "rotate-45 text-accent" : "text-muted-foreground"}`}
             strokeWidth={2}
           />
         </span>
@@ -140,15 +124,7 @@ export function FAQSection() {
   const rightItems = faqItems.slice(4);
 
   return (
-    <section ref={sectionRef} className="relative py-28 lg:py-36 overflow-hidden">
-      {/* Top border */}
-      <div
-        className="absolute top-0 left-0 right-0 h-px"
-        style={{
-          background: "linear-gradient(90deg, transparent, oklch(0.25 0.02 260), transparent)",
-        }}
-      />
-
+    <section ref={sectionRef} className="relative py-24 lg:py-32 overflow-hidden">
       <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
         {/* Header */}
         <motion.div
@@ -157,10 +133,10 @@ export function FAQSection() {
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="text-center max-w-3xl mx-auto mb-16"
         >
-          <p className="text-sm font-mono text-primary/70 mb-4 tracking-wide">
-            {"// FAQ"}
+          <p className="text-xs font-mono uppercase tracking-widest text-accent/60 mb-4">
+            FAQ
           </p>
-          <h2 className="text-4xl lg:text-5xl font-heading font-semibold tracking-tight mb-6 text-balance">
+          <h2 className="text-3xl lg:text-4xl font-semibold tracking-tight mb-6 text-balance">
             Common questions.
           </h2>
           <p className="text-lg text-muted-foreground leading-relaxed">
@@ -191,11 +167,7 @@ export function FAQSection() {
                   key={globalIndex}
                   item={item}
                   isOpen={openIndex === globalIndex}
-                  onToggle={() =>
-                    setOpenIndex(
-                      openIndex === globalIndex ? null : globalIndex
-                    )
-                  }
+                  onToggle={() => setOpenIndex(openIndex === globalIndex ? null : globalIndex)}
                   index={globalIndex}
                   inView={inView}
                 />

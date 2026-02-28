@@ -179,7 +179,7 @@ export function SecurityPage() {
         <section className="pt-32 sm:pt-40 pb-16 sm:pb-24 text-center">
           <p className="text-sm font-mono text-primary mb-6">{"// SECURITY"}</p>
           <h1
-            className={`text-4xl sm:text-5xl lg:text-6xl font-heading font-semibold leading-[1.1] tracking-tight transition-all duration-700 ${
+            className={`text-4xl sm:text-5xl lg:text-6xl font-sans font-semibold leading-[1.1] tracking-tight transition-all duration-700 ${
               isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
             }`}
           >
@@ -226,7 +226,7 @@ export function SecurityPage() {
         <section className="pb-20 sm:pb-28">
           <p className="text-sm font-mono text-primary mb-6">{"// SECURITY ARCHITECTURE"}</p>
           <h2
-            className={`text-3xl sm:text-4xl font-heading font-semibold tracking-tight mb-4 transition-all duration-700 ${
+            className={`text-3xl sm:text-4xl font-sans font-semibold tracking-tight mb-4 transition-all duration-700 ${
               isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
             }`}
           >
@@ -260,7 +260,7 @@ export function SecurityPage() {
         {/* Policy controls */}
         <section className="pb-20 sm:pb-28">
           <p className="text-sm font-mono text-primary mb-6">{"// POLICY ENGINE"}</p>
-          <h2 className="text-3xl sm:text-4xl font-heading font-semibold tracking-tight mb-4">
+          <h2 className="text-3xl sm:text-4xl font-sans font-semibold tracking-tight mb-4">
             Granular policy controls
           </h2>
           <p className="text-muted-foreground mb-12 max-w-2xl text-lg leading-relaxed">
@@ -290,7 +290,7 @@ export function SecurityPage() {
         {/* Compliance checklist */}
         <section className="pb-20 sm:pb-28">
           <p className="text-sm font-mono text-primary mb-6">{"// COMPLIANCE"}</p>
-          <h2 className="text-3xl sm:text-4xl font-heading font-semibold tracking-tight mb-4">
+          <h2 className="text-3xl sm:text-4xl font-sans font-semibold tracking-tight mb-4">
             Compliance posture
           </h2>
           <p className="text-muted-foreground mb-12 max-w-2xl text-lg leading-relaxed">
@@ -327,7 +327,7 @@ export function SecurityPage() {
         {/* Data handling */}
         <section className="pb-20 sm:pb-28">
           <p className="text-sm font-mono text-primary mb-6">{"// DATA HANDLING"}</p>
-          <h2 className="text-3xl sm:text-4xl font-heading font-semibold tracking-tight mb-4">
+          <h2 className="text-3xl sm:text-4xl font-sans font-semibold tracking-tight mb-4">
             Your data, your control
           </h2>
           <p className="text-muted-foreground mb-12 max-w-2xl text-lg leading-relaxed">
@@ -386,7 +386,7 @@ export function SecurityPage() {
                 <Mail className="h-7 w-7 text-primary" />
               </div>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-heading font-semibold mb-3">
+            <h2 className="text-2xl sm:text-3xl font-sans font-semibold mb-3">
               Responsible disclosure
             </h2>
             <p className="text-muted-foreground max-w-lg mx-auto mb-6 leading-relaxed">
@@ -408,7 +408,7 @@ export function SecurityPage() {
 
         {/* CTA */}
         <section className="pb-20 sm:pb-28 text-center">
-          <h2 className="text-3xl sm:text-4xl font-heading font-semibold tracking-tight mb-4">
+          <h2 className="text-3xl sm:text-4xl font-sans font-semibold tracking-tight mb-4">
             Ready to secure your AI agents?
           </h2>
           <p className="text-muted-foreground mb-8 max-w-lg mx-auto">
