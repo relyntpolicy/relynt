@@ -9,7 +9,9 @@ import { LandingNav } from "@/components/landing/LandingNav";
 import { navLinks } from "./nav-links";
 
 export function Navbar() {
-  return usePathname() === "/" ? <LandingNav /> : <SiteNavbar />;
+  const pathname = usePathname();
+  const restyled = pathname === "/" || pathname.startsWith("/blog");
+  return restyled ? <LandingNav /> : <SiteNavbar />;
 }
 
 function SiteNavbar() {

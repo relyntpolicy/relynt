@@ -8,12 +8,12 @@ import { footerLinks } from "@/components/site/Footer";
 
 const socialCls = "flex h-10 w-10 items-center justify-center border border-rule text-faint transition-colors hover:border-faint hover:text-sheet";
 
-export function LandingFooter() {
+export function LandingFooter({ n = "12" }: { n?: string }) {
   const year = new Date().getFullYear();
 
   return (
     <footer>
-      <Row n="12" dark>
+      <Row n={n} dark>
         <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)]">
           <div className="s-pad border-b border-rule py-10 lg:border-b-0 lg:border-r lg:py-12">
             <Link href="/" className="inline-flex items-center">
