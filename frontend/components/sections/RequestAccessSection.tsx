@@ -70,7 +70,7 @@ export function RequestAccessSection() {
 
       <Row n="02" className="grid lg:grid-cols-[minmax(0,0.6fr)_minmax(0,0.4fr)]">
         <div className="p-3 sm:p-6 lg:p-8">
-          <div className="border border-rule bg-sheet p-5 sm:p-8">
+          <div data-reveal="block" className="border border-rule bg-sheet p-5 sm:p-8">
             {submitted ? (
               <div>
                 <p className="flex items-start gap-3 font-medium">
@@ -152,7 +152,7 @@ export function RequestAccessSection() {
         </div>
 
         <div className="s-hatch border-t border-rule p-3 sm:p-6 lg:border-l lg:border-t-0 lg:p-8">
-          <div className="s-dots relative h-full min-h-[16rem] border border-rule bg-sheet">
+          <div data-reveal="block" className="s-dots relative h-full min-h-[16rem] border border-rule bg-sheet">
             <Image
               src="/images/nature1.jpeg"
               alt=""

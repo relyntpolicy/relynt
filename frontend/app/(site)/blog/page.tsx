@@ -56,7 +56,7 @@ export default async function BlogIndexPage({
           )}
           <Row n={featured ? "03" : "02"}>
             <h2 className="sr-only">Posts</h2>
-            <ul className="grid sm:grid-cols-2 lg:grid-cols-3">
+            <ul data-reveal="block" className="grid sm:grid-cols-2 lg:grid-cols-3">
               {rest.map((post) => (
                 <li
                   key={post.slug}

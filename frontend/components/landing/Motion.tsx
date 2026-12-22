@@ -49,7 +49,7 @@ export function Motion() {
       document.querySelectorAll(TARGETS).forEach((el) => {
         if (seen.has(el)) return;
         seen.add(el);
-        io.observe(el);
+        if (!el.parentElement?.closest("[data-reveal]")) io.observe(el);
       });
     };
     scan();

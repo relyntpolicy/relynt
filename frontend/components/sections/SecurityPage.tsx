@@ -178,7 +178,7 @@ export function SecurityPage() {
 
       <Row n="02" dark className="s-pad py-16 lg:py-24">
         <p className="s-chip">{"// TRUST PRINCIPLES"}</p>
-        <div className="mt-10 grid border border-rule sm:grid-cols-2">
+        <div data-reveal="block" className="mt-10 grid border border-rule sm:grid-cols-2">
           {TRUST_PRINCIPLES.map((item, index) => (
             <div
               key={item.title}
@@ -209,7 +209,7 @@ export function SecurityPage() {
             application layer to the API boundary. No single point of failure.
           </p>
         </div>
-        <div className="grid border-t border-rule sm:grid-cols-2 lg:grid-cols-3">
+        <div data-reveal="block" className="grid border-t border-rule sm:grid-cols-2 lg:grid-cols-3">
           {ARCHITECTURE_ITEMS.map((item) => (
             <div
               key={item.title}
@@ -240,7 +240,7 @@ export function SecurityPage() {
           </div>
         </div>
         <div className="pb-16 lg:py-28">
-          <div className="border-t border-rule">
+          <div data-reveal="block" className="border-t border-rule">
             {POLICY_CONTROLS.map((item, i) => (
               <div key={item.title} className="flex gap-5 border-b border-rule px-4 py-6 lg:gap-8 lg:px-6">
                 <span className="s-mono w-5 shrink-0 pt-1.5 text-faint">{i + 1}</span>
@@ -265,7 +265,7 @@ export function SecurityPage() {
             Here is where we stand today.
           </p>
         </div>
-        <div className="grid border-t border-rule sm:grid-cols-2">
+        <div data-reveal="block" className="grid border-t border-rule sm:grid-cols-2">
           {COMPLIANCE_ITEMS.map((item) => (
             <div
               key={item.label}
@@ -304,7 +304,7 @@ export function SecurityPage() {
             store, how we store it, and what we never do.
           </p>
         </div>
-        <div className="grid border-t border-rule sm:grid-cols-2">
+        <div data-reveal="block" className="grid border-t border-rule sm:grid-cols-2">
           <div className="s-ticks bg-sheet p-8 lg:p-10">
             <h3 className="s-h3">What we store</h3>
             <ul className="mt-6">
@@ -343,7 +343,7 @@ export function SecurityPage() {
           </p>
         </div>
         <div className="s-hatch flex flex-col justify-center border-t border-rule p-4 sm:p-8 lg:border-l lg:border-t-0 lg:p-12">
-          <div className="s-ticks border border-rule bg-sheet p-8 lg:p-10">
+          <div data-reveal="block" className="s-ticks border border-rule bg-sheet p-8 lg:p-10">
             <a href="mailto:contact@relyntpolicy.com" className="s-link max-w-full !whitespace-normal break-all text-lg lg:text-xl">
               <Mail className="h-4 w-4 shrink-0 text-signal" />
               contact@relyntpolicy.com
@@ -364,7 +364,7 @@ export function SecurityPage() {
             Get early access to the policy gateway that governs AI agent write actions
             with cryptographic receipts.
           </p>
-          <Link href="/request-access" className="s-btn s-btn-invert mt-8">
+          <Link data-reveal href="/request-access" className="s-btn s-btn-invert mt-8">
             <PixelMark className="h-4 w-4 text-signal" />
             Request access
           </Link>

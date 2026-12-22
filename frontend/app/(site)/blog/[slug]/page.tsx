@@ -53,7 +53,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               {post.title}
             </h1>
             <p className="s-lede mt-6 max-w-2xl">{post.excerpt}</p>
-            <div className="s-mono mt-8 flex items-center gap-3 text-faint">
+            <div data-reveal className="s-mono mt-8 flex items-center gap-3 text-faint">
               <time dateTime={post.date}>{formattedDate}</time>
               <span aria-hidden className="h-px w-3 bg-faint" />
               <span>{post.readTimeMinutes} min read</span>
@@ -62,7 +62,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         </Row>
 
         <Row n="02" className="p-3 sm:p-5">
-          <div className="relative aspect-[16/9] overflow-hidden border border-rule bg-sheet lg:aspect-[21/9]">
+          <div data-reveal="block" className="relative aspect-[16/9] overflow-hidden border border-rule bg-sheet lg:aspect-[21/9]">
             <Image
               src={imageSrc}
               alt=""

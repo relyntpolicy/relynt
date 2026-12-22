@@ -36,7 +36,7 @@ export function NewsletterCTA({
           Thanks — you&apos;re on the list.
         </p>
       ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row">
+        <form data-reveal onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row">
           <label htmlFor="newsletter-email" className="sr-only">
             Email
           </label>

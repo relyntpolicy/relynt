@@ -12,7 +12,7 @@ export function CategoryChips({ categories, activeCategory }: CategoryChipsProps
       aria-label="Blog categories"
       className="s-mono s-noscroll -mx-4 flex overflow-x-auto px-4 lg:mx-0 lg:px-0"
     >
-      <div className="flex border border-rule">
+      <div data-reveal className="flex border border-rule">
         {categories.map((category, i) => {
           const isActive = activeCategory === category;
           const href =

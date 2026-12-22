@@ -435,6 +435,11 @@ html[data-motion] [data-reveal][data-in] [data-step] {
   animation-delay: calc(var(--i) * 110ms + var(--step-base, 0ms));
 }
 
+html[data-motion] [data-reveal] :is(.s-chip, .s-h1, .s-h2, .s-lede) {
+  visibility: inherit !important;
+  animation: none !important;
+}
+
 html[data-motion] .s-scan[data-in] {
   animation: s-scan 0.9s linear;
 }

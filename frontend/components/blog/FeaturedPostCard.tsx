@@ -5,7 +5,7 @@ import { PostBadge, formatDate } from "./PostCard";
 
 export function FeaturedPostCard({ post }: { post: BlogPost }) {
   return (
-    <article>
+    <article data-reveal="block">
       <Link
         href={`/blog/${post.slug}`}
         className="group grid transition-colors hover:bg-sheet lg:grid-cols-[minmax(0,0.47fr)_minmax(0,0.53fr)]"
