@@ -10,7 +10,7 @@ import { navLinks } from "./nav-links";
 
 export function Navbar() {
   const pathname = usePathname();
-  const restyled = pathname === "/" || pathname.startsWith("/blog");
+  const restyled = pathname !== "/request-access";
   return restyled ? <LandingNav /> : <SiteNavbar />;
 }
 

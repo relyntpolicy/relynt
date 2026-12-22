@@ -1,6 +1,3 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Shield,
@@ -11,19 +8,15 @@ import {
   FileCheck,
   Users,
   AlertTriangle,
-  CheckCircle2,
-  ArrowRight,
+  Check,
   Fingerprint,
   Database,
   Globe,
   Mail,
 } from "lucide-react";
-import { Footer } from "@/components/site/Footer";
-import { AsciiTorus } from "@/components/landing/ascii-torus";
-
-/* ------------------------------------------------------------------ */
-/*  Data                                                               */
-/* ------------------------------------------------------------------ */
+import { Row, PixelMark } from "@/components/landing/Frame";
+import { NestedSquares } from "@/components/landing/NestedSquares";
+import { LandingFooter } from "@/components/landing/LandingFooter";
 
 const TRUST_PRINCIPLES = [
   {
@@ -148,284 +141,238 @@ const POLICY_CONTROLS = [
   },
 ];
 
-/* ------------------------------------------------------------------ */
-/*  Component                                                          */
-/* ------------------------------------------------------------------ */
+const STORED = [
+  "Agent metadata (IDs, names, policy assignments)",
+  "Policy definitions and version history",
+  "Signed receipts of every action attempt",
+  "Organization configuration and team members",
+  "Integration tokens (encrypted at rest)",
+];
+
+const NEVER = [
+  "Store agent secrets in plaintext",
+  "Log Authorization headers or API keys",
+  "Store secrets in browser storage",
+  "Weaken security policies for convenience",
+  "Return secrets after initial creation",
+  "Allow cross-tenant data access",
+];
 
 export function SecurityPage() {
-  const [isVisible, setIsVisible] = useState(false);
-  const sectionRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setIsVisible(true);
-      },
-      { threshold: 0.05 }
-    );
-    if (sectionRef.current) observer.observe(sectionRef.current);
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <div ref={sectionRef} className="relative bg-background">
-      {/* ASCII Torus Background */}
-      <div className="absolute right-0 top-64 opacity-5 pointer-events-none">
-        <AsciiTorus className="w-[500px] h-[450px]" />
-      </div>
+    <div className="s-page pt-[4.5rem]">
+      <Row n="01" className="relative s-pad pb-14 pt-16 lg:pb-20 lg:pt-28">
+        <span aria-hidden className="absolute left-0 top-0 h-3 w-3 border-l-[5px] border-t-[5px] border-signal" />
+        <p className="s-chip">{"// SECURITY"}</p>
+        <h1 className="s-h1 mt-6 !text-[clamp(2.5rem,5.2vw,4.75rem)]">
+          Security is not a feature.
+          <br />
+          <span className="text-mute">It&apos;s the architecture.</span>
+        </h1>
+        <p className="s-lede mt-8 max-w-2xl">
+          Relynt exists to govern AI agent write actions. Security isn&apos;t bolted on —
+          it&apos;s the reason the product exists. Every design decision starts with
+          the question: <em className="text-ink">how do we keep our customers safe?</em>
+        </p>
+      </Row>
 
-      <div className="relative z-10 max-w-5xl mx-auto px-6 lg:px-8 pb-0">
-        {/* Hero */}
-        <section className="pt-32 sm:pt-40 pb-16 sm:pb-24 text-center">
-          <p className="text-sm font-mono text-primary mb-6">{"// SECURITY"}</p>
-          <h1
-            className={`text-4xl sm:text-5xl lg:text-6xl font-sans font-semibold leading-[1.1] tracking-tight transition-all duration-700 ${
-              isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-            }`}
-          >
-            Security is not a feature.
-            <br />
-            <span className="text-muted-foreground">It&apos;s the architecture.</span>
-          </h1>
-          <p
-            className={`mt-6 text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed transition-all duration-700 delay-100 ${
-              isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-            }`}
-          >
-            Relynt exists to govern AI agent write actions. Security isn&apos;t bolted on —
-            it&apos;s the reason the product exists. Every design decision starts with
-            the question: <em className="text-foreground">how do we keep our customers safe?</em>
-          </p>
-        </section>
-
-        {/* Trust principles */}
-        <section className="pb-20 sm:pb-28">
-          <p className="text-sm font-mono text-primary mb-6">{"// TRUST PRINCIPLES"}</p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {TRUST_PRINCIPLES.map((item, index) => (
-              <div
-                key={item.title}
-                className={`group rounded-xl border border-border bg-card p-6 sm:p-8 transition-all duration-500 hover:border-primary/50 card-shadow ${
-                  isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-                }`}
-                style={{ transitionDelay: `${index * 80}ms` }}
-              >
-                <div className="font-mono text-sm text-primary mb-4 leading-tight h-12 flex items-center whitespace-pre">
-                  {item.ascii}
-                </div>
-                <h3 className="text-lg font-semibold mb-2">{item.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
+      <Row n="02" dark className="s-pad py-16 lg:py-24">
+        <p className="s-chip">{"// TRUST PRINCIPLES"}</p>
+        <div className="mt-10 grid border border-rule sm:grid-cols-2">
+          {TRUST_PRINCIPLES.map((item, index) => (
+            <div
+              key={item.title}
+              className={`flex flex-col gap-6 p-6 lg:flex-row lg:gap-7 lg:p-8 ${
+                index % 2 === 1 ? "sm:border-l sm:border-rule" : ""
+              } ${index > 0 ? "border-t border-rule" : ""} ${index === 1 ? "sm:border-t-0" : ""}`}
+            >
+              <div className="flex h-[5.5rem] w-[6.5rem] shrink-0 items-center justify-center whitespace-pre bg-coal font-mono text-sm leading-tight text-signal">
+                {item.ascii}
+              </div>
+              <div>
+                <h3 className="s-h3">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-faint">
                   {item.description}
                 </p>
               </div>
-            ))}
-          </div>
-        </section>
+            </div>
+          ))}
+        </div>
+      </Row>
 
-        {/* Architecture */}
-        <section className="pb-20 sm:pb-28">
-          <p className="text-sm font-mono text-primary mb-6">{"// SECURITY ARCHITECTURE"}</p>
-          <h2
-            className={`text-3xl sm:text-4xl font-sans font-semibold tracking-tight mb-4 transition-all duration-700 ${
-              isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-            }`}
-          >
-            Built secure from the ground up
-          </h2>
-          <p className="text-muted-foreground mb-12 max-w-2xl text-lg leading-relaxed">
+      <Row n="03">
+        <div className="s-pad pb-10 pt-16 lg:pb-12 lg:pt-28">
+          <p className="s-chip">{"// SECURITY ARCHITECTURE"}</p>
+          <h2 className="s-h2 mt-6">Built secure from the ground up</h2>
+          <p className="s-lede mt-6 max-w-2xl">
             Security controls are enforced at every layer — from the database through the
             application layer to the API boundary. No single point of failure.
           </p>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {ARCHITECTURE_ITEMS.map((item, index) => (
-              <div
-                key={item.title}
-                className={`group rounded-xl border border-border bg-card p-6 transition-all duration-500 hover:border-primary/50 card-shadow ${
-                  isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-                }`}
-                style={{ transitionDelay: `${index * 60}ms` }}
-              >
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-primary mb-4">
-                  <item.icon className="h-5 w-5" />
-                </div>
-                <h3 className="text-base font-semibold mb-2">{item.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {item.description}
-                </p>
+        </div>
+        <div className="grid border-t border-rule sm:grid-cols-2 lg:grid-cols-3">
+          {ARCHITECTURE_ITEMS.map((item) => (
+            <div
+              key={item.title}
+              className="s-ticks border-b border-rule p-7 sm:max-lg:odd:border-r lg:p-8 lg:[&:not(:nth-child(3n))]:border-r"
+            >
+              <div className="flex h-10 w-10 items-center justify-center border border-rule bg-sheet text-signal">
+                <item.icon className="h-5 w-5" strokeWidth={1.75} />
               </div>
-            ))}
-          </div>
-        </section>
+              <h3 className="s-h3 mt-8">{item.title}</h3>
+              <p className="mt-3 text-sm leading-relaxed text-mute">
+                {item.description}
+              </p>
+            </div>
+          ))}
+        </div>
+        <div aria-hidden className="h-16 lg:h-24" />
+      </Row>
 
-        {/* Policy controls */}
-        <section className="pb-20 sm:pb-28">
-          <p className="text-sm font-mono text-primary mb-6">{"// POLICY ENGINE"}</p>
-          <h2 className="text-3xl sm:text-4xl font-sans font-semibold tracking-tight mb-4">
-            Granular policy controls
-          </h2>
-          <p className="text-muted-foreground mb-12 max-w-2xl text-lg leading-relaxed">
-            Relynt&apos;s policy engine gives you fine-grained control over what your AI
-            agents can and cannot do. Every decision is deterministic, auditable, and versioned.
-          </p>
-          <div className="grid gap-px rounded-xl border border-border overflow-hidden bg-border card-shadow">
+      <Row n="04" className="grid lg:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)]">
+        <div className="s-pad pb-10 pt-16 lg:pb-28 lg:pt-28">
+          <div className="lg:sticky lg:top-28">
+            <p className="s-chip">{"// POLICY ENGINE"}</p>
+            <h2 className="s-h2 mt-6">Granular policy controls</h2>
+            <p className="mt-6 max-w-sm leading-normal text-mute">
+              Relynt&apos;s policy engine gives you fine-grained control over what your AI
+              agents can and cannot do. Every decision is deterministic, auditable, and versioned.
+            </p>
+          </div>
+        </div>
+        <div className="pb-16 lg:py-28">
+          <div className="border-t border-rule">
             {POLICY_CONTROLS.map((item, i) => (
-              <div
-                key={item.title}
-                className="flex gap-4 bg-card px-6 py-5 sm:px-8 sm:py-6"
-              >
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-secondary text-xs font-mono font-bold text-primary mt-0.5">
-                  {i + 1}
-                </div>
+              <div key={item.title} className="flex gap-5 border-b border-rule px-4 py-6 lg:gap-8 lg:px-6">
+                <span className="s-mono w-5 shrink-0 pt-1.5 text-faint">{i + 1}</span>
                 <div>
-                  <h3 className="text-base font-semibold mb-1">{item.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
+                  <h3 className="s-h3">{item.title}</h3>
+                  <p className="mt-2 max-w-[58ch] text-sm leading-relaxed text-mute">
                     {item.description}
                   </p>
                 </div>
               </div>
             ))}
           </div>
-        </section>
+        </div>
+      </Row>
 
-        {/* Compliance checklist */}
-        <section className="pb-20 sm:pb-28">
-          <p className="text-sm font-mono text-primary mb-6">{"// COMPLIANCE"}</p>
-          <h2 className="text-3xl sm:text-4xl font-sans font-semibold tracking-tight mb-4">
-            Compliance posture
-          </h2>
-          <p className="text-muted-foreground mb-12 max-w-2xl text-lg leading-relaxed">
+      <Row n="05">
+        <div className="s-pad pb-10 pt-16 lg:pb-12 lg:pt-28">
+          <p className="s-chip">{"// COMPLIANCE"}</p>
+          <h2 className="s-h2 mt-6">Compliance posture</h2>
+          <p className="s-lede mt-6 max-w-2xl">
             We are building toward industry-standard compliance certifications.
             Here is where we stand today.
           </p>
-          <div className="rounded-xl border border-border overflow-hidden divide-y divide-border card-shadow">
-            {COMPLIANCE_ITEMS.map((item) => (
-              <div
-                key={item.label}
-                className="flex items-start gap-4 px-6 py-4 sm:px-8 sm:py-5 bg-card"
-              >
-                {item.done ? (
-                  <CheckCircle2 className="h-5 w-5 shrink-0 text-primary mt-0.5" />
-                ) : (
-                  <AlertTriangle className="h-5 w-5 shrink-0 text-amber-400 mt-0.5" />
-                )}
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className="text-sm font-medium">{item.label}</span>
-                    {!item.done && (
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-400/80 bg-amber-400/[0.08] rounded-full px-2 py-0.5">
-                        In progress
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-sm text-muted-foreground mt-0.5">{item.detail}</p>
+        </div>
+        <div className="grid border-t border-rule sm:grid-cols-2">
+          {COMPLIANCE_ITEMS.map((item) => (
+            <div
+              key={item.label}
+              className={`flex items-start gap-4 border-b border-rule px-4 py-5 sm:odd:border-r lg:px-8 ${
+                item.done ? "" : "bg-sheet"
+              }`}
+            >
+              {item.done ? (
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-signal" strokeWidth={2} />
+              ) : (
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-signal-deep" strokeWidth={2} />
+              )}
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="font-medium">{item.label}</span>
+                  {!item.done && (
+                    <span className="s-mono border border-signal px-1.5 py-1 text-signal-deep">
+                      In progress
+                    </span>
+                  )}
                 </div>
+                <p className="mt-1 text-sm text-mute">{item.detail}</p>
               </div>
-            ))}
-          </div>
-        </section>
+            </div>
+          ))}
+        </div>
+        <div aria-hidden className="h-16 lg:h-24" />
+      </Row>
 
-        {/* Data handling */}
-        <section className="pb-20 sm:pb-28">
-          <p className="text-sm font-mono text-primary mb-6">{"// DATA HANDLING"}</p>
-          <h2 className="text-3xl sm:text-4xl font-sans font-semibold tracking-tight mb-4">
-            Your data, your control
-          </h2>
-          <p className="text-muted-foreground mb-12 max-w-2xl text-lg leading-relaxed">
+      <Row n="06">
+        <div className="s-pad pb-10 pt-16 lg:pb-12 lg:pt-28">
+          <p className="s-chip">{"// DATA HANDLING"}</p>
+          <h2 className="s-h2 mt-6">Your data, your control</h2>
+          <p className="s-lede mt-6 max-w-2xl">
             We handle your data with the care it deserves. Here&apos;s exactly what we
             store, how we store it, and what we never do.
           </p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {/* What we store */}
-            <div className="rounded-xl border border-border bg-card p-6 sm:p-8 card-shadow">
-              <h3 className="text-lg font-semibold mb-4">What we store</h3>
-              <ul className="space-y-3">
-                {[
-                  "Agent metadata (IDs, names, policy assignments)",
-                  "Policy definitions and version history",
-                  "Signed receipts of every action attempt",
-                  "Organization configuration and team members",
-                  "Integration tokens (encrypted at rest)",
-                ].map((item) => (
-                  <li key={item} className="flex items-start gap-3 text-sm text-muted-foreground">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-primary mt-0.5" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* What we never do */}
-            <div className="rounded-xl border border-destructive/20 bg-destructive/[0.02] p-6 sm:p-8">
-              <h3 className="text-lg font-semibold mb-4">What we never do</h3>
-              <ul className="space-y-3">
-                {[
-                  "Store agent secrets in plaintext",
-                  "Log Authorization headers or API keys",
-                  "Store secrets in browser storage",
-                  "Weaken security policies for convenience",
-                  "Return secrets after initial creation",
-                  "Allow cross-tenant data access",
-                ].map((item) => (
-                  <li key={item} className="flex items-start gap-3 text-sm text-muted-foreground">
-                    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-destructive/30 mt-0.5">
-                      <span className="block h-1.5 w-1.5 rounded-full bg-destructive/60" />
-                    </span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
+        </div>
+        <div className="grid border-t border-rule sm:grid-cols-2">
+          <div className="s-ticks bg-sheet p-8 lg:p-10">
+            <h3 className="s-h3">What we store</h3>
+            <ul className="mt-6">
+              {STORED.map((item) => (
+                <li key={item} className="flex items-start gap-3 border-t border-rule py-3.5 text-sm">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-signal" strokeWidth={2} />
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
-        </section>
 
-        {/* Responsible disclosure */}
-        <section className="pb-20 sm:pb-28">
-          <div className="rounded-xl border border-border bg-card p-8 sm:p-12 text-center card-shadow">
-            <div className="flex justify-center mb-6">
-              <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-secondary">
-                <Mail className="h-7 w-7 text-primary" />
-              </div>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-sans font-semibold mb-3">
-              Responsible disclosure
-            </h2>
-            <p className="text-muted-foreground max-w-lg mx-auto mb-6 leading-relaxed">
-              Found a vulnerability? We take security reports seriously and respond promptly.
-              Please disclose responsibly.
-            </p>
-            <a
-              href="mailto:contact@relyntpolicy.com"
-              className="inline-flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-medium bg-secondary border border-border hover:border-primary/50 transition-colors"
-            >
-              <Mail className="h-4 w-4 text-primary" />
+          <div className="s-dark p-8 lg:p-10">
+            <h3 className="s-h3">What we never do</h3>
+            <ul className="mt-6">
+              {NEVER.map((item) => (
+                <li key={item} className="flex items-start gap-3 border-t border-rule py-3.5 text-sm text-faint">
+                  <span className="mt-[0.4375rem] block h-1.5 w-1.5 shrink-0 bg-signal" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </Row>
+
+      <Row n="07" className="grid lg:grid-cols-2">
+        <div className="s-pad py-16 lg:py-24">
+          <div className="flex h-12 w-12 items-center justify-center border border-rule bg-sheet">
+            <Mail className="h-5 w-5 text-signal" strokeWidth={1.75} />
+          </div>
+          <h2 className="s-h2 mt-8">Responsible disclosure</h2>
+          <p className="mt-6 max-w-md leading-normal text-mute">
+            Found a vulnerability? We take security reports seriously and respond promptly.
+            Please disclose responsibly.
+          </p>
+        </div>
+        <div className="s-hatch flex flex-col justify-center border-t border-rule p-4 sm:p-8 lg:border-l lg:border-t-0 lg:p-12">
+          <div className="s-ticks border border-rule bg-sheet p-8 lg:p-10">
+            <a href="mailto:contact@relyntpolicy.com" className="s-link max-w-full !whitespace-normal break-all text-lg lg:text-xl">
+              <Mail className="h-4 w-4 shrink-0 text-signal" />
               contact@relyntpolicy.com
             </a>
-            <p className="text-xs text-muted-foreground mt-4">
+            <p className="mt-6 text-sm leading-relaxed text-mute">
               We aim to acknowledge reports within 24 hours and resolve critical issues within 72 hours.
             </p>
           </div>
-        </section>
+        </div>
+      </Row>
 
-        {/* CTA */}
-        <section className="pb-20 sm:pb-28 text-center">
-          <h2 className="text-3xl sm:text-4xl font-sans font-semibold tracking-tight mb-4">
+      <Row n="08" dark className="s-pad flex items-center justify-between gap-10 py-20 lg:py-28">
+        <div className="min-w-0">
+          <h2 className="s-h1 max-w-[40rem]">
             Ready to secure your AI agents?
           </h2>
-          <p className="text-muted-foreground mb-8 max-w-lg mx-auto">
+          <p className="mt-8 max-w-lg leading-normal text-faint">
             Get early access to the policy gateway that governs AI agent write actions
             with cryptographic receipts.
           </p>
-          <Link
-            href="/request-access"
-            className="inline-flex items-center gap-2 rounded-lg px-6 py-3 text-sm font-medium bg-foreground text-background hover:bg-foreground/90 transition-colors"
-          >
+          <Link href="/request-access" className="s-btn s-btn-invert mt-8">
+            <PixelMark className="h-4 w-4 text-signal" />
             Request access
-            <ArrowRight className="h-4 w-4" />
           </Link>
-        </section>
+        </div>
+        <NestedSquares />
+      </Row>
 
-        <Footer />
-      </div>
+      <LandingFooter n="09" />
     </div>
   );
 }

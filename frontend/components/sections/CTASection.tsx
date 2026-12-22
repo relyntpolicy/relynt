@@ -1,29 +1,13 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Row, PixelMark } from "@/components/landing/Frame";
+import { NestedSquares } from "@/components/landing/NestedSquares";
 
 const trustItems = [
   "HMAC-SHA256 signatures",
   "Append-only audit log",
   "Per-tenant isolation",
 ];
-
-function Nested() {
-  return (
-    <div aria-hidden className="s-dotgrid relative hidden aspect-square w-[25rem] shrink-0 items-center justify-center border border-rule lg:flex">
-      <span className="absolute -top-px right-10 h-px w-24 bg-signal" />
-      <span className="absolute -right-px bottom-16 h-16 w-px bg-signal" />
-      <div className="flex h-[62%] w-[62%] items-center justify-center border border-rule bg-ink">
-        <div className="relative flex h-[58%] w-[58%] items-center justify-center border border-rule">
-          <span className="absolute -left-px top-6 h-8 w-px bg-signal" />
-          <div className="flex h-12 w-12 items-center justify-center border border-rule bg-coal">
-            <PixelMark className="h-5 w-5 text-signal" />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export function CTASection() {
   return (
@@ -66,7 +50,7 @@ export function CTASection() {
           ))}
         </div>
       </div>
-      <Nested />
+      <NestedSquares />
     </Row>
   );
 }
