@@ -10,7 +10,7 @@ import { navLinks } from "./nav-links";
 
 export function Navbar() {
   const pathname = usePathname();
-  const restyled = pathname !== "/request-access";
+  const restyled = true;
   return restyled ? <LandingNav /> : <SiteNavbar />;
 }
 
