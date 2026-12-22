@@ -215,7 +215,6 @@
   color: rgb(var(--card));
 }
 
-/* Four L-shaped corner marks, drawn inside the box. */
 .s-ticks {
   position: relative;
 }
@@ -238,7 +237,6 @@
   background-repeat: no-repeat;
 }
 
-/* Four orange dots on the outer corners. */
 .s-dots {
   position: relative;
 }
