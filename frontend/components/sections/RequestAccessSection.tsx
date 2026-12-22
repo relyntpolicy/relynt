@@ -3,10 +3,14 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { cn } from "@/lib/cn";
-import { Footer } from "@/components/site/Footer";
+import { Row, PixelMark } from "@/components/landing/Frame";
+import { LandingFooter } from "@/components/landing/LandingFooter";
 import { API_URL } from "@/lib/api-url";
 import { ArrowRight } from "lucide-react";
+
+const labelCls = "s-mono mb-2 block text-mute";
+const fieldCls =
+  "w-full border border-rule bg-paper px-3.5 py-3 text-[0.9375rem] placeholder:text-faint focus:border-ink focus:outline-none";
 
 export function RequestAccessSection() {
   const [submitted, setSubmitted] = React.useState(false);
@@ -53,38 +57,27 @@ export function RequestAccessSection() {
   }
 
   return (
-    <section className="relative overflow-hidden min-h-[80vh] py-32">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 min-h-[70vh] lg:min-h-[75vh] rounded-2xl overflow-hidden border border-border bg-card card-shadow">
-          <div className="relative min-h-[40vh] lg:min-h-0 lg:min-w-0">
-            <Image
-              src="/images/nature1.jpeg"
-              alt=""
-              fill
-              className="object-cover object-center"
-              sizes="(max-width: 1024px) 100vw, 50vw"
-            />
-            <div className="absolute inset-0 bg-background/50" aria-hidden />
-          </div>
+    <div className="s-page min-h-screen pt-[4.5rem]">
+      <Row n="01" labelledBy="request-access-heading" className="s-pad pb-12 pt-16 lg:pb-16 lg:pt-28">
+        <p className="s-chip">{"// REQUEST ACCESS"}</p>
+        <h1 id="request-access-heading" className="s-h2 mt-6">
+          Get early access to Relynt
+        </h1>
+        <p className="s-lede mt-6 max-w-xl">
+          Tell us a bit about your use case. We&apos;ll get back to you shortly.
+        </p>
+      </Row>
 
-          <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10 border-t lg:border-t-0 lg:border-l border-border">
-            <p className="text-sm font-mono text-primary mb-4">{"// REQUEST ACCESS"}</p>
-            <h1 className="font-sans font-semibold tracking-tight text-foreground text-2xl sm:text-3xl lg:text-4xl leading-tight">
-              Get early access to Relynt
-            </h1>
-            <p className="mt-3 text-muted-foreground text-sm sm:text-base leading-relaxed">
-              Tell us a bit about your use case. We&apos;ll get back to you shortly.
-            </p>
-
+      <Row n="02" className="grid lg:grid-cols-[minmax(0,0.6fr)_minmax(0,0.4fr)]">
+        <div className="p-3 sm:p-6 lg:p-8">
+          <div data-reveal="block" className="border border-rule bg-sheet p-5 sm:p-8">
             {submitted ? (
-              <div className="mt-8 rounded-xl border border-primary/30 bg-primary/10 px-5 py-4">
-                <p className="text-primary text-sm font-medium">
+              <div>
+                <p className="flex items-start gap-3 font-medium">
+                  <span aria-hidden className="mt-2 block h-1.5 w-1.5 shrink-0 bg-signal" />
                   {statusMessage || "Thanks — we've received your request and will email you when approved."}
                 </p>
-                <Link
-                  href="/"
-                  className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
-                >
+                <Link href="/" className="s-link mt-6">
                   Back to home
                   <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -92,14 +85,14 @@ export function RequestAccessSection() {
             ) : (
               <>
                 {error && (
-                  <div className="mt-4 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                  <div role="alert" className="mb-6 border border-red-600/40 bg-red-50 px-4 py-3 text-sm text-red-700">
                     {error}
                   </div>
                 )}
 
-                <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+                <form onSubmit={handleSubmit} className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-muted-foreground mb-1.5">
+                    <label htmlFor="email" className={labelCls}>
                       Email
                     </label>
                     <input
@@ -108,12 +101,12 @@ export function RequestAccessSection() {
                       type="email"
                       required
                       autoComplete="email"
-                      className="w-full rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50"
+                      className={fieldCls}
                       placeholder="you@company.com"
                     />
                   </div>
                   <div>
-                    <label htmlFor="company" className="block text-sm font-medium text-muted-foreground mb-1.5">
+                    <label htmlFor="company" className={labelCls}>
                       Company
                     </label>
                     <input
@@ -122,39 +115,33 @@ export function RequestAccessSection() {
                       type="text"
                       required
                       autoComplete="organization"
-                      className="w-full rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50"
+                      className={fieldCls}
                       placeholder="Your company"
                     />
                   </div>
-                  <div>
-                    <label htmlFor="message" className="block text-sm font-medium text-muted-foreground mb-1.5">
-                      Message <span className="text-muted-foreground font-normal">(optional)</span>
+                  <div className="sm:col-span-2">
+                    <label htmlFor="message" className={labelCls}>
+                      Message <span className="text-faint">(optional)</span>
                     </label>
                     <textarea
                       id="message"
                       name="message"
-                      rows={4}
-                      className="w-full rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground resize-y focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50"
+                      rows={6}
+                      className={`${fieldCls} resize-y`}
                       placeholder="What are you hoping to use Relynt for?"
                     />
                   </div>
-                  <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <div className="flex flex-wrap items-center gap-x-6 gap-y-4 pt-1 sm:col-span-2">
                     <button
                       type="submit"
                       disabled={submitting}
-                      className={cn(
-                        "inline-flex h-11 items-center gap-2 rounded-lg bg-foreground px-5 text-sm font-medium text-background",
-                        "hover:bg-foreground/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        "transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                      )}
+                      className="s-btn disabled:cursor-not-allowed disabled:opacity-50"
                     >
+                      <PixelMark className="h-4 w-4 text-signal" />
                       {submitting ? "Submitting..." : "Submit request"}
                       {!submitting && <ArrowRight className="h-4 w-4" />}
                     </button>
-                    <Link
-                      href="/"
-                      className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-                    >
+                    <Link href="/" className="s-link">
                       Back to home
                     </Link>
                   </div>
@@ -164,10 +151,20 @@ export function RequestAccessSection() {
           </div>
         </div>
 
-        <div className="mt-16 lg:mt-20">
-          <Footer />
+        <div className="s-hatch border-t border-rule p-3 sm:p-6 lg:border-l lg:border-t-0 lg:p-8">
+          <div data-reveal="block" className="s-dots relative h-full min-h-[16rem] border border-rule bg-sheet">
+            <Image
+              src="/images/nature1.jpeg"
+              alt=""
+              fill
+              className="object-cover object-center"
+              sizes="(max-width: 1024px) 100vw, 450px"
+            />
+          </div>
         </div>
-      </div>
-    </section>
+      </Row>
+
+      <LandingFooter n="03" />
+    </div>
   );
 }

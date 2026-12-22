@@ -1,3 +1,4 @@
+import { Preloader } from "@/components/landing/Preloader";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { ProblemsSection } from "@/components/sections/ProblemsSection";
 import { WhatRelyntDoesSection } from "@/components/sections/WhatRelyntDoesSection";
@@ -6,12 +7,12 @@ import { ProductPreviewSection } from "@/components/sections/ProductPreviewSecti
 import { BlogSection } from "@/components/sections/BlogSection";
 import { FAQSection } from "@/components/sections/FAQSection";
 import { CTASection } from "@/components/sections/CTASection";
-import { Footer } from "@/components/site/Footer";
+import { LandingFooter } from "@/components/landing/LandingFooter";
 
 export default function SitePage() {
   return (
-    <main data-landing="true" className="relative min-h-screen overflow-x-hidden bg-background">
-      {/* Sections */}
+    <main data-landing="true" className="s-page relative min-h-screen">
+      <Preloader />
       <HeroSection />
       <ProblemsSection />
       <WhatRelyntDoesSection />
@@ -20,7 +21,7 @@ export default function SitePage() {
       <BlogSection />
       <FAQSection />
       <CTASection />
-      <Footer />
+      <LandingFooter />
     </main>
   );
 }
