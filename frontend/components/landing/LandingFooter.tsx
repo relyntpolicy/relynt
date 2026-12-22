@@ -80,6 +80,7 @@ export function LandingFooter({ n = "12" }: { n?: string }) {
 
         <div
           aria-hidden
+          data-reveal="block"
           className="s-pixel select-none overflow-hidden border-t border-rule py-6 text-center text-[min(24vw,17rem)] leading-[0.95] text-[rgb(38_38_35)] lg:py-10"
         >
           RELYNT

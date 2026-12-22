@@ -64,7 +64,7 @@ export function FAQSection() {
       </div>
 
       <div className="pb-20 lg:py-32">
-        <div className="border-t border-rule">
+        <div data-reveal="block" className="border-t border-rule">
           {faqItems.map((item, i) => {
             const isOpen = openIndex === i;
             return (

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Row } from "@/components/landing/Frame";
 
 const steps = [
@@ -127,7 +128,11 @@ export function HowItWorksSection() {
                     </span>
                   </div>
                   <div className="overflow-x-auto p-4 font-mono text-[0.8125rem] lg:p-5">
-                    <code className="block whitespace-pre">
+                    <code
+                      data-reveal="lines"
+                      style={{ "--n": step.code.split("\n").length } as CSSProperties}
+                      className="block whitespace-pre"
+                    >
                       {step.code.split("\n").map((line, i) => (
                         <span key={i} className="block leading-[1.85]">
                           <span className="mr-5 inline-block w-4 select-none text-right text-faint">{i + 1}</span>

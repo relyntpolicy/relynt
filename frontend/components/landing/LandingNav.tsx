@@ -11,7 +11,7 @@ export function LandingNav() {
 
   return (
     <header className="s-nav fixed inset-x-0 top-0 z-50 border-b border-rule">
-      <nav className="mx-auto flex h-[4.5rem] w-[min(1120px,calc(100%-2*var(--gut)))] items-center justify-between gap-4 px-1 lg:px-4">
+      <nav data-reveal="block" className="mx-auto flex h-[4.5rem] w-[min(1120px,calc(100%-2*var(--gut)))] items-center justify-between gap-4 px-1 lg:px-4">
         <Link href="/" className="flex shrink-0 items-center">
           <Image
             src="/images/logo-full-black.svg"

@@ -12,6 +12,7 @@ type RowProps = {
 export function Row({ n, children, dark, id, labelledBy, className = "" }: RowProps) {
   return (
     <section id={id} aria-labelledby={labelledBy} className={`s-row ${dark ? "s-dark" : ""}`}>
+      <span aria-hidden className="s-scan" />
       <span aria-hidden className="s-num">{n}</span>
       <div className={`s-col ${className}`}>{children}</div>
     </section>

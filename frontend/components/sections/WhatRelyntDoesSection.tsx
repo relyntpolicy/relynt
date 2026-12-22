@@ -135,6 +135,7 @@ export function WhatRelyntDoesSection() {
       </p>
 
       <div
+        data-reveal="block"
         className="mt-10 lg:mt-12 lg:border lg:border-rule"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
@@ -147,7 +148,7 @@ export function WhatRelyntDoesSection() {
             <li
               key={feature.title}
               id={`feature-panel-${i}`}
-              className={`w-[85%] shrink-0 snap-start border border-rule sm:w-[60%] lg:w-auto lg:border-0 ${
+              className={`s-swap w-[85%] shrink-0 snap-start border border-rule sm:w-[60%] lg:w-auto lg:border-0 ${
                 i === active ? "" : "lg:hidden"
               }`}
             >

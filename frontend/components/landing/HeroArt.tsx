@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Fingerprint, ListChecks, Check, ReceiptText, Plug, ShieldCheck } from "lucide-react";
 
 const CELL = 80;
@@ -56,35 +57,42 @@ function dither() {
 
 export function HeroArt() {
   return (
-    <div aria-hidden className="relative overflow-hidden">
+    <div aria-hidden data-reveal="block" className="relative overflow-hidden">
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="relative left-1/2 block h-auto w-[max(100%,56rem)] max-w-none -translate-x-1/2"
         fill="none"
       >
-        {nodes.map(
-          (node) =>
-            node.tint && (
-              <rect
-                key={node.label}
-                x={(node.col - 1) * CELL}
-                y={node.row * CELL}
-                width={node.tint * CELL}
-                height={CELL}
-                fill="rgb(255 79 0 / 0.14)"
-              />
-            ),
-        )}
+        {nodes.map((node, i) => (
+          <rect
+            key={node.label}
+            className="s-node"
+            data-rest={node.tint ? "" : undefined}
+            style={{ "--i": i } as CSSProperties}
+            x={(node.col - 1) * CELL}
+            y={node.row * CELL}
+            width={(node.tint ?? 3) * CELL}
+            height={CELL}
+            fill="rgb(255 79 0 / 0.14)"
+          />
+        ))}
         <path d={gridLines()} stroke="rgb(var(--rule))" />
-        {nodes.map((node) => {
+        {nodes.map((node, i) => {
           const x = node.col * CELL;
           const y = node.row * CELL;
+          const diagonal = `M${x - CELL} ${y + CELL}L${x} ${y}`;
+          const icon = {
+            x: x + 20,
+            y: y + 30,
+            width: 20,
+            height: 20,
+            strokeWidth: 2,
+            strokeLinecap: "square" as const,
+            strokeLinejoin: "miter" as const,
+          };
           return (
             <g key={node.label}>
-              <path
-                d={`M${x - CELL} ${y + CELL}L${x} ${y}`}
-                stroke={node.tint ? "rgb(var(--signal))" : "rgb(var(--faint) / 0.6)"}
-              />
+              <path d={diagonal} stroke="rgb(var(--faint) / 0.6)" />
               <text
                 x={x - 8}
                 y={y + CELL - 8}
@@ -95,16 +103,12 @@ export function HeroArt() {
               >
                 {node.n}
               </text>
-              <node.Icon
-                x={x + 20}
-                y={y + 30}
-                width={20}
-                height={20}
-                strokeWidth={2}
-                strokeLinecap="square"
-                strokeLinejoin="miter"
-                color={node.tint ? "rgb(255 79 0)" : "rgb(17 17 16)"}
-              />
+              <node.Icon {...icon} color="rgb(17 17 16)" />
+              <g className="s-node" data-rest={node.tint ? "" : undefined} style={{ "--i": i } as CSSProperties}>
+                <path d={diagonal} stroke="rgb(var(--signal))" />
+                <rect x={x + 18} y={y + 28} width={24} height={24} fill="rgb(252 224 211)" />
+                <node.Icon {...icon} color="rgb(255 79 0)" />
+              </g>
               <text
                 x={x + 52}
                 y={y + 44}

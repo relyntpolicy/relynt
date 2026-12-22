@@ -388,3 +388,275 @@
   padding: 1.25rem;
   color: rgb(var(--card));
 }
+
+@property --s-hole {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --s-pct {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@counter-style s-pad3 {
+  system: extends decimal;
+  pad: 3 "0";
+}
+
+html[data-motion] :is(.s-page, .s-nav) :is(.s-chip, .s-h1, .s-h2, .s-lede, .s-num, [data-reveal]):not([data-in]) {
+  visibility: hidden;
+}
+
+html[data-motion] :is(.s-chip, .s-h1, .s-h2, [data-reveal])[data-in] {
+  animation: s-wipe-x 0.5s steps(12) backwards;
+}
+
+html[data-motion] :is(.s-lede, [data-reveal="y"])[data-in] {
+  animation: s-wipe-y 0.55s steps(8) backwards;
+}
+
+html[data-motion] [data-reveal="block"][data-in] {
+  animation: s-wipe-x 0.8s steps(20) backwards;
+}
+
+html[data-motion] [data-reveal="lines"][data-in] {
+  animation: s-wipe-y calc(var(--n) * 90ms) steps(var(--n)) backwards;
+}
+
+html[data-motion] [data-reveal="steps"][data-in] {
+  animation: none;
+}
+
+html[data-motion] [data-reveal][data-in] [data-step] {
+  animation: s-pop 0.01s steps(1) backwards;
+  animation-delay: calc(var(--i) * 110ms + var(--step-base, 0ms));
+}
+
+html[data-motion] .s-scan[data-in] {
+  animation: s-scan 0.9s linear;
+}
+
+html[data-motion] .s-node {
+  animation: s-node 7.2s linear infinite backwards;
+  animation-delay: calc(var(--i) * 1.2s);
+}
+
+html[data-motion] .s-pulse {
+  animation: s-pulse 1.8s steps(1) infinite;
+}
+
+@media (min-width: 1024px) {
+  html[data-motion] .s-swap {
+    animation: s-fade 0.28s ease-out;
+  }
+}
+
+html[data-booting] :is([data-in], .s-node) {
+  animation-play-state: paused !important;
+}
+
+.s-scan {
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: min(1120px, calc(100% - 2 * var(--gut)));
+  height: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(rgb(var(--signal)), rgb(var(--signal))) no-repeat 0 0 / 28px 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.s-node {
+  opacity: 0;
+}
+
+.s-node[data-rest] {
+  opacity: 1;
+}
+
+.s-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(var(--ink));
+  color: rgb(var(--card));
+  pointer-events: none;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent var(--s-hole), #000 0),
+    linear-gradient(to bottom, transparent var(--s-hole), #000 0);
+  mask-image:
+    linear-gradient(to right, transparent var(--s-hole), #000 0),
+    linear-gradient(to bottom, transparent var(--s-hole), #000 0);
+  -webkit-mask-size: 12px 12px;
+  mask-size: 12px 12px;
+  animation: s-boot-out 0.6s steps(6) 1.8s forwards;
+}
+
+html[data-booted] .s-boot {
+  display: none;
+}
+
+.s-boot-frame {
+  --rule: 44 44 41;
+  border: 1px solid rgb(var(--rule));
+  padding: clamp(1.25rem, 5vw, 3.5rem) clamp(1.25rem, 6vw, 4.5rem);
+}
+
+.s-boot-stack {
+  position: relative;
+  font-size: min(21vw, 15rem);
+  line-height: 0.95;
+}
+
+.s-boot-word {
+  display: block;
+  color: rgb(38 38 35);
+}
+
+.s-boot-word::before {
+  content: "RELYNT";
+}
+
+.s-boot-edge,
+.s-boot-fill {
+  position: absolute;
+  inset: 0;
+}
+
+.s-boot-edge {
+  color: rgb(var(--signal));
+  animation: s-boot-edge 1.6s steps(20) 0.1s both;
+}
+
+.s-boot-fill {
+  color: rgb(var(--card));
+  animation: s-wipe-x 1.6s steps(20) 0.1s both;
+}
+
+.s-boot-line {
+  position: absolute;
+  top: -12%;
+  bottom: -12%;
+  left: 0;
+  width: 2px;
+  background: rgb(var(--signal));
+  animation: s-boot-line 1.6s steps(20) 0.1s both;
+}
+
+.s-boot-meta {
+  position: absolute;
+  inset-inline: max(var(--gut), 1.5rem);
+  bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: rgb(var(--faint));
+}
+
+.s-boot-pct {
+  animation: s-boot-pct 1.6s steps(20) 0.1s both;
+}
+
+.s-boot-pct::after {
+  counter-reset: p var(--s-pct);
+  content: counter(p, s-pad3) "%";
+}
+
+@keyframes s-wipe-x {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes s-wipe-y {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes s-pop {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes s-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes s-scan {
+  0% {
+    opacity: 1;
+    background-position-x: 0%;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    background-position-x: 100%;
+  }
+}
+
+@keyframes s-node {
+  0% {
+    opacity: 0;
+  }
+  2%,
+  30% {
+    opacity: 1;
+  }
+  36%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes s-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes s-boot-edge {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 -5% 0 0);
+  }
+}
+
+@keyframes s-boot-line {
+  to {
+    left: 100%;
+  }
+}
+
+@keyframes s-boot-pct {
+  to {
+    --s-pct: 100;
+  }
+}
+
+@keyframes s-boot-out {
+  to {
+    --s-hole: 12px;
+    visibility: hidden;
+  }
+}

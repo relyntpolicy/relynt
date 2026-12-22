@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Shield, CheckCircle, ClipboardList, Lock } from "lucide-react";
@@ -31,7 +32,7 @@ export function HeroSection() {
             receipts.
           </p>
 
-          <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
+          <div data-reveal className="flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
             <Link href="/request-access" className="s-btn">
               <PixelMark className="h-4 w-4 text-signal" />
               Request access
@@ -49,10 +50,12 @@ export function HeroSection() {
       </Row>
 
       <Row n="03">
-        <ul className="grid grid-cols-2 sm:grid-cols-4">
-          {chips.map((chip) => (
+        <ul data-reveal="steps" className="grid grid-cols-2 sm:grid-cols-4">
+          {chips.map((chip, i) => (
             <li
               key={chip.label}
+              data-step
+              style={{ "--i": i } as CSSProperties}
               className="flex items-center justify-center gap-2.5 py-9 text-xl font-semibold tracking-[-0.04em] text-mute lg:py-16"
             >
               <chip.Icon className="h-5 w-5" strokeWidth={2} />
@@ -63,7 +66,7 @@ export function HeroSection() {
       </Row>
 
       <Row n="04" className="s-hatch p-3 sm:p-6 lg:p-10">
-        <div className="s-dots border border-ink bg-ink">
+        <div data-reveal="block" className="s-dots border border-ink bg-ink">
           <Image
             src="/images/product-preview.png"
             alt="Relynt dashboard — receipts, policies, and agent activity"

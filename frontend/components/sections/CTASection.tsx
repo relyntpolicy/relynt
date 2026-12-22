@@ -23,7 +23,7 @@ export function CTASection() {
           gateway your AI agents need.
         </p>
 
-        <div className="mt-8 flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
+        <div data-reveal className="mt-8 flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:gap-8">
           <Link href="/request-access" className="s-btn s-btn-invert">
             <PixelMark className="h-4 w-4 text-signal" />
             Request access

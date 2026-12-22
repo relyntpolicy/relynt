@@ -92,7 +92,7 @@ export function ProductPreviewSection() {
       </p>
 
       <div className="mt-10 lg:mt-12">
-          <div className="s-dots relative border border-rule">
+          <div data-reveal="block" className="s-dots relative border border-rule">
             {/* App layout: sidebar + main */}
             <div className="flex" style={{ background: "rgb(17 17 16)" }}>
               {/* Sidebar */}

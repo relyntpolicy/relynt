@@ -25,7 +25,7 @@ export function BlogSection() {
         Relynt team.
       </p>
 
-      <ul className="mt-10 grid gap-4 md:grid-cols-3 lg:mt-12">
+      <ul data-reveal="block" className="mt-10 grid gap-4 md:grid-cols-3 lg:mt-12">
         {posts.map((post: BlogPost) => (
           <li key={post.slug}>
             <article className="h-full">

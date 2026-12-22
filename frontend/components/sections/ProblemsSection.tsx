@@ -37,7 +37,7 @@ export function ProblemsSection() {
         policy. No approval. No receipt. No proof.
       </p>
 
-      <div className="mt-10 grid border border-rule md:grid-cols-3 lg:mt-12">
+      <div data-reveal="block" className="mt-10 grid border border-rule md:grid-cols-3 lg:mt-12">
         {problems.map((problem, index) => (
           <article
             key={problem.title}
@@ -46,7 +46,7 @@ export function ProblemsSection() {
             }`}
           >
             <div className="flex items-center gap-5">
-              <span className="s-pixel flex h-[4.875rem] shrink-0 items-center bg-coal px-5 text-[2.75rem] leading-none tracking-[-0.02em] lg:text-[3.25rem]">
+              <span data-count className="s-pixel flex h-[4.875rem] shrink-0 items-center bg-coal px-5 text-[2.75rem] leading-none tracking-[-0.02em] lg:text-[3.25rem]">
                 {problem.stat.value}
               </span>
               <span className="max-w-[11rem] text-sm leading-normal text-faint">
