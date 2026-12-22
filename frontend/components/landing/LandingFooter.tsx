@@ -1,10 +1,8 @@
-"use client";
-
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { Row } from "@/components/landing/Frame";
-import { footerLinks } from "@/components/site/Footer";
+import { footerLinks } from "@/components/site/footer-links";
 
 const socialCls = "flex h-10 w-10 items-center justify-center border border-rule text-faint transition-colors hover:border-faint hover:text-sheet";
 

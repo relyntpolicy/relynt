@@ -1,8 +1,7 @@
 "use client";
 
-import { Navbar } from "@/components/site/Navbar";
+import { LandingNav } from "@/components/landing/LandingNav";
 import { landingFontVariables } from "./landing-fonts";
-import "./marketing-effects.css";
 import "./landing.css";
 
 export default function SiteLayout({
@@ -12,7 +11,7 @@ export default function SiteLayout({
 }) {
   return (
     <div className={`s-root relative min-h-screen bg-background ${landingFontVariables}`}>
-      <Navbar />
+      <LandingNav />
       {children}
     </div>
   );
