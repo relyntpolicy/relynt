@@ -1,7 +1,9 @@
 "use client";
 
 import { Navbar } from "@/components/site/Navbar";
+import { landingFontVariables } from "./landing-fonts";
 import "./marketing-effects.css";
+import "./landing.css";
 
 export default function SiteLayout({
   children,
@@ -9,7 +11,7 @@ export default function SiteLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className={`s-root relative min-h-screen bg-background ${landingFontVariables}`}>
       <Navbar />
       {children}
     </div>

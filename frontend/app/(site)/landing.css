@@ -1,0 +1,297 @@
+.s-root {
+  --paper: 244 244 241;
+  --card: 255 255 255;
+  --ink: 17 17 16;
+  --coal: 26 26 24;
+  --rule: 226 226 220;
+  --mute: 102 102 95;
+  --faint: 143 143 135;
+  --signal: 255 79 0;
+  --signal-deep: 204 61 0;
+  --gut: 12px;
+}
+
+@media (min-width: 768px) {
+  .s-root {
+    --gut: 32px;
+  }
+}
+
+.s-page,
+.s-nav {
+  --font-inter: var(--font-geist-sans);
+  --font-jetbrains: var(--font-geist-mono);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+  -webkit-font-smoothing: antialiased;
+}
+
+.s-page ::selection {
+  background: rgb(var(--signal));
+  color: rgb(var(--card));
+}
+
+.s-page :focus-visible,
+.s-nav :focus-visible {
+  outline: 2px solid rgb(var(--signal));
+  outline-offset: 2px;
+}
+
+/* Frame: every row draws the two vertical lines, so they read as one continuous rail. */
+.s-row {
+  position: relative;
+  border-top: 1px solid rgb(var(--rule));
+}
+
+.s-col {
+  width: min(1120px, calc(100% - 2 * var(--gut)));
+  margin-inline: auto;
+  border-inline: 1px solid rgb(var(--rule));
+}
+
+.s-num {
+  position: absolute;
+  left: 32px;
+  top: 32px;
+  display: none;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: rgb(var(--faint));
+}
+
+@media (min-width: 1280px) {
+  .s-num {
+    display: block;
+  }
+}
+
+.s-dark {
+  --rule: 44 44 41;
+  background: rgb(var(--ink));
+  color: rgb(var(--card));
+}
+
+.s-pad {
+  padding-inline: 16px;
+}
+
+@media (min-width: 1024px) {
+  .s-pad {
+    padding-inline: 32px;
+  }
+}
+
+.s-h1 {
+  font-size: clamp(2.75rem, 6.1vw, 5.5rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.s-h2 {
+  font-size: clamp(2rem, 3.9vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.s-h3 {
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.s-lede {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: rgb(var(--mute));
+}
+
+@media (min-width: 1024px) {
+  .s-lede {
+    font-size: 1.25rem;
+  }
+}
+
+.s-dark .s-lede {
+  color: rgb(var(--faint));
+}
+
+.s-mono {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.s-pixel {
+  font-family: var(--font-geist-pixel-square), var(--font-geist-mono), monospace;
+  font-weight: 500;
+}
+
+.s-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgb(var(--rule));
+  padding: 5px 9px;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.s-chip::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  flex: none;
+  background: rgb(var(--signal));
+}
+
+.s-btn {
+  display: inline-flex;
+  height: 56px;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-inline: 24px;
+  background: rgb(var(--ink));
+  color: rgb(var(--card));
+  font-size: 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+.s-btn:hover {
+  background: rgb(44 44 41);
+}
+
+.s-btn-invert {
+  background: rgb(var(--card));
+  color: rgb(var(--ink));
+}
+
+.s-btn-invert:hover {
+  background: rgb(var(--paper));
+}
+
+.s-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed rgb(var(--faint));
+  font-size: 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: border-color 0.2s;
+}
+
+.s-link:hover {
+  border-bottom-color: rgb(var(--signal));
+}
+
+.s-box {
+  display: inline-flex;
+  height: 40px;
+  align-items: center;
+  border: 1px solid rgb(var(--ink));
+  padding-inline: 16px;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.s-box:hover {
+  background: rgb(var(--ink));
+  color: rgb(var(--card));
+}
+
+/* Four L-shaped corner marks, drawn inside the box. */
+.s-ticks {
+  position: relative;
+}
+
+.s-ticks::before {
+  --t: rgb(var(--faint) / 0.6);
+  content: "";
+  position: absolute;
+  inset: 12px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--t), var(--t)) left top / 9px 1px,
+    linear-gradient(var(--t), var(--t)) left top / 1px 9px,
+    linear-gradient(var(--t), var(--t)) right top / 9px 1px,
+    linear-gradient(var(--t), var(--t)) right top / 1px 9px,
+    linear-gradient(var(--t), var(--t)) left bottom / 9px 1px,
+    linear-gradient(var(--t), var(--t)) left bottom / 1px 9px,
+    linear-gradient(var(--t), var(--t)) right bottom / 9px 1px,
+    linear-gradient(var(--t), var(--t)) right bottom / 1px 9px;
+  background-repeat: no-repeat;
+}
+
+/* Four orange dots on the outer corners. */
+.s-dots {
+  position: relative;
+}
+
+.s-dots::after {
+  --d: rgb(var(--signal));
+  content: "";
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--d), var(--d)) left top / 5px 5px,
+    linear-gradient(var(--d), var(--d)) right top / 5px 5px,
+    linear-gradient(var(--d), var(--d)) left bottom / 5px 5px,
+    linear-gradient(var(--d), var(--d)) right bottom / 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.s-hatch {
+  background-image:
+    repeating-linear-gradient(30deg, rgb(var(--rule)) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(150deg, rgb(var(--rule)) 0 1px, transparent 1px 22px);
+}
+
+.s-dotgrid {
+  background-image: radial-gradient(rgb(var(--faint) / 0.45) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+.s-segment {
+  height: 3px;
+  flex: 1;
+  background-image: linear-gradient(to right, rgb(var(--rule)) 2px, transparent 2px);
+  background-size: 3px 3px;
+}
+
+.s-segment[data-on="true"] {
+  background-image: linear-gradient(to right, rgb(var(--signal)) 2px, transparent 2px);
+}
+
+.s-noscroll {
+  scrollbar-width: none;
+}
+
+.s-noscroll::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes s-tab-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

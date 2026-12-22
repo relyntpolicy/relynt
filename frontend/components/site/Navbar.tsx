@@ -3,17 +3,16 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-
-const navLinks = [
-  { name: "Product", href: "/#features" },
-  { name: "How it works", href: "/#how-it-works" },
-  { name: "Security", href: "/security" },
-  { name: "Docs", href: "https://docs.relyntpolicy.com", external: true },
-  { name: "Blog", href: "/blog" },
-];
+import { LandingNav } from "@/components/landing/LandingNav";
+import { navLinks } from "./nav-links";
 
 export function Navbar() {
+  return usePathname() === "/" ? <LandingNav /> : <SiteNavbar />;
+}
+
+function SiteNavbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 

@@ -12,8 +12,20 @@ const config: Config = {
       fontFamily: {
         sans: ["var(--font-inter)", "Inter", "system-ui", "sans-serif"],
         mono: ["var(--font-jetbrains)", "JetBrains Mono", "monospace"],
+        pixel: ["var(--font-geist-pixel-square)", "var(--font-geist-mono)", "monospace"],
       },
       colors: {
+        paper: "rgb(var(--paper) / <alpha-value>)",
+        sheet: "rgb(var(--card) / <alpha-value>)",
+        ink: "rgb(var(--ink) / <alpha-value>)",
+        coal: "rgb(var(--coal) / <alpha-value>)",
+        rule: "rgb(var(--rule) / <alpha-value>)",
+        mute: "rgb(var(--mute) / <alpha-value>)",
+        faint: "rgb(var(--faint) / <alpha-value>)",
+        signal: {
+          DEFAULT: "rgb(var(--signal) / <alpha-value>)",
+          deep: "rgb(var(--signal-deep) / <alpha-value>)",
+        },
         neutral: {
           50: "var(--color-neutral-50)",
           100: "var(--color-neutral-100)",
